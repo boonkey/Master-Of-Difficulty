@@ -1,249 +1,47 @@
 {
- "about": "Huge numbers stay responsive; a custom reaches the game.",
- "profile": "clean",
- "expectMode": {
-  "StartingAdults": "11",
-  "StartingChildren": "6",
-  "CyclesBeforeRandomizingBadtide": "7"
- },
- "steps": [
-  {
-   "do": "wait",
-   "target": {
-    "name": "NewGameButton"
-   },
-   "timeout": 180
-  },
-  {
-   "do": "window",
-   "width": 1920,
-   "height": 1080
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "NewGameButton"
-   }
-  },
-  {
-   "do": "wait",
-   "target": {
-    "name": "FactionList"
-   }
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "NextButton"
-   }
-  },
-  {
-   "do": "wait",
-   "target": {
-    "name": "MapList"
-   }
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "NextButton"
-   }
-  },
-  {
-   "do": "wait",
-   "target": {
-    "name": "MasterOfDifficultyRoot"
-   }
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "MaxDroughtDuration"
-   }
-  },
-  {
-   "do": "type",
-   "target": {
-    "name": "MaxDroughtDuration"
-   },
-   "value": "2000000000"
-  },
-  {
-   "do": "key",
-   "target": {
-    "name": "MaxDroughtDuration"
-   },
-   "key": "Return"
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "HeadPanel"
-   }
-  },
-  {
-   "do": "shot",
-   "file": "01-huge",
-   "delay": 0.5
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "DroughtChartSlot"
-   }
-  },
-  {
-   "do": "shot",
-   "file": "02-huge-charts",
-   "delay": 0.5
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "RevertButton"
-   }
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "StartingAdults"
-   }
-  },
-  {
-   "do": "type",
-   "target": {
-    "name": "StartingAdults"
-   },
-   "value": "11"
-  },
-  {
-   "do": "key",
-   "target": {
-    "name": "StartingAdults"
-   },
-   "key": "Return"
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "StartingChildren"
-   }
-  },
-  {
-   "do": "type",
-   "target": {
-    "name": "StartingChildren"
-   },
-   "value": "6"
-  },
-  {
-   "do": "key",
-   "target": {
-    "name": "StartingChildren"
-   },
-   "key": "Return"
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "InjuryChance"
-   }
-  },
-  {
-   "do": "type",
-   "target": {
-    "name": "InjuryChance"
-   },
-   "value": "45"
-  },
-  {
-   "do": "key",
-   "target": {
-    "name": "InjuryChance"
-   },
-   "key": "Return"
-  },
-  {
-   "do": "scrollTo",
-   "target": {
-    "name": "CyclesBeforeRandomizingBadtide"
-   }
-  },
-  {
-   "do": "type",
-   "target": {
-    "name": "CyclesBeforeRandomizingBadtide"
-   },
-   "value": "7"
-  },
-  {
-   "do": "key",
-   "target": {
-    "name": "CyclesBeforeRandomizingBadtide"
-   },
-   "key": "Return"
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "BadtideEnabled"
-   }
-  },
-  {
-   "do": "shot",
-   "file": "03-badtides-off",
-   "delay": 0.5
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "BadtideEnabled"
-   }
-  },
-  {
-   "do": "expect",
-   "target": {
-    "name": "CyclesBeforeRandomizingBadtide"
-   },
-   "value": "7"
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "StartButton",
-    "within": "MasterOfDifficultyRoot"
-   }
-  },
-  {
-   "do": "wait",
-   "target": {
-    "name": "SettlementNameBox"
-   },
-   "timeout": 240
-  },
-  {
-   "do": "setText",
-   "target": {
-    "name": "Input",
-    "within": "SettlementNameBox"
-   },
-   "value": "QA-{run}"
-  },
-  {
-   "do": "click",
-   "target": {
-    "name": "ConfirmButton",
-    "within": "SettlementNameBox"
-   }
-  },
-  {
-   "do": "shot",
-   "file": "20-game",
-   "delay": 3
-  },
-  {
-   "do": "saveGame",
-   "file": "new-game"
-  }
- ]
+  "about": "Huge numbers stay responsive; a custom reaches the game.",
+  "profile": "clean",
+  "expectMode": {"StartingAdults": "11", "StartingChildren": "6", "CyclesBeforeRandomizingBadtide": "7"},
+  "steps": [
+    {"do": "wait", "target": {"name": "NewGameButton"}, "timeout": 180},
+    {"do": "window", "width": 1920, "height": 1080},
+    {"do": "click", "target": {"name": "NewGameButton"}},
+    {"do": "wait", "target": {"name": "FactionList"}},
+    {"do": "click", "target": {"name": "NextButton"}},
+    {"do": "wait", "target": {"name": "MapList"}},
+    {"do": "click", "target": {"name": "NextButton"}},
+    {"do": "wait", "target": {"name": "MasterOfDifficultyRoot"}},
+    {"do": "scrollTo", "target": {"name": "MaxDroughtDuration"}},
+    {"do": "type", "target": {"name": "MaxDroughtDuration"}, "value": "2000000000"},
+    {"do": "key", "target": {"name": "MaxDroughtDuration"}, "key": "Return"},
+    {"do": "scrollTo", "target": {"name": "HeadPanel"}},
+    {"do": "shot", "file": "01-huge", "delay": 0.5},
+    {"do": "scrollTo", "target": {"name": "DroughtChartSlot"}},
+    {"do": "shot", "file": "02-huge-charts", "delay": 0.5},
+    {"do": "scrollTo", "target": {"name": "HeadPanel"}},
+    {"do": "click", "target": {"name": "RevertButton"}},
+    {"do": "scrollTo", "target": {"name": "StartingAdults"}},
+    {"do": "type", "target": {"name": "StartingAdults"}, "value": "11"},
+    {"do": "key", "target": {"name": "StartingAdults"}, "key": "Return"},
+    {"do": "scrollTo", "target": {"name": "StartingChildren"}},
+    {"do": "type", "target": {"name": "StartingChildren"}, "value": "6"},
+    {"do": "key", "target": {"name": "StartingChildren"}, "key": "Return"},
+    {"do": "scrollTo", "target": {"name": "InjuryChance"}},
+    {"do": "type", "target": {"name": "InjuryChance"}, "value": "45"},
+    {"do": "key", "target": {"name": "InjuryChance"}, "key": "Return"},
+    {"do": "scrollTo", "target": {"name": "CyclesBeforeRandomizingBadtide"}},
+    {"do": "type", "target": {"name": "CyclesBeforeRandomizingBadtide"}, "value": "7"},
+    {"do": "key", "target": {"name": "CyclesBeforeRandomizingBadtide"}, "key": "Return"},
+    {"do": "scrollTo", "target": {"name": "BadtideEnabled"}},
+    {"do": "click", "target": {"name": "BadtideEnabled"}},
+    {"do": "shot", "file": "03-badtides-off", "delay": 0.5},
+    {"do": "click", "target": {"name": "BadtideEnabled"}},
+    {"do": "expect", "target": {"name": "CyclesBeforeRandomizingBadtide"}, "value": "7"},
+    {"do": "click", "target": {"name": "StartButton", "within": "MasterOfDifficultyRoot"}},
+    {"do": "wait", "target": {"name": "SettlementNameBox"}, "timeout": 240},
+    {"do": "setText", "target": {"name": "Input", "within": "SettlementNameBox"}, "value": "QA-{run}"},
+    {"do": "click", "target": {"name": "ConfirmButton", "within": "SettlementNameBox"}},
+    {"do": "shot", "file": "20-game", "delay": 3},
+    {"do": "saveGame", "file": "new-game"}
+  ]
 }
