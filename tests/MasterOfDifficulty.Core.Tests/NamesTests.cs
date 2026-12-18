@@ -52,16 +52,19 @@ public class NamesTests
     public void UniqueNeverSplitsAnEmoji()
     {
         var grin = "\U0001F600";
-        var name = new string('a', 37) + grin; // 39 UTF-16 units, the last two are one emoji
-        var longer = new string('a', 38) + grin; // 40 units
-        var result = Names.Unique(longer, new[] { longer });
+        // 37 + 2 + 1 = 40 units. Room for the suffix " 2" is 38 units, which would cut the emoji in half.
+        var taken = new string('a', 37) + grin + "b";
+        Assert.Equal(40, taken.Length);
+        var result = Names.Unique(taken, new[] { taken });
         Assert.True(result.Length <= Names.MaxLength);
-        Assert.Equal(new string('a', 38) + " 2", result);
-        Assert.False(char.IsHighSurrogate(result[result.Length - 1]));
-        Assert.Equal(name, Names.Clean(name));
-        // 41 units cut inside the emoji drops all of it
-        var cut = Names.Clean(new string('a', 39) + grin);
-        Assert.Equal(new string('a', 39), cut);
+        Assert.Equal(new string('a', 37) + " 2", result);
+        foreach (var ch in result)
+        {
+            Assert.False(char.IsSurrogate(ch));
+        }
+        // Clean keeps a whole emoji that fits and drops one that would be cut.
+        Assert.Equal(new string('a', 38) + grin, Names.Clean(new string('a', 38) + grin));
+        Assert.Equal(new string('a', 39), Names.Clean(new string('a', 39) + grin));
     }
 
     [Fact]

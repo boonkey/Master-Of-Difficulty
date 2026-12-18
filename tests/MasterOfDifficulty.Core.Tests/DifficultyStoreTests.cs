@@ -302,4 +302,107 @@ public sealed class DifficultyStoreTests : IDisposable
         Assert.Throws<IOException>(() => s.Save(Custom("x", "X")));
         Assert.Equal("{ broken", File.ReadAllText(FileOf("x")));
     }
+
+    [Fact]
+    public void DeleteOfAnIdTheStoreDidNotLoadLeavesTheDiskAlone()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(FileOf("bad"), "{ broken");
+        var bytes = File.ReadAllBytes(FileOf("bad"));
+        var s = NewStore();
+        s.Load();
+        s.Delete("bad");
+        s.Delete("never-existed");
+        Assert.Equal(bytes, File.ReadAllBytes(FileOf("bad")));
+    }
+
+    [Fact]
+    public void SaveRejectsBlankNameBeforeTouchingTheDisk()
+    {
+        var s = NewStore();
+        Assert.Throws<ArgumentException>(() => s.Save(Custom("a", "   ")));
+        Assert.Throws<ArgumentException>(() => s.Save(Custom("a", "")));
+        Assert.False(Directory.Exists(Folder));
+        Assert.Empty(s.Customs);
+    }
+
+    [Fact]
+    public void SaveStoresTheCleanedNameInMemoryAndOnDisk()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", new string('n', 41)));
+        s.Save(Custom("b", "  padded  "));
+        Assert.Equal(new string('n', 40), s.Customs[0].Name);
+        Assert.Equal("padded", s.Customs[1].Name);
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(s.Customs, r.Customs);
+        Assert.Contains("\"" + new string('n', 40) + "\"", File.ReadAllText(FileOf("a")));
+        Assert.Equal(0, r.UnreadableFiles);
+    }
+
+    [Fact]
+    public void ReplaceStepFailingKeepsOldFileMemoryAndLeavesNoTempFile()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Old"));
+        var bytes = File.ReadAllBytes(FileOf("a"));
+        // Readable, but cannot be replaced while it is open without delete sharing.
+        using (var hold = new FileStream(FileOf("a"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            AssertFileError(() => s.Save(Custom("a", "New", Presets.Hard)));
+        }
+        Assert.Equal(bytes, File.ReadAllBytes(FileOf("a")));
+        Assert.Equal("Old", s.Customs[0].Name);
+        Assert.Equal(Presets.Normal, s.Customs[0].Difficulty.Values);
+        Assert.Empty(Directory.GetFiles(Folder, "*.tmp"));
+        Assert.Empty(Directory.GetFiles(Folder, "_tmp*"));
+    }
+
+    [Fact]
+    public void NewSaveWithOnlyTheIndexWriteFailingLogsKeepsFileAndDoesNotThrow()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        File.SetAttributes(Path.Combine(Folder, "_index.json"), FileAttributes.ReadOnly);
+        s.Save(Custom("b", "B"));
+        Assert.True(File.Exists(FileOf("b")));
+        Assert.Equal(2, s.Customs.Count);
+        Assert.Contains(_log, l => l.StartsWith("[MasterOfDifficulty] "));
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "a", "b" }, r.Customs.Select(c => c.Id).ToArray());
+    }
+
+    [Fact]
+    public void IndexThatCannotBeReadIsNotTreatedAsDamagedOrOverwritten()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Zed"));
+        s.Save(Custom("b", "Abe"));
+        s.Move("a", 0);
+        s.SetStar("b");
+        var index = Path.Combine(Folder, "_index.json");
+        var bytes = File.ReadAllBytes(index);
+
+        var r = NewStore();
+        using (var hold = new FileStream(index, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            r.Load();
+            Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
+            AssertFileError(() => r.SetStar("a"));
+            Assert.Null(r.StarredId);
+        }
+        Assert.Equal(bytes, File.ReadAllBytes(index));
+        Assert.False(File.Exists(Path.Combine(Folder, "_index.damaged.json")));
+
+        // Once the index can be read again, writing works. The order on screen (name order) is what gets saved.
+        r.SetStar("a");
+        Assert.Equal("a", r.StarredId);
+        Assert.False(File.Exists(Path.Combine(Folder, "_index.damaged.json")));
+        var again = NewStore();
+        again.Load();
+        Assert.Equal(new[] { "b", "a" }, again.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal("a", again.StarredId);
+    }
 }

@@ -19,6 +19,8 @@ public sealed class DifficultyStore
     private readonly Action<string> _log;
     private List<CustomDifficulty> _customs = new();
     private bool _indexDamaged;
+    // The index exists but could not be read (locked, no access). It is left alone until a read works.
+    private bool _indexUnreadable;
 
     public DifficultyStore(string folder, Action<string> log)
     {
@@ -38,12 +40,13 @@ public sealed class DifficultyStore
         var found = new List<CustomDifficulty>();
         var unreadable = 0;
         _indexDamaged = false;
+        _indexUnreadable = false;
         var order = new List<string>();
         string? starred = null;
 
-        if (Directory.Exists(_folder))
+        if (Directory.Exists(_folder) && TryList(out var files))
         {
-            foreach (var path in ListFiles())
+            foreach (var path in files)
             {
                 var id = Path.GetFileNameWithoutExtension(path);
                 try
@@ -65,7 +68,9 @@ public sealed class DifficultyStore
                     _log($"[MasterOfDifficulty] Skipped {Path.GetFileName(path)}: {e.Message}");
                 }
             }
-            ReadIndex(order, ref starred);
+            var status = ReadIndex(order, out starred);
+            _indexDamaged = status == IndexStatus.Damaged;
+            _indexUnreadable = status == IndexStatus.Unreadable;
         }
 
         _customs = Arrange(found, order);
@@ -76,6 +81,12 @@ public sealed class DifficultyStore
     public void Save(CustomDifficulty c)
     {
         CheckId(c.Id);
+        var name = Names.Clean(c.Name);
+        if (name.Length == 0)
+        {
+            throw new ArgumentException("A difficulty needs a name.", nameof(c));
+        }
+        c = c with { Name = name };
         var text = DifficultyJson.ToFile(c);
         var index = _customs.FindIndex(x => x.Id == c.Id);
         var path = PathOf(c.Id);
@@ -104,6 +115,11 @@ public sealed class DifficultyStore
     public void Delete(string id)
     {
         CheckId(id);
+        // Only difficulties this store loaded or saved may be deleted; any other file is not ours.
+        if (!_customs.Any(c => c.Id == id))
+        {
+            return;
+        }
         var path = PathOf(id);
         if (File.Exists(path))
         {
@@ -158,11 +174,25 @@ public sealed class DifficultyStore
 
     private string PathOf(string id) => Path.Combine(_folder, id + ".json");
 
-    private IEnumerable<string> ListFiles() =>
-        Directory.EnumerateFiles(_folder)
-            .Where(p => string.Equals(Path.GetExtension(p), ".json", StringComparison.OrdinalIgnoreCase)
-                && !Path.GetFileName(p).StartsWith("_", StringComparison.Ordinal))
-            .OrderBy(p => p, StringComparer.Ordinal);
+    // The listing is lazy, so it is fully read here, where a failure can be caught.
+    private bool TryList(out List<string> files)
+    {
+        try
+        {
+            files = Directory.EnumerateFiles(_folder)
+                .Where(p => string.Equals(Path.GetExtension(p), ".json", StringComparison.OrdinalIgnoreCase)
+                    && !Path.GetFileName(p).StartsWith("_", StringComparison.Ordinal))
+                .OrderBy(p => p, StringComparer.Ordinal)
+                .ToList();
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log($"[MasterOfDifficulty] Could not list {_folder}: {e.Message}");
+            files = new List<string>();
+            return false;
+        }
+    }
 
     // Listed ones first in index order, then the rest by name. Names that repeat get a number.
     private static List<CustomDifficulty> Arrange(List<CustomDifficulty> found, List<string> order)
@@ -195,12 +225,15 @@ public sealed class DifficultyStore
         return result;
     }
 
-    private void ReadIndex(List<string> order, ref string? starred)
+    private enum IndexStatus { Missing, Good, Damaged, Unreadable }
+
+    private IndexStatus ReadIndex(List<string> order, out string? starred)
     {
+        starred = null;
         var path = Path.Combine(_folder, IndexFile);
         if (!File.Exists(path))
         {
-            return;
+            return IndexStatus.Missing;
         }
         try
         {
@@ -239,15 +272,20 @@ public sealed class DifficultyStore
             {
                 order.AddRange(parsedOrder);
                 starred = parsedStar;
-                return;
+                return IndexStatus.Good;
             }
             _log($"[MasterOfDifficulty] {IndexFile} is not in the expected format; using name order.");
         }
-        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException e)
         {
-            _log($"[MasterOfDifficulty] {IndexFile} could not be read ({e.Message}); using name order.");
+            _log($"[MasterOfDifficulty] {IndexFile} could not be parsed ({e.Message}); using name order.");
         }
-        _indexDamaged = true;
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _log($"[MasterOfDifficulty] {IndexFile} could not be opened ({e.Message}); leaving it alone.");
+            return IndexStatus.Unreadable;
+        }
+        return IndexStatus.Damaged;
     }
 
     private void TryWriteIndex(IReadOnlyList<CustomDifficulty> customs, string? starred, string what)
@@ -283,6 +321,17 @@ public sealed class DifficultyStore
         }
 
         Directory.CreateDirectory(_folder);
+        if (_indexUnreadable)
+        {
+            // Never replace an index we could not read, unless a later read of it works.
+            var status = ReadIndex(new List<string>(), out _);
+            if (status == IndexStatus.Unreadable)
+            {
+                throw new IOException($"{IndexFile} cannot be read right now, so it was not changed.");
+            }
+            _indexUnreadable = false;
+            _indexDamaged = status == IndexStatus.Damaged;
+        }
         if (_indexDamaged)
         {
             KeepDamagedIndexAside();
