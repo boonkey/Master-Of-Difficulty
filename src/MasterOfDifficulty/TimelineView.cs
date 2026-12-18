@@ -43,6 +43,11 @@ internal sealed class TimelineView
         _scroller.verticalScrollerVisibility = ScrollerVisibility.Hidden;
         _scroller.horizontalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
         _scroller.focusable = true;
+        // The wheel must scroll the page. ScrollView.OnScrollWheel moves horizontalScroller.value by delta * size and
+        // stops propagation only when the value changed (or nestedInteractionKind is StopScrolling); with size 0 it
+        // does neither, so the event bubbles up to the main scroll view.
+        _scroller.mouseWheelScrollSize = 0;
+        _scroller.nestedInteractionKind = ScrollView.NestedInteractionKind.Default;
         _scroller.style.backgroundColor = Ui.Panel2;
         Vis.Border(_scroller, Ui.Frame, 2, 4);
         _scroller.contentContainer.style.flexShrink = 0;
@@ -96,8 +101,6 @@ internal sealed class TimelineView
         {
             return;
         }
-        _last = s;
-
         var cycles = s.Timeline;
         var temperateUsed = 0;
         var hazardUsed = 0;
@@ -147,6 +150,8 @@ internal sealed class TimelineView
         }
         HideFrom(_hazardWindows, hazardWindowsUsed);
         HideFrom(_temperateWindows, temperateWindowsUsed);
+        // Only now: a refresh that threw is retried on the next call.
+        _last = s;
     }
 
     private VisualElement BuildTop(StockInputs i, Action onTip, Action onHelp)

@@ -76,6 +76,8 @@ internal static class Vis
 internal sealed class StatTiles
 {
     private const int MaxMarks = 12;
+    private const float GaugeInnerHeight = 64;
+    private const float MarkHeight = 12;
     private static readonly Color GaugeBackground = new(0x1b / 255f, 0x26 / 255f, 0x30 / 255f, 1f);
 
     private readonly VisualElement _gaugeFill;
@@ -173,19 +175,27 @@ internal sealed class StatTiles
         var scale = Math.Max(s.Depth, 1);
         _gaugeFill.style.height = Vis.Pct(s.Depth > 0 ? s.WaterNeeded / scale * 100 : 0);
         var shown = scale <= MaxMarks ? (int)scale : MaxMarks;
-        for (var i = 0; i < MaxMarks; i++)
+        // From the top down: a number is labelled only when it is at least a text height below the last one shown.
+        var lastY = float.NegativeInfinity;
+        for (var i = MaxMarks - 1; i >= 0; i--)
         {
             var mark = _marks[i];
-            Vis.Show(mark, i < shown);
-            if (i >= shown)
+            var visible = false;
+            if (i < shown)
             {
-                continue;
+                // Every block up to 12; above that 12 evenly spaced whole numbers, the last one the full depth.
+                var level = scale <= MaxMarks ? i + 1 : Math.Round(scale * (i + 1) / MaxMarks);
+                // The line sits at the level, the number just under it; the lowest stays inside the gauge.
+                var y = (float)Math.Min(GaugeInnerHeight - MarkHeight, GaugeInnerHeight * (1 - Math.Min(1, level / scale)));
+                if (y - lastY >= MarkHeight)
+                {
+                    visible = true;
+                    lastY = y;
+                    mark.text = WeatherTexts.Number(level);
+                    mark.style.top = y;
+                }
             }
-            // Every block up to 12; above that 12 evenly spaced whole numbers, the last one the full depth.
-            var level = scale <= MaxMarks ? i + 1 : Math.Round(scale * (i + 1) / MaxMarks);
-            mark.text = WeatherTexts.Number(level);
-            // The line sits at the level, the number just under it.
-            mark.style.top = Vis.Pct(100 - level / scale * 100);
+            Vis.Show(mark, visible);
         }
 
         SetValue(_depthValue, _depthUnit, WeatherTexts.Number(s.Depth), s.Depth == 1 ? "block" : "blocks");

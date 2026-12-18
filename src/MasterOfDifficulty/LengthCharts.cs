@@ -152,7 +152,7 @@ internal sealed class LengthCharts
             }
 
             _fullLine.style.bottom = Vis.Pct(fullMax / top * 100);
-            _fullLabel.text = WeatherTexts.Range(new MasterOfDifficulty.Core.Length(fullMin, fullMax, 0)) + " d";
+            _fullLabel.text = WeatherTexts.Number(fullMin) + "–" + WeatherTexts.Number(fullMax) + " d";
 
             var longest = (firstIndex + (long)bars).ToString(CultureInfo.InvariantCulture).Length;
             var stride = Math.Max(1, (int)Math.Ceiling(longest * DigitWidth / ColumnWidth));
