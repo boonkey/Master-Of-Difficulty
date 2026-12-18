@@ -129,7 +129,10 @@ public class Runner : MonoBehaviour
                 break;
             case "click":
                 yield return WaitFor(target, timeout, Ui.Blocker);
-                Ui.Click(Pick(target)!);
+                var clicked = Pick(target)!;
+                // A checkbox listens to the pointer, not to ClickEvent; setting its value raises the same change event.
+                if (clicked is Toggle toggle) toggle.value = !toggle.value;
+                else Ui.Click(clicked);
                 yield return null;
                 yield return null;
                 break;
