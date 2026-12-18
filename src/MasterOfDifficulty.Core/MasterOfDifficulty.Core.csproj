@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>MasterOfDifficulty.Core</RootNamespace>
+    <AssemblyName>MasterOfDifficulty.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)\Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+</Project>

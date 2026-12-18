@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <SteamApps>C:\Program Files (x86)\Steam\steamapps</SteamApps>
+    <Managed>$(SteamApps)\common\Timberborn\Timberborn_Data\Managed</Managed>
+    <HarmonyDll>$(SteamApps)\workshop\content\1062090\3284904751\0Harmony.dll</HarmonyDll>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
