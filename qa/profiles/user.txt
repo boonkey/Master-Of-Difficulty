@@ -1,0 +1,4 @@
+# The user's own list as it is, plus our mod and the driver (new mods are on by default).
+@keep
+@mod
+MasterOfDifficulty.QaDriver

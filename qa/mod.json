@@ -1,0 +1,8 @@
+{
+  "comment": "The mod under test. Change this when the real mod exists.",
+  "project": "spikes/SwapTest/SwapTest.csproj",
+  "manifest": "spikes/SwapTest/manifest.json",
+  "dll": "spikes/SwapTest/bin/Release/netstandard2.1/MoDSwapTest.dll",
+  "folder": "MoD Swap Test",
+  "logPrefix": "[MoDSwapTest]"
+}
