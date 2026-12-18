@@ -1,6 +1,6 @@
 # Master Of Difficulty
 
-A Timberborn mod. First version: built and reviewed, not yet tested in the game.
+A Timberborn mod. Version 1.1.2.9 (the version follows the game, see [docs/VERSIONING.md](docs/VERSIONING.md)).
 
 - [Concept](docs/CONCEPT.md): what we are building
 - [Handoff](docs/HANDOFF.md): how the game works today and open questions
@@ -10,7 +10,7 @@ A Timberborn mod. First version: built and reviewed, not yet tested in the game.
 
 The mod replaces the new-game difficulty screen. The screen shows what the settings do: the water needed, the weather of the first 300 days, and how long droughts and badtides last. You can copy, rename, reorder and star your own difficulties, and import and export them as text. The original difficulties are never changed.
 
-Status: first version, built and reviewed, not yet tested in the game. The screen is in English only.
+Status: first release. It passed automated in-game runs; the manual checks in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md) are still being played. The screen is in English only.
 
 You need:
 
@@ -20,6 +20,8 @@ You need:
 Your difficulties are stored in `Documents\Timberborn\MasterOfDifficulty`, one JSON file each. They stay there when the mod is updated or removed.
 
 If something goes wrong, the game's own new-game screen opens instead. Player.log has lines starting with `[MasterOfDifficulty]` that say what happened.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). The mod is under the [MIT license](LICENSE).
 
 ## For developers
 
@@ -40,4 +42,4 @@ Projects:
 - `src\MasterOfDifficulty`: the mod (Harmony patch and UI)
 - `tests\MasterOfDifficulty.Core.Tests`: xUnit tests for the logic
 
-The checks that need the game are listed in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md). None of them has been run yet.
+The checks that need the game are listed in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md). The automated in-game runs are described in the QA plan; the manual rows are still being played.

@@ -1,6 +1,6 @@
 {
   "Name": "Master Of Difficulty",
-  "Version": "0.1.0",
+  "Version": "1.1.2.9",
   "Id": "MasterOfDifficulty",
   "MinimumGameVersion": "1.1.2.9",
   "Description": "Replaces the new-game difficulty screen with one that shows what the settings do and keeps your own difficulties.",
