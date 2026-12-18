@@ -1,4 +1,4 @@
-# Runs one QA scenario in the real game, unattended, and puts the user's setup back afterwards.
+﻿# Runs one QA scenario in the real game, unattended, and puts the user's setup back afterwards.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File qa\Run-QA.ps1 -Scenario swap-basic
 #   -Profile user     use another mod list from qa\profiles
 #   -CheckOnly        show the mod list that would be used; change nothing, start nothing
@@ -182,14 +182,14 @@ Copy-Item "$userDir\PlayerData" "$out\PlayerData-before" -Recurse
 try {
     if ($Recover) { throw 'recovery only, nothing was tested' }
     # ---------- install ----------
-    function Install-Mod([string]$Name, [string]$Manifest, [string]$Dll) {
+    function Install-Mod([string]$Name, [string]$Manifest, [string[]]$Dll) {
         New-Item -ItemType Directory -Force "$modsDir\$Name\version-1.1\Scripts" | Out-Null
         Copy-Item $Manifest "$modsDir\$Name\version-1.1"
-        Copy-Item $Dll "$modsDir\$Name\version-1.1\Scripts"
+        foreach ($file in $Dll) { Copy-Item $file "$modsDir\$Name\version-1.1\Scripts" }
     }
     Install-Mod 'MoD QA Driver' "$PSScriptRoot\QaDriver\manifest.json" "$PSScriptRoot\QaDriver\bin\Release\netstandard2.1\MoDQaDriver.dll"
     if ($includeMod) {
-        Install-Mod $underTest.folder "$repo\$($underTest.manifest)" "$repo\$($underTest.dll)"
+        Install-Mod $underTest.folder "$repo\$($underTest.manifest)" @($underTest.dll | ForEach-Object { "$repo\$_" })
         foreach ($f in @($plan.modFiles | Where-Object { $_ })) { New-Item -ItemType File "$modsDir\$($underTest.folder)\version-1.1\$f" | Out-Null }
     }
 

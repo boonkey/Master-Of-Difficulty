@@ -140,6 +140,69 @@ public class Runner : MonoBehaviour
                 _detail = "now \"" + field.value + "\"";
                 yield return null;
                 break;
+            case "type":
+                // Real key events into the focused box, one character per frame: select all, then the text. "{enter}" and "{esc}" press that key.
+                yield return WaitFor(target, timeout, e => e.enabledInHierarchy ? null : "it is disabled");
+                var box = Pick(target)!;
+                var inner = box.Q<TextElement>(className: "unity-text-element--inner-input-field-component") ?? box.Q<TextElement>();
+                if ((bool?)step["keepFocus"] != true)
+                {
+                    inner.Focus();
+                    yield return null;
+                    yield return null;
+                    Key(inner, '\0', KeyCode.A, EventModifiers.Control);
+                    yield return null;
+                }
+                var text = (string?)step["value"] ?? "";
+                foreach (var c in text)
+                {
+                    Key(inner, c, KeyCode.None, EventModifiers.None);
+                    yield return null;
+                    yield return null;
+                }
+                _detail = "shows \"" + Text(box) + "\"";
+                break;
+            case "key":
+                yield return WaitFor(target, timeout, _ => null);
+                var receiver = Pick(target)!;
+                if (receiver is not TextElement && receiver.Q<TextElement>(className: "unity-text-element--inner-input-field-component") is { } field2) receiver = field2;
+                if ((bool?)step["focus"] == true) { receiver.Focus(); yield return null; }
+                var code = (KeyCode)Enum.Parse(typeof(KeyCode), (string)step["key"]!);
+                Key(receiver, code == KeyCode.Return ? '\n' : '\0', code, (bool?)step["alt"] == true ? EventModifiers.Alt : EventModifiers.None);
+                yield return new WaitForSecondsRealtime(0.3f);
+                break;
+            case "blur":
+                yield return WaitFor(target, timeout, _ => null);
+                Pick(target)!.Blur();
+                yield return new WaitForSecondsRealtime(0.2f);
+                break;
+            case "expect":
+                // Waits until the element shows this text or value, or is in this enabled state.
+                var until = Time.realtimeSinceStartup + ((float?)step["timeout"] ?? 5);
+                string problem2;
+                do
+                {
+                    var seen2 = Pick(target);
+                    problem2 = seen2 == null ? "not on screen"
+                        : step["value"] != null && Text(seen2) != ((string)step["value"]!).Replace("{run}", _runId) ? "shows \"" + Text(seen2) + "\""
+                        : step["contains"] != null && !Text(seen2).Contains((string)step["contains"]!) ? "shows \"" + Text(seen2) + "\""
+                        : step["enabled"] != null && seen2.enabledInHierarchy != (bool)step["enabled"]! ? "enabled is " + seen2.enabledInHierarchy
+                        : "";
+                    if (problem2 == "") { _detail = "shows \"" + Text(seen2!) + "\""; break; }
+                    yield return new WaitForSecondsRealtime(0.1f);
+                } while (Time.realtimeSinceStartup < until);
+                if (problem2 != "") throw new StepFailed($"{target.ToString(Formatting.None)}: {problem2}, expected {step.ToString(Formatting.None)}");
+                break;
+            case "scrollTo":
+                yield return WaitFor(target, timeout, _ => null);
+                var into = Pick(target)!;
+                for (var p = into.hierarchy.parent; p != null; p = p.hierarchy.parent)
+                {
+                    if (p is ScrollView view && view.contentContainer.Contains(into)) view.ScrollTo(into);
+                }
+                yield return null;
+                yield return null;
+                break;
             case "absent":
                 yield return new WaitForSecondsRealtime(0.5f);
                 var found = Ui.FindVisible(target);
@@ -214,6 +277,27 @@ public class Runner : MonoBehaviour
         }
         throw new StepFailed($"Gave up after {timeout:0}s on {target.ToString(Formatting.None)}: {reason}");
     }
+
+    private static void Key(VisualElement target, char character, KeyCode code, EventModifiers modifiers)
+    {
+        using (var down = KeyDownEvent.GetPooled(character, code, modifiers))
+        {
+            down.target = target;
+            target.SendEvent(down);
+        }
+        using var up = KeyUpEvent.GetPooled(character, code, modifiers);
+        up.target = target;
+        target.SendEvent(up);
+    }
+
+    private static string Text(VisualElement e) => e switch
+    {
+        IntegerField number => number.text,
+        TextField field => field.text,
+        Toggle toggle => toggle.value ? "on" : "off",
+        TextElement text => text.text ?? "",
+        _ => string.Join(" | ", e.Query<TextElement>().ToList().Where(Ui.IsVisible).Select(t => t.text))
+    };
 
     private void Shot(string file)
     {

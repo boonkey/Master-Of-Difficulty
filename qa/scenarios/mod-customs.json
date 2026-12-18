@@ -1,0 +1,419 @@
+{
+ "about": "Create, rename, save, star, import and delete difficulties; unsaved changes ask first.",
+ "profile": "clean",
+ "steps": [
+  {
+   "do": "wait",
+   "target": {
+    "name": "NewGameButton"
+   },
+   "timeout": 180
+  },
+  {
+   "do": "window",
+   "width": 1920,
+   "height": 1080
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NewGameButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "FactionList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MapList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NewCopyButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "NameInput"
+   }
+  },
+  {
+   "do": "setText",
+   "target": {
+    "name": "NameInput"
+   },
+   "value": "easy"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "NameError"
+   },
+   "value": "That name is taken."
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "ConfirmButton"
+   },
+   "enabled": false
+  },
+  {
+   "do": "setText",
+   "target": {
+    "name": "NameInput"
+   },
+   "value": "<b>One</b>"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "ConfirmButton"
+   },
+   "enabled": true
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ConfirmButton"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyName"
+   },
+   "value": "<b>One</b>"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Saved"
+  },
+  {
+   "do": "shot",
+   "file": "01-created",
+   "delay": 0.5
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "name": "StartingAdults"
+   }
+  },
+  {
+   "do": "type",
+   "target": {
+    "name": "StartingAdults"
+   },
+   "value": "300"
+  },
+  {
+   "do": "key",
+   "target": {
+    "name": "StartingAdults"
+   },
+   "key": "Return"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "StartingAdults"
+   },
+   "value": "250"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Unsaved changes"
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Hard",
+    "within": "OriginalList"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "text": "Discard"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "02-ask",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Cancel"
+   }
+  },
+  {
+   "do": "absent",
+   "target": {
+    "text": "Discard"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Unsaved changes"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "SaveButton"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Saved"
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "name": "MinDroughtDuration"
+   }
+  },
+  {
+   "do": "type",
+   "target": {
+    "name": "MinDroughtDuration"
+   },
+   "value": "50"
+  },
+  {
+   "do": "key",
+   "target": {
+    "name": "MinDroughtDuration"
+   },
+   "key": "Return"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyErrors"
+   },
+   "value": "Drought length: min is above max"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "SaveButton"
+   },
+   "enabled": false
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "StartButton",
+    "within": "MasterOfDifficultyRoot"
+   },
+   "enabled": false
+  },
+  {
+   "do": "shot",
+   "file": "03-bad-range",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "RevertButton"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Saved"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "StartButton",
+    "within": "MasterOfDifficultyRoot"
+   },
+   "enabled": true
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ImportExportButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "ImportExportText"
+   }
+  },
+  {
+   "do": "setText",
+   "target": {
+    "name": "ImportExportText"
+   },
+   "value": "hello"
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Import pasted"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "ImportExportStatus"
+   },
+   "value": "That is not a difficulty export."
+  },
+  {
+   "do": "shot",
+   "file": "04-bad-import",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Close"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ImportExportButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "ImportExportText"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Import pasted"
+   }
+  },
+  {
+   "do": "absent",
+   "target": {
+    "name": "ImportExportText"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyName"
+   },
+   "value": "<b>One</b> 2"
+  },
+  {
+   "do": "shot",
+   "file": "05-imported",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "DeleteButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "text": "Delete difficulty"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Cancel"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyName"
+   },
+   "value": "<b>One</b> 2"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "DeleteButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "text": "Delete difficulty"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ConfirmButton"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyName"
+   },
+   "value": "Normal"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DeleteButton"
+   },
+   "enabled": false
+  },
+  {
+   "do": "shot",
+   "file": "06-deleted",
+   "delay": 0.5
+  }
+ ]
+}
