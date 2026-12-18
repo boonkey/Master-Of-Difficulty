@@ -7,6 +7,8 @@ namespace MasterOfDifficulty.Core;
 
 public sealed record Entry(string Id, string Name, bool IsPreset, Difficulty Saved);
 
+public enum ImportResult { Imported, NotAnExport, NotSaved }
+
 // Everything the screen needs to know or do: what is selected, the unsaved draft, and every command.
 // The caller loads the store before creating the editor.
 public sealed class DifficultyEditor
@@ -153,16 +155,18 @@ public sealed class DifficultyEditor
         return true;
     }
 
-    // False for text that is not a difficulty export; the dialog shows its own message then.
-    public bool Import(string json)
+    // NotAnExport for text that is not a difficulty export; NotSaved when the file could not be written (a toast says so).
+    public ImportResult Import(string json)
     {
         if (!DifficultyJson.TryImport(json, _default.Saved.Values, out var name, out var difficulty))
         {
-            return false;
+            return ImportResult.NotAnExport;
         }
         var unique = Names.Unique(name, AllNames());
         var custom = new CustomDifficulty(NewId(), unique, difficulty);
-        return TryStore(SaveFailed, () => _store.Save(custom), $"Imported “{unique}”.", custom.Id);
+        return TryStore(SaveFailed, () => _store.Save(custom), $"Imported “{unique}”.", custom.Id)
+            ? ImportResult.Imported
+            : ImportResult.NotSaved;
     }
 
     public string Export() => DifficultyJson.Export(Selected.Name, Draft);

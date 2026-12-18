@@ -1,4 +1,5 @@
 using System;
+using MasterOfDifficulty.Core;
 using Timberborn.CoreUI;
 using Timberborn.InputSystem;
 using UnityEngine;
@@ -20,6 +21,7 @@ internal sealed class Dialogs
     private const int NameLimit = 40;
     private const float WideWidth = 900;
     private const string NotAnExport = "That is not a difficulty export.";
+    private const string NotSaved = "Could not save the imported difficulty.";
 
     private readonly PanelStack _stack;
     private readonly VisualElementLoader _loader;
@@ -48,6 +50,10 @@ internal sealed class Dialogs
         _stack.PushDialog(dialog);
     }
 
+    // The question every switch away from unsaved changes asks: selecting another entry, and importing.
+    public void AskDiscard(string name, Action onDiscard) =>
+        Ask("Unsaved changes", $"Discard your changes to “{name}”?", "Discard", onDiscard);
+
     public void AskName(string title, string initial, Func<string, string?> error, Action<string> onOk)
     {
         var parts = Load(title, null);
@@ -56,6 +62,10 @@ internal sealed class Dialogs
         field.SetValueWithoutNotify(initial);
         field.style.marginBottom = 4;
         var errorLine = Line("NameError", Tints.ErrorInk);
+        var label = Ui.Label("NameLabel", "Name", 13, Ui.Mute);
+        label.style.marginBottom = 4;
+        label.style.alignSelf = Align.FlexStart;
+        parts.Content.Add(label);
         parts.Content.Add(field);
         parts.Content.Add(errorLine);
         parts.Confirm.text = "OK";
@@ -91,7 +101,9 @@ internal sealed class Dialogs
         field.schedule.Execute(() => field.SelectAll());
     }
 
-    public void ImportExport(string json, Func<string, bool> import)
+    // unsavedName gives the name of the entry that has unsaved changes, or null; importing switches to the new entry,
+    // so it asks first (on top of this dialog) and Cancel there leaves this dialog and its text as they were.
+    public void ImportExport(string json, Func<string, ImportResult> import, Func<string?>? unsavedName = null)
     {
         var parts = Load("Import / export", "This difficulty as JSON. Paste another one here to import it.");
         parts.Box.style.maxWidth = 700;
@@ -133,19 +145,36 @@ internal sealed class Dialogs
             line.text = "Copied.";
             _toast("Copied.");
         });
+        void RunImport()
+        {
+            if (dialog.IsClosed)
+            {
+                return;
+            }
+            var result = import(field.value);
+            if (result == ImportResult.Imported)
+            {
+                dialog.Cancel();
+                return;
+            }
+            line.style.color = Tints.ErrorInk;
+            line.text = result == ImportResult.NotSaved ? NotSaved : NotAnExport;
+        }
         parts.Confirm.RegisterCallback<ClickEvent>(_ =>
         {
             if (dialog.IsClosed)
             {
                 return;
             }
-            if (import(field.value))
+            var unsaved = unsavedName?.Invoke();
+            if (unsaved == null)
             {
-                dialog.Cancel();
-                return;
+                RunImport();
             }
-            line.style.color = Tints.ErrorInk;
-            line.text = NotAnExport;
+            else
+            {
+                AskDiscard(unsaved, RunImport);
+            }
         });
         // Esc in the box restores its text and leaves it; the focus-out then closes the dialog.
         field.Q<TextElement>().SetConfirmCancelActions(_input, () => { }, dialog.Cancel);

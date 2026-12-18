@@ -1,3 +1,4 @@
+using System.Linq;
 using MasterOfDifficulty.Core;
 using Timberborn.CoreUI;
 using Timberborn.InputSystem;
@@ -29,6 +30,8 @@ internal sealed class HeadPanel
     private bool _open;
     private string _renameId = "";
     private string? _renameError;
+    // Set on FocusIn and cleared on FocusOut of the inner text element (the composite field is never the focused one).
+    private bool _hasFocus;
 
     public HeadPanel(DifficultyEditor e, StockInputs i, Dialogs d, InputService input)
     {
@@ -86,7 +89,9 @@ internal sealed class HeadPanel
         _renameInput.ToggleDisplayStyle(false);
         _renameInput.RegisterValueChangedCallback(_ => OnRenameTyped());
         // The focus-out tells what ended the edit: Enter, Esc, or anything else (the mouse).
-        _renameInput.Q<TextElement>().RegisterCallback<FocusOutEvent>(_ => OnRenameFocusOut());
+        var inner = _renameInput.Q<TextElement>();
+        inner.RegisterCallback<FocusInEvent>(_ => _hasFocus = true);
+        inner.RegisterCallback<FocusOutEvent>(_ => OnRenameFocusOut());
         nameBox.Add(_renameInput);
 
         _note = Ui.Label("DifficultyState", "", 13, Ui.Mute);
@@ -134,7 +139,7 @@ internal sealed class HeadPanel
 
     private void ShowErrors()
     {
-        var text = _renameError ?? string.Join(" · ", _editor.Errors);
+        var text = string.Join(" · ", _renameError == null ? _editor.Errors : _editor.Errors.Prepend(_renameError));
         _errors.text = text;
         _errors.ToggleDisplayStyle(text.Length > 0);
     }
@@ -178,10 +183,36 @@ internal sealed class HeadPanel
         _title.ToggleDisplayStyle(false);
         _pencil.ToggleDisplayStyle(false);
         _renameInput.ToggleDisplayStyle(true);
+        _hasFocus = false;
+        FocusRenameBox();
+    }
+
+    // Focus() may have no effect (the element is not laid out yet). Check on the next tick: try once more, and if the
+    // box still has no focus, close it, so it is never left open without focus (IsRenaming would block Enter).
+    private void FocusRenameBox()
+    {
         _renameInput.Focus();
-        _renameInput.SelectAll();
-        // The text element applies its own selection when it gains focus; select again after that has run.
-        _renameInput.schedule.Execute(() => _renameInput.SelectAll());
+        _renameInput.schedule.Execute(() =>
+        {
+            if (!_open)
+            {
+                return;
+            }
+            if (!_hasFocus)
+            {
+                _renameInput.Focus();
+            }
+            // The text element applies its own selection when it gains focus; select again after that has run.
+            _renameInput.SelectAll();
+            _renameInput.schedule.Execute(() =>
+            {
+                if (_open && !_hasFocus)
+                {
+                    CloseRename();
+                    Refresh();
+                }
+            });
+        });
     }
 
     private void OnRenameTyped()
@@ -196,6 +227,7 @@ internal sealed class HeadPanel
 
     private void OnRenameFocusOut()
     {
+        _hasFocus = false;
         if (!_open)
         {
             return;
@@ -215,13 +247,7 @@ internal sealed class HeadPanel
             // Enter with a bad name: show why, and put the cursor back, so the box is never left open without focus.
             _renameError = error;
             ShowErrors();
-            _renameInput.schedule.Execute(() =>
-            {
-                if (_open)
-                {
-                    _renameInput.Focus();
-                }
-            });
+            FocusRenameBox();
         }
         else
         {
@@ -245,6 +271,9 @@ internal sealed class HeadPanel
     {
         _open = false;
         _renameError = null;
+        // Blur first (the handler ignores it, the box is marked closed): a hidden box that kept focus would never
+        // send the focus-out the game needs to unblock its input.
+        _renameInput.Blur();
         _renameInput.ToggleDisplayStyle(false);
         _renameInput.schedule.Execute(() => IsRenaming = _open);
     }

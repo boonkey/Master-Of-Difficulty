@@ -43,15 +43,17 @@ internal sealed class SidePanel
 
     private sealed class Drag
     {
-        public Drag(string id, int pointerId, float startY)
+        public Drag(string id, int pointerId, int button, float startY)
         {
             Id = id;
             PointerId = pointerId;
+            Button = button;
             StartY = startY;
         }
 
         public string Id { get; }
         public int PointerId { get; }
+        public int Button { get; }
         public float StartY { get; }
         public bool Active { get; set; }
         public int To { get; set; }
@@ -90,9 +92,27 @@ internal sealed class SidePanel
         _customList = Ui.Box("CustomList");
         _customList.RegisterCallback<PointerDownEvent>(OnPointerDown);
         _customList.RegisterCallback<PointerMoveEvent>(OnPointerMove);
-        _customList.RegisterCallback<PointerUpEvent>(_ => EndDrag(commit: true));
-        _customList.RegisterCallback<PointerCancelEvent>(_ => EndDrag(commit: false));
-        _customList.RegisterCallback<PointerCaptureOutEvent>(_ => EndDrag(commit: false));
+        _customList.RegisterCallback<PointerUpEvent>(e =>
+        {
+            if (IsDragButton(e.pointerId, e.button))
+            {
+                EndDrag(commit: true);
+            }
+        });
+        _customList.RegisterCallback<PointerCancelEvent>(e =>
+        {
+            if (IsDragPointer(e.pointerId))
+            {
+                EndDrag(commit: false);
+            }
+        });
+        _customList.RegisterCallback<PointerCaptureOutEvent>(e =>
+        {
+            if (IsDragPointer(e.pointerId))
+            {
+                EndDrag(commit: false);
+            }
+        });
         _scroll.Add(_customList);
 
         _empty = Ui.Label("CustomEmpty", EmptyText, 13, Ui.Mute);
@@ -106,7 +126,7 @@ internal sealed class SidePanel
         if (unreadableFiles > 0)
         {
             var unreadable = Ui.Label("UnreadableFiles", unreadableFiles == 1
-                ? "1 file could not be read."
+                ? "1 file could not be read. See Player.log."
                 : $"{unreadableFiles} files could not be read. See Player.log.", 12, Ui.Mute);
             unreadable.style.marginTop = 8;
             unreadable.style.marginLeft = unreadable.style.marginRight = 4;
@@ -128,6 +148,10 @@ internal sealed class SidePanel
         var newCopy = ActionButton(i, "NewCopyButton", "New copy", NewCopy);
         newCopy.style.marginRight = 6;
         _delete = ActionButton(i, "DeleteButton", "Delete", Delete);
+        // The danger colour of the mockup; the game's hover turns the text black, so hand it back while hovered.
+        _delete.style.color = Tints.ErrorInk;
+        _delete.RegisterCallback<PointerEnterEvent>(_ => _delete.style.color = StyleKeyword.Null);
+        _delete.RegisterCallback<PointerLeaveEvent>(_ => _delete.style.color = Tints.ErrorInk);
         pair.Add(newCopy);
         pair.Add(_delete);
         actions.Add(pair);
@@ -334,8 +358,7 @@ internal sealed class SidePanel
         }
         if (_editor.IsDirty)
         {
-            _dialogs.Ask("Unsaved changes", $"Discard your changes to “{_editor.Selected.Name}”?", "Discard",
-                () => _editor.Select(id));
+            _dialogs.AskDiscard(_editor.Selected.Name, () => _editor.Select(id));
         }
         else
         {
@@ -366,6 +389,8 @@ internal sealed class SidePanel
         if (_items.TryGetValue(id, out var moved))
         {
             moved.Focus();
+            // The new rows have no layout yet; scroll once they have.
+            _scroll.schedule.Execute(() => _scroll.ScrollTo(moved));
         }
     }
 
@@ -395,9 +420,13 @@ internal sealed class SidePanel
         var index = row == null ? -1 : _customRows.IndexOf(row);
         if (index >= 0)
         {
-            _drag = new Drag(_editor.Customs[index].Id, e.pointerId, e.position.y);
+            _drag = new Drag(_editor.Customs[index].Id, e.pointerId, e.button, e.position.y);
         }
     }
+
+    private bool IsDragPointer(int pointerId) => _drag != null && _drag.PointerId == pointerId;
+
+    private bool IsDragButton(int pointerId, int button) => IsDragPointer(pointerId) && _drag!.Button == button;
 
     private void OnPointerMove(PointerMoveEvent e)
     {
@@ -503,7 +532,9 @@ internal sealed class SidePanel
             () => _editor.Delete());
     }
 
-    private void ImportExport() => _dialogs.ImportExport(_editor.Export(), json => _editor.Import(json));
+    private void ImportExport() =>
+        _dialogs.ImportExport(_editor.Export(), json => _editor.Import(json),
+            () => _editor.IsDirty ? _editor.Selected.Name : null);
 
     private static Label Heading(string name, string text, float marginTop)
     {
