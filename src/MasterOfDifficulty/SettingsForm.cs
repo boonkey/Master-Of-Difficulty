@@ -16,6 +16,7 @@ internal sealed class SettingsForm
     private const string InvalidClass = "new-game-mode-panel__setting-input--invalid";
     private const float OffOpacity = 0.35f;
     private const int WideBoxWidth = 84;
+    private const int NoLimitBoxWidth = 100;
     private const int UnitWidth = 28;
 
     private readonly DifficultyEditor _editor;
@@ -177,6 +178,14 @@ internal sealed class SettingsForm
         row.Add(toggle);
         var label = Ui.Label(hazard + "SwitchLabel", text, 14);
         label.style.unityFontStyleAndWeight = FontStyle.Bold;
+        // As in the mockup, the words are part of the switch. Setting the value raises the same change as a click on it.
+        label.RegisterCallback<ClickEvent>(_ =>
+        {
+            if (toggle.enabledSelf)
+            {
+                toggle.value = !toggle.value;
+            }
+        });
         row.Add(label);
         toggle.RegisterValueChangedCallback(e => _editor.SetSwitch(hazard, e.newValue));
         return row;
@@ -210,29 +219,36 @@ internal sealed class SettingsForm
             if (i > 0)
             {
                 var to = Ui.Label("To_" + first.SettingKey, "to", 12, Ui.Mute);
-                to.style.marginLeft = 4;
-                to.style.marginRight = 4;
+                to.style.marginLeft = 3;
+                to.style.marginRight = 3;
                 row.Add(to);
             }
             var field = fields[members[i].Name];
-            ConfigureField(field, members[i]);
+            var box = new Box(members[i], field);
+            ConfigureField(box);
             row.Add(field);
             settingRow.Fields.Add(field);
-            _boxes.Add(new Box(members[i], field, FindTextElement(field)));
+            _boxes.Add(box);
         }
 
         var unit = Ui.Label("Unit_" + first.SettingKey, first.IsPercent ? "%" : "", 12, Ui.Mute);
         unit.style.width = UnitWidth;
-        unit.style.marginLeft = 4;
+        unit.style.marginLeft = 2;
         row.Add(unit);
         _rows.Add(settingRow);
         return row;
     }
 
-    private void ConfigureField(IntegerField field, InputDef def)
+    private void ConfigureField(Box box)
     {
-        // The stock width of 50 holds three digits.
-        if (def.Max > 999)
+        var field = box.Field;
+        var def = box.Def;
+        // The stock width of 50 holds three digits; a box with no upper limit must show 2147483647.
+        if (def.Max == int.MaxValue)
+        {
+            field.style.width = NoLimitBoxWidth;
+        }
+        else if (def.Max > 999)
         {
             field.style.width = WideBoxWidth;
         }
@@ -240,21 +256,31 @@ internal sealed class SettingsForm
 
         // The box raises a change on every edit of its text (it is not delayed); unreadable text such as "-" or an
         // empty box keeps the previous value and raises nothing. The editor clamps what it gets.
-        field.RegisterValueChangedCallback(e => _editor.SetInput(def.Name, e.newValue));
-
-        // The focused element is the inner text element, not the IntegerField.
-        FindTextElement(field).RegisterCallback<FocusOutEvent>(_ =>
+        field.RegisterValueChangedCallback(e =>
         {
-            if (string.IsNullOrWhiteSpace(FindTextElement(field).text))
+            _editor.SetInput(def.Name, e.newValue);
+            box.Remember(_editor);
+        });
+
+        // Focus is tracked with events on the inner text element: IntegerField is a composite root, so the focus
+        // controller reports the IntegerField itself as the focused element, never the inner element.
+        box.Text.RegisterCallback<FocusInEvent>(_ =>
+        {
+            box.HasFocus = true;
+            box.Remember(_editor);
+        });
+        box.Text.RegisterCallback<FocusOutEvent>(_ =>
+        {
+            box.HasFocus = false;
+            // The only thing taken from the text: an emptied box means the minimum, but only if the draft is still the
+            // one this box has been editing (not another difficulty, not reverted meanwhile).
+            if (string.IsNullOrWhiteSpace(box.Text.text) && box.IsCurrent(_editor))
             {
                 _editor.SetInput(def.Name, def.Min);
             }
             field.SetValueWithoutNotify(def.Get(_editor.Draft.Values));
         });
     }
-
-    private static TextElement FindTextElement(IntegerField field) =>
-        field.Q<TextElement>() ?? throw new InvalidOperationException("The game's number field " + field.name + " has no text element.");
 
     private static void SetBorder(VisualElement element, float width, Color color)
     {
@@ -278,19 +304,32 @@ internal sealed class SettingsForm
 
     private sealed class Box
     {
-        public Box(InputDef def, IntegerField field, TextElement text)
+        private string? _seenId;
+        private int _seenStored;
+
+        public Box(InputDef def, IntegerField field)
         {
             Def = def;
             Field = field;
-            Text = text;
+            Text = field.Q<TextElement>()
+                ?? throw new InvalidOperationException("The game's number field " + field.name + " has no text element.");
         }
 
         public InputDef Def { get; }
         public IntegerField Field { get; }
-        private TextElement Text { get; }
+        public TextElement Text { get; }
+        // Set by FocusIn and cleared first thing by FocusOut of the inner text element.
+        public bool HasFocus { get; set; }
 
-        // Same test as the game's IsFocused extension, on the inner text element.
-        public bool HasFocus => Text.focusController?.focusedElement == Text;
+        // The difficulty and the stored value as this box last saw them.
+        public void Remember(DifficultyEditor editor)
+        {
+            _seenId = editor.Selected.Id;
+            _seenStored = Def.Get(editor.Draft.Values);
+        }
+
+        public bool IsCurrent(DifficultyEditor editor) =>
+            _seenId == editor.Selected.Id && _seenStored == Def.Get(editor.Draft.Values);
     }
 
     private sealed class SettingRow
