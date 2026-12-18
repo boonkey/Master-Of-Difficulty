@@ -13,10 +13,10 @@ internal sealed class HelpDialogs
     // The dialog box is 900 wide with 45 padding, so content gets 810. All of it must fit a height of 460.
     private const float ContentWidth = 810;
     private const float ContentMaxHeight = 460;
-    private const float CycleWidth = 50;
+    private const float CycleWidth = 62;
     private const float FromWidth = 115;
     private const float DaysWidth = 60;
-    private const float DryFromWidth = 185;
+    private const float DryFromWidth = 190;
     private const float DryDaysWidth = 75;
 
     private readonly Dialogs _dialogs;
