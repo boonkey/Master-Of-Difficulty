@@ -1,0 +1,100 @@
+{
+ "about": "The screen opens and starts a game beside the user's usual mods.",
+ "profile": "user",
+ "expectMode": {
+  "StartingAdults": "9"
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "target": {
+    "name": "NewGameButton"
+   },
+   "timeout": 180
+  },
+  {
+   "do": "window",
+   "width": 1920,
+   "height": 1080
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NewGameButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "FactionList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MapList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "01-screen",
+   "delay": 1
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "StartButton",
+    "within": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "SettlementNameBox"
+   },
+   "timeout": 240
+  },
+  {
+   "do": "setText",
+   "target": {
+    "name": "Input",
+    "within": "SettlementNameBox"
+   },
+   "value": "QA-{run}"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ConfirmButton",
+    "within": "SettlementNameBox"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "20-game",
+   "delay": 3
+  },
+  {
+   "do": "saveGame",
+   "file": "new-game"
+  }
+ ]
+}

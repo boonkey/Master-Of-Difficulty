@@ -1,0 +1,457 @@
+{
+ "about": "First look at the real screen: open, presets, typing, dialogs, start, return.",
+ "profile": "clean",
+ "expectMode": {
+  "StartingAdults": "9"
+ },
+ "steps": [
+  {
+   "do": "wait",
+   "target": {
+    "name": "NewGameButton"
+   },
+   "timeout": 180
+  },
+  {
+   "do": "window",
+   "width": 1920,
+   "height": 1080
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NewGameButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "FactionList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MapList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "absent",
+   "target": {
+    "name": "NewGameModesAndDetails"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "01-normal",
+   "delay": 1
+  },
+  {
+   "do": "dump",
+   "file": "screen"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "Entry_NewGameConfigurationPanel.Easy"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyName"
+   },
+   "value": "Easy"
+  },
+  {
+   "do": "shot",
+   "file": "02-easy",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "Entry_NewGameConfigurationPanel.Hard"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyName"
+   },
+   "value": "Hard"
+  },
+  {
+   "do": "shot",
+   "file": "03-hard",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "Entry_NewGameConfigurationPanel.Normal"
+   }
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "name": "DroughtChartSlot"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "04-form",
+   "delay": 0.5
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "name": "DemolishableRecoveryRate"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "05-form-bottom",
+   "delay": 0.5
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "name": "FoodConsumption"
+   }
+  },
+  {
+   "do": "type",
+   "target": {
+    "name": "FoodConsumption"
+   },
+   "value": "1"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "FoodConsumption"
+   },
+   "value": "1"
+  },
+  {
+   "do": "type",
+   "target": {
+    "name": "FoodConsumption"
+   },
+   "value": "3",
+   "keepFocus": true
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "FoodConsumption"
+   },
+   "value": "13"
+  },
+  {
+   "do": "shot",
+   "file": "06-typed-13",
+   "delay": 0.5
+  },
+  {
+   "do": "key",
+   "target": {
+    "name": "FoodConsumption"
+   },
+   "key": "Return"
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "FoodConsumption"
+   },
+   "value": "13"
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "scrollTo",
+   "target": {
+    "name": "HeadPanel"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Edited original: Save as to keep it"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "TimelineHelpButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "text": "Close"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "07-help",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Close"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "TimelineTipButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "text": "Close"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "08-tip",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Close"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "TimelineNextButton"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "09-timeline-moved",
+   "delay": 1
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "RevertButton"
+   }
+  },
+  {
+   "do": "expect",
+   "target": {
+    "name": "DifficultyState"
+   },
+   "value": "Original difficulty"
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "New copy"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "NameInput"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "10-new-copy",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Cancel"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Import / export"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "ImportExportText"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "11-import-export",
+   "delay": 0.5
+  },
+  {
+   "do": "click",
+   "target": {
+    "text": "Close"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "BackButton",
+    "within": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MapList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "StartButton",
+    "within": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "SettlementNameBox"
+   },
+   "timeout": 240
+  },
+  {
+   "do": "setText",
+   "target": {
+    "name": "Input",
+    "within": "SettlementNameBox"
+   },
+   "value": "QA-{run}"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ConfirmButton",
+    "within": "SettlementNameBox"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "12-game",
+   "delay": 3
+  },
+  {
+   "do": "saveGame",
+   "file": "new-game"
+  },
+  {
+   "do": "openOptions"
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "ExitToMenuButton"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "Exit"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "NewGameButton"
+   },
+   "timeout": 180
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NewGameButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "FactionList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MapList"
+   }
+  },
+  {
+   "do": "click",
+   "target": {
+    "name": "NextButton"
+   }
+  },
+  {
+   "do": "wait",
+   "target": {
+    "name": "MasterOfDifficultyRoot"
+   }
+  },
+  {
+   "do": "absent",
+   "target": {
+    "name": "NewGameModesAndDetails"
+   }
+  },
+  {
+   "do": "shot",
+   "file": "13-again",
+   "delay": 1
+  }
+ ]
+}
