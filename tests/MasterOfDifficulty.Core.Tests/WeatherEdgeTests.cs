@@ -95,7 +95,7 @@ public class WeatherEdgeTests
         double cycles = Big + 1.0;
         Assert.Equal(cycles * 10 + (cycles - 1) * 5, stats.SafeMin);
         Assert.Equal(cycles * 10 + (cycles - 1) * 5, stats.SafeAvg);
-        Assert.Equal(int.MaxValue, stats.FirstBadtideCycle);
+        Assert.Equal(Big + 1L, stats.FirstBadtideCycle);
     }
 
     [Fact]

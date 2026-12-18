@@ -54,9 +54,9 @@ public class WeatherGoldenTests
             }
         }
 
-        void Whole(string path, JsonElement expected, int? actual)
+        void Whole(string path, JsonElement expected, long? actual)
         {
-            int? want = expected.ValueKind == JsonValueKind.Null ? null : expected.GetInt32();
+            long? want = expected.ValueKind == JsonValueKind.Null ? null : expected.GetInt64();
             if (want != actual)
             {
                 errors.Add($"{path}: mockup {want?.ToString() ?? "null"}, C# {actual?.ToString() ?? "null"}");

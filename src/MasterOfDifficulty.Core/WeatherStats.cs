@@ -68,7 +68,7 @@ public sealed class WeatherStats
         Model = model;
 
         long? firstBadtide = badtideCan ? gate + 1L : null;
-        FirstBadtideCycle = firstBadtide.HasValue ? Saturate(firstBadtide.Value) : null;
+        FirstBadtideCycle = firstBadtide;
         FirstBadtideChance = firstBadtide.HasValue
             ? WeatherMath.BadtideChance(s, firstBadtide.Value, gate > 0 ? 1 : 0, gate)
             : 0;
@@ -91,12 +91,11 @@ public sealed class WeatherStats
     public double SettledTemperateAvg { get; }
     public double SettledHazardAvg { get; }
     // Cycle by which 9 in 10 games have all hazards at full length. Null when that is never so within the model's reach.
-    // Saturates at int.MaxValue.
-    public int? SettledCycle { get; }
+    public long? SettledCycle { get; }
     // Long-run share of dry seasons that are badtides.
     public double LongRunShare { get; }
     // First cycle that can have a badtide (saturates at int.MaxValue), its chance, and the length of the 1st badtide.
-    public int? FirstBadtideCycle { get; }
+    public long? FirstBadtideCycle { get; }
     public double FirstBadtideChance { get; }
     public Length FirstBadtideLength { get; }
     // Days before the dry season of the first cycle that can have a badtide (minimum and average). Null when badtides never happen.
@@ -142,9 +141,7 @@ public sealed class WeatherStats
 
     private static bool Ramps(float multiplier, int cycles) => cycles > 0 && multiplier < 1;
 
-    private static int Saturate(long value) => value > int.MaxValue ? int.MaxValue : (int)value;
-
-    private static int? SettledCycleOf(long gateCycle, Occurrence? drought, Occurrence? badtide)
+    private static long? SettledCycleOf(long gateCycle, Occurrence? drought, Occurrence? badtide)
     {
         long result = gateCycle;
         foreach (var o in new[] { drought, badtide })
@@ -153,7 +150,7 @@ public sealed class WeatherStats
             if (o.Value.Hi is null) return null;
             result = Math.Max(result, o.Value.Hi.Value);
         }
-        return Saturate(result);
+        return result;
     }
 
     private static List<TimelineCycle> BuildTimeline(GameModeValues s, WeatherModel model)

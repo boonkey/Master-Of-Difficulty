@@ -96,6 +96,13 @@ public static class WeatherTexts
         return $"{Plain(Round((1 - badtideShare) * 100))}% drought, {Plain(Round(badtideShare * 100))}% badtide";
     }
 
+    // "15 wet | 2.6 dry", or "15 wet" when there is no dry season.
+    public static string CycleSplit(double wet, double dry) =>
+        Number(wet) + " wet" + (dry > 0 ? " | " + Number(dry) + " dry" : "");
+
+    // "77 days" or "Never".
+    public static string SafeDaysValue(WeatherStats s) => s.SafeMin is { } days ? Plain(days) + " days" : "Never";
+
     public static string CycleCompared(double wet, double dry, double baseWet, double baseDry, string baselineName)
     {
         string w = Number(wet), d = Number(dry), bw = Number(baseWet), bd = Number(baseDry);
@@ -175,7 +182,7 @@ public static class WeatherTexts
     public static string ChartHeading(Hazard h) =>
         h == Hazard.Drought ? "Length of each drought: 1st, 2nd, 3rd…" : "Length of each badtide, by earliest game cycle";
 
-    // The sentence shown instead of the bars, or null when the chart has bars.
+    // Takes effective values (DifficultyRules.Effective). The sentence shown instead of the bars, or null when the chart has bars.
     public static string? ChartOff(Hazard h, GameModeValues v)
     {
         double p = v.ChanceForBadtide;
@@ -190,7 +197,7 @@ public static class WeatherTexts
         return v.BadtideDuration.Max > 0 && p > 0 ? null : "Badtides are switched off.";
     }
 
-    // The items under "With this difficulty" in the Tip dialog.
+    // The items under "With this difficulty" in the Tip dialog. Takes effective values (DifficultyRules.Effective).
     public static IReadOnlyList<string> StreakTips(GameModeValues v, WeatherStats s)
     {
         double p = v.ChanceForBadtide;
@@ -233,7 +240,7 @@ public static class WeatherTexts
             : $"After {stop.ToString(Inv)} in a row, the next is always a {other}."));
     }
 
-    // The last paragraph of the Tip dialog.
+    // The last paragraph of the Tip dialog. Takes effective values (DifficultyRules.Effective).
     public static string EarlyLengthsTip(GameModeValues v, WeatherStats s)
     {
         var drought = s.Model.LengthOf(Hazard.Drought, 1);
@@ -264,7 +271,7 @@ public static class WeatherTexts
         return new HelpRow(number, from, days,
             $"{Day(c.HazardStart)} ({Day(c.HazardStartLo)}–{Day(c.HazardStartHi)})",
             Number(cycle.HazardAvg),
-            string.Join(" ", hazards.Where(h => h.Length > 0)));
+            string.Join("\u00a0\u00a0", hazards.Where(h => h.Length > 0)));
     }
 
     private static string HazardCell(HazardShare share, string name) =>
