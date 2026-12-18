@@ -47,8 +47,21 @@ public static class Names
         }
     }
 
-    // Trimmed and cut to MaxLength characters.
-    public static string Clean(string? name) => Cut((name ?? "").Trim(), MaxLength).TrimEnd();
+    // Control characters (line breaks and tabs too) become spaces, then trimmed and cut to MaxLength characters.
+    public static string Clean(string? name) => Cut(NoControls(name ?? "").Trim(), MaxLength).TrimEnd();
+
+    private static string NoControls(string text)
+    {
+        var chars = text.ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
+        {
+            if (char.IsControl(chars[i]))
+            {
+                chars[i] = ' ';
+            }
+        }
+        return new string(chars);
+    }
 
     // Cuts to at most max UTF-16 units, never between the two halves of a surrogate pair.
     private static string Cut(string text, int max)

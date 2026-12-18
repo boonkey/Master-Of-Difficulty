@@ -108,6 +108,15 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         }
     }
 
+    // Only the instance that is still current clears the patch's handle; a newer menu has already replaced it.
+    public void Unload()
+    {
+        if (ReferenceEquals(Instance, this))
+        {
+            Instance = null;
+        }
+    }
+
     // Everything that can fail goes here, before the panel stack is touched.
     public void Prepare(FactionSpec faction, MapItem map)
     {
@@ -136,7 +145,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         return true;
     }
 
-    public void OnUICancelled() => _panelStack.Pop(this);
+    public void OnUICancelled() => ModLog.Guard("Back", () => _panelStack.Pop(this));
 
     // The id is the display name key; a repeated key (another mod's preset) gets "#2", "#3"...
     // The default is found by instance, because records compare by value.
@@ -186,9 +195,10 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
     {
         var inputs = new StockInputs(_loader, _scrollBars);
         var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, ShowToast);
+        dialogs.Verify();
         _help = new HelpDialogs(dialogs, inputs);
         _side = new SidePanel(Editor, inputs, dialogs, _tooltips, unreadableFiles);
-        _head = new HeadPanel(Editor, inputs, dialogs, _input);
+        _head = new HeadPanel(Editor, inputs, dialogs, _input, _tooltips);
         _tiles = new StatTiles(_tooltips);
         _timeline = new TimelineView(inputs, _tooltips, ShowTip, ShowHelp);
         _form = new SettingsForm(Editor, inputs, _tooltips);
@@ -281,7 +291,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _tutorialWrapper.style.alignItems = Align.Center;
         _tutorialWrapper.style.marginRight = 16;
         _tutorialToggle = inputs.Toggle("TutorialToggle");
-        _tutorialToggle.RegisterValueChangedCallback(e => _tutorialSettings.DisableTutorial = !e.newValue);
+        _tutorialToggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Tutorial switch",
+            e => _tutorialSettings.DisableTutorial = !e.newValue));
         _tutorialWrapper.Add(_tutorialToggle);
         _tutorialWrapper.Add(Ui.Label("TutorialLabel", _loc.T(TutorialLocKey), 14));
         footer.Add(_tutorialWrapper);
@@ -319,7 +330,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _toast.text = message;
         _toastHolder.ToggleDisplayStyle(true);
         _toastHide?.Pause();
-        _toastHide = _toastHolder.schedule.Execute(() => _toastHolder.ToggleDisplayStyle(false)).StartingIn(ToastMilliseconds);
+        _toastHide = _toastHolder.schedule.Execute(() => ModLog.Guard("Hide toast", () => _toastHolder.ToggleDisplayStyle(false))).StartingIn(ToastMilliseconds);
     }
 
     // Runs on every editor change (lenient: one part failing must not stop the others) and when the screen opens

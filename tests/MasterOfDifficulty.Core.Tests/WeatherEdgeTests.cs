@@ -94,7 +94,6 @@ public class WeatherEdgeTests
         var stats = WeatherStats.For(values);
         double cycles = Big + 1.0;
         Assert.Equal(cycles * 10 + (cycles - 1) * 5, stats.SafeMin);
-        Assert.Equal(cycles * 10 + (cycles - 1) * 5, stats.SafeAvg);
         Assert.Equal(Big + 1L, stats.FirstBadtideCycle);
     }
 
@@ -104,7 +103,6 @@ public class WeatherEdgeTests
         var stats = WeatherStats.For(DifficultyRules.Effective(new Difficulty(true, false, Normal)));
         Assert.Null(stats.FirstBadtideCycle);
         Assert.Null(stats.SafeMin);
-        Assert.Null(stats.SafeAvg);
         Assert.Equal(0, stats.FirstBadtideChance);
         Assert.Equal(0, stats.LongestBadtide);
     }
@@ -143,7 +141,6 @@ public class WeatherEdgeTests
         yield return (nameof(s.FirstBadtideLength) + ".Max", s.FirstBadtideLength.Max);
         yield return (nameof(s.FirstBadtideLength) + ".Avg", s.FirstBadtideLength.Avg);
         if (s.SafeMin is { } safeMin) yield return (nameof(s.SafeMin), safeMin);
-        if (s.SafeAvg is { } safeAvg) yield return (nameof(s.SafeAvg), safeAvg);
         foreach (var n in CycleNumbers(nameof(s.FirstCycle), s.FirstCycle)) yield return n;
         foreach (var t in s.Timeline)
         {

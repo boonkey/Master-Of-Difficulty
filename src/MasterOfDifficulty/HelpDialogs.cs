@@ -127,7 +127,7 @@ internal sealed class HelpDialogs
             for (var i = 0; i < parts.Length; i++)
             {
                 var line = Ui.Row(name + "Hazard" + i);
-                var color = parts[i].EndsWith("drought)") ? Ui.Drought : parts[i].EndsWith("badtide)") ? Ui.Badtide : (Color?)null;
+                var color = parts[i].EndsWith("drought)", System.StringComparison.Ordinal) ? Ui.Drought : parts[i].EndsWith("badtide)", System.StringComparison.Ordinal) ? Ui.Badtide : (Color?)null;
                 if (color is { } c)
                 {
                     var square = Vis.Swatch(name + "HazardSquare" + i, 12, c);

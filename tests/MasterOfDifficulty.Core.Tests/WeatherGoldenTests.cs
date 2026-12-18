@@ -122,7 +122,6 @@ public class WeatherGoldenTests
         Near("firstBadtideChance", golden.GetProperty("firstBadtideChance"), stats.FirstBadtideChance);
         LengthIs("firstBadtideLength", golden.GetProperty("firstBadtideLength"), stats.FirstBadtideLength);
         Near("safeMin", golden.GetProperty("safeMin"), stats.SafeMin);
-        Near("safeAvg", golden.GetProperty("safeAvg"), stats.SafeAvg);
         StreakIs("droughtStreak", golden.GetProperty("droughtStreak"), stats.DroughtStreak);
         StreakIs("badtideStreak", golden.GetProperty("badtideStreak"), stats.BadtideStreak);
         Whole("horizon", golden.GetProperty("horizon"), stats.Model.Horizon);

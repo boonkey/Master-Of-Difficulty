@@ -20,7 +20,18 @@ internal static class Ui
     public static readonly Color Water = Hex(0x55, 0xb0, 0xe6);
 
     // The mockup's 135 degree stripe of drought and badtide, 4 pixels each. Repeats seamlessly.
-    public static Texture2D MixTexture => _mixTexture ??= CreateMixTexture();
+    // Unity's == null is also true for a texture it has destroyed (a scene change), which is then made again.
+    public static Texture2D MixTexture
+    {
+        get
+        {
+            if (_mixTexture == null)
+            {
+                _mixTexture = CreateMixTexture();
+            }
+            return _mixTexture;
+        }
+    }
     private static Texture2D? _mixTexture;
 
     public static Label Label(string name, string text, int size, Color? color = null)

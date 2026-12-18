@@ -335,10 +335,10 @@ internal sealed class StatTiles
             Root.Add(_compare);
 
             // Registered once; the getter reads the current text, and an empty text shows no tooltip.
-            tooltips.Register(_dryKey, () => _dryTip);
+            tooltips.Register(_dryKey, () => ModLog.GuardText("Dry season tooltip", () => _dryTip));
             if (tileTip is not null)
             {
-                tooltips.Register(Root, tileTip);
+                tooltips.Register(Root, () => ModLog.GuardText("Settled cycles tooltip", tileTip));
             }
         }
 

@@ -155,6 +155,7 @@ public sealed class DifficultyEditor
         return true;
     }
 
+    // Like Select, this discards the unsaved draft (the new entry is selected); the screen asks the player first.
     // NotAnExport for text that is not a difficulty export; NotSaved when the file could not be written (a toast says so).
     public ImportResult Import(string json)
     {

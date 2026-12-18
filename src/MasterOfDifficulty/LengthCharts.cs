@@ -120,7 +120,8 @@ internal sealed class LengthCharts
                 area.Add(column.Root);
                 var k = i + 1;
                 // Registered once; the getter reads the stats of the last refresh, and a hidden bar has none.
-                tooltips.Register(column.Root, () => _stats is null || !column.Shown ? "" : WeatherTexts.LengthTip(_hazard, k, _stats));
+                tooltips.Register(column.Root, () => ModLog.GuardText("Length chart tooltip",
+                    () => _stats is null || !column.Shown ? "" : WeatherTexts.LengthTip(_hazard, k, _stats)));
 
                 var label = Vis.Text(name + "AxisLabel" + (i + 1), "", 10, Ui.Mute);
                 label.style.flexGrow = 1;

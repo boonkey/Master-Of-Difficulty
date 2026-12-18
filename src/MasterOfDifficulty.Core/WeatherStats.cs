@@ -73,7 +73,7 @@ public sealed class WeatherStats
             ? WeatherMath.BadtideChance(s, firstBadtide.Value, gate > 0 ? 1 : 0, gate)
             : 0;
         FirstBadtideLength = model.LengthOf(Hazard.Badtide, 1);
-        (SafeMin, SafeAvg) = SafeDays(s, firstBadtide);
+        SafeMin = SafeDays(s, firstBadtide);
         (DroughtStreak, BadtideStreak) = WeatherMath.StreakLimits(s);
     }
 
@@ -94,13 +94,12 @@ public sealed class WeatherStats
     public long? SettledCycle { get; }
     // Long-run share of dry seasons that are badtides.
     public double LongRunShare { get; }
-    // First cycle that can have a badtide (saturates at int.MaxValue), its chance, and the length of the 1st badtide.
+    // First cycle that can have a badtide (the gate plus one, as a long, so it never wraps), its chance, and the length of the 1st badtide.
     public long? FirstBadtideCycle { get; }
     public double FirstBadtideChance { get; }
     public Length FirstBadtideLength { get; }
-    // Days before the dry season of the first cycle that can have a badtide (minimum and average). Null when badtides never happen.
+    // Days before the dry season of the first cycle that can have a badtide (the minimum). Null when badtides never happen.
     public double? SafeMin { get; }
-    public double? SafeAvg { get; }
     public StreakLimit DroughtStreak { get; }
     public StreakLimit BadtideStreak { get; }
 
@@ -190,17 +189,16 @@ public sealed class WeatherStats
     // The ramp part is summed term by term, exactly as the mockup does, for up to 1,000,000 droughts.
     // A longer ramp is summed in 1,000,000 equal blocks of cycles, each valued at its middle cycle,
     // which is an approximation (the lengths change by well under one part in a million per block).
-    private static (double? Min, double? Avg) SafeDays(GameModeValues s, long? firstBadtideCycle)
+    private static double? SafeDays(GameModeValues s, long? firstBadtideCycle)
     {
         if (firstBadtideCycle is null)
         {
-            return (null, null);
+            return null;
         }
         long fc = firstBadtideCycle.Value;
         var t = s.TemperateWeatherDuration;
         var d = s.DroughtDuration;
         double lo = fc * (double)t.Min;
-        double avg = fc * (((double)t.Min + t.Max) / 2);
         long droughts = fc - 1;
         long ramp = s.DroughtDurationHandicapCycles > 0 ? Math.Min(droughts, s.DroughtDurationHandicapCycles) : 0;
 
@@ -213,7 +211,6 @@ public sealed class WeatherStats
             {
                 var length = LengthAt(c);
                 lo += length.Min;
-                avg += length.Avg;
             }
         }
         else
@@ -226,7 +223,6 @@ public sealed class WeatherStats
                 if (count == 0) continue;
                 var length = LengthAt(first + count / 2);
                 lo += count * length.Min;
-                avg += count * length.Avg;
             }
         }
 
@@ -235,8 +231,7 @@ public sealed class WeatherStats
         {
             var full = LengthAt(ramp + 1);
             lo += tail * full.Min;
-            avg += tail * full.Avg;
         }
-        return (lo, avg);
+        return lo;
     }
 }

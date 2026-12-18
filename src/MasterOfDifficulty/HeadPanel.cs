@@ -1,7 +1,9 @@
+using System;
 using System.Linq;
 using MasterOfDifficulty.Core;
 using Timberborn.CoreUI;
 using Timberborn.InputSystem;
+using Timberborn.TooltipSystem;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UiLength = UnityEngine.UIElements.Length;
@@ -33,7 +35,7 @@ internal sealed class HeadPanel
     // Set on FocusIn and cleared on FocusOut of the inner text element (the composite field is never the focused one).
     private bool _hasFocus;
 
-    public HeadPanel(DifficultyEditor e, StockInputs i, Dialogs d, InputService input)
+    public HeadPanel(DifficultyEditor e, StockInputs i, Dialogs d, InputService input, ITooltipRegistrar tooltips)
     {
         _editor = e;
         _dialogs = d;
@@ -63,7 +65,7 @@ internal sealed class HeadPanel
         _title.style.overflow = Overflow.Hidden;
         _title.style.textOverflow = TextOverflow.Ellipsis;
         _title.style.flexShrink = 1;
-        _title.RegisterCallback<ClickEvent>(_ => BeginRename());
+        _title.RegisterCallback(ModLog.On<ClickEvent>("Click on name", _ => Safe("Starting the rename", BeginRename)));
         nameBox.Add(_title);
 
         _pencil = Ui.Box("RenameButton");
@@ -76,9 +78,10 @@ internal sealed class HeadPanel
         pencil.pickingMode = PickingMode.Ignore;
         pencil.style.width = pencil.style.height = IconSize;
         _pencil.Add(pencil);
-        _pencil.RegisterCallback<PointerEnterEvent>(_ => _pencil.style.color = Color.white);
-        _pencil.RegisterCallback<PointerLeaveEvent>(_ => _pencil.style.color = Ui.Mute);
-        _pencil.RegisterCallback<ClickEvent>(_ => BeginRename());
+        _pencil.RegisterCallback(ModLog.On<PointerEnterEvent>("Pencil hover", _ => _pencil.style.color = Color.white));
+        _pencil.RegisterCallback(ModLog.On<PointerLeaveEvent>("Pencil leave", _ => _pencil.style.color = Ui.Mute));
+        _pencil.RegisterCallback(ModLog.On<ClickEvent>("Click on pencil", _ => Safe("Starting the rename", BeginRename)));
+        tooltips.Register(_pencil, "Rename");
         nameBox.Add(_pencil);
 
         _renameInput = i.Text("RenameInput");
@@ -87,11 +90,11 @@ internal sealed class HeadPanel
         _renameInput.style.maxWidth = new StyleLength(UiLength.Percent(100));
         _renameInput.style.marginBottom = 0;
         _renameInput.ToggleDisplayStyle(false);
-        _renameInput.RegisterValueChangedCallback(_ => OnRenameTyped());
+        _renameInput.RegisterValueChangedCallback(_ => Safe("Typing the new name", OnRenameTyped));
         // The focus-out tells what ended the edit: Enter, Esc, or anything else (the mouse).
         var inner = _renameInput.Q<TextElement>();
-        inner.RegisterCallback<FocusInEvent>(_ => _hasFocus = true);
-        inner.RegisterCallback<FocusOutEvent>(_ => OnRenameFocusOut());
+        inner.RegisterCallback<FocusInEvent>(_ => Safe("Focus in rename box", () => _hasFocus = true));
+        inner.RegisterCallback<FocusOutEvent>(_ => Safe("Focus out of rename box", OnRenameFocusOut));
         nameBox.Add(_renameInput);
 
         _note = Ui.Label("DifficultyState", "", 13, Ui.Mute);
@@ -169,6 +172,29 @@ internal sealed class HeadPanel
         }
     }
 
+    // A failure in the rename box must leave no box open without focus (IsRenaming would block Enter), so it closes it.
+    private void Safe(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            ModLog.Error(what + " failed: " + e);
+            ModLog.Guard("Closing the rename box", () =>
+            {
+                _open = false;
+                _renameError = null;
+                IsRenaming = false;
+                _renameInput.Blur();
+                _renameInput.ToggleDisplayStyle(false);
+                _title.ToggleDisplayStyle(true);
+                _pencil.ToggleDisplayStyle(_editor.CanRename);
+            });
+        }
+    }
+
     private void BeginRename()
     {
         if (_open || !_editor.CanRename)
@@ -192,7 +218,7 @@ internal sealed class HeadPanel
     private void FocusRenameBox()
     {
         _renameInput.Focus();
-        _renameInput.schedule.Execute(() =>
+        _renameInput.schedule.Execute(() => Safe("Focusing the rename box", () =>
         {
             if (!_open)
             {
@@ -204,15 +230,15 @@ internal sealed class HeadPanel
             }
             // The text element applies its own selection when it gains focus; select again after that has run.
             _renameInput.SelectAll();
-            _renameInput.schedule.Execute(() =>
+            _renameInput.schedule.Execute(() => Safe("Checking the rename box", () =>
             {
                 if (_open && !_hasFocus)
                 {
                     CloseRename();
                     Refresh();
                 }
-            });
-        });
+            }));
+        }));
     }
 
     private void OnRenameTyped()
@@ -275,7 +301,7 @@ internal sealed class HeadPanel
         // send the focus-out the game needs to unblock its input.
         _renameInput.Blur();
         _renameInput.ToggleDisplayStyle(false);
-        _renameInput.schedule.Execute(() => IsRenaming = _open);
+        _renameInput.schedule.Execute(() => ModLog.Guard("Ending the rename", () => IsRenaming = _open));
     }
 
     private static void SmallButton(Button button)

@@ -33,7 +33,7 @@ public static class WeatherTexts
         }
         int exponent = int.Parse(r.Substring(e + 1), NumberStyles.AllowLeadingSign, Inv);
         var mantissa = r.Substring(0, e);
-        string sign = mantissa.StartsWith("-") ? "-" : "";
+        string sign = mantissa.StartsWith("-", StringComparison.Ordinal) ? "-" : "";
         mantissa = mantissa.TrimStart('-');
         int point = mantissa.IndexOf('.');
         var digits = mantissa.Replace(".", "");

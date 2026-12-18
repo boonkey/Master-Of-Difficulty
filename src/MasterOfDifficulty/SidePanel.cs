@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using MasterOfDifficulty.Core;
@@ -90,29 +91,29 @@ internal sealed class SidePanel
         _scroll.Add(_stockList);
         _scroll.Add(Heading("CustomHeading", "Custom", 12));
         _customList = Ui.Box("CustomList");
-        _customList.RegisterCallback<PointerDownEvent>(OnPointerDown);
-        _customList.RegisterCallback<PointerMoveEvent>(OnPointerMove);
-        _customList.RegisterCallback<PointerUpEvent>(e =>
+        _customList.RegisterCallback(ModLog.On<PointerDownEvent>("Pointer down in the list", e => DragSafe("Pointer down", () => OnPointerDown(e))));
+        _customList.RegisterCallback(ModLog.On<PointerMoveEvent>("Pointer move in the list", e => DragSafe("Pointer move", () => OnPointerMove(e))));
+        _customList.RegisterCallback(ModLog.On<PointerUpEvent>("Pointer up in the list", e => DragSafe("Pointer up", () =>
         {
             if (IsDragButton(e.pointerId, e.button))
             {
                 EndDrag(commit: true);
             }
-        });
-        _customList.RegisterCallback<PointerCancelEvent>(e =>
+        })));
+        _customList.RegisterCallback(ModLog.On<PointerCancelEvent>("Pointer cancel in the list", e => DragSafe("Pointer cancel", () =>
         {
             if (IsDragPointer(e.pointerId))
             {
                 EndDrag(commit: false);
             }
-        });
-        _customList.RegisterCallback<PointerCaptureOutEvent>(e =>
+        })));
+        _customList.RegisterCallback(ModLog.On<PointerCaptureOutEvent>("Pointer capture lost in the list", e => DragSafe("Pointer capture lost", () =>
         {
             if (IsDragPointer(e.pointerId))
             {
                 EndDrag(commit: false);
             }
-        });
+        })));
         _scroll.Add(_customList);
 
         _empty = Ui.Label("CustomEmpty", EmptyText, 13, Ui.Mute);
@@ -148,10 +149,9 @@ internal sealed class SidePanel
         var newCopy = ActionButton(i, "NewCopyButton", "New copy", NewCopy);
         newCopy.style.marginRight = 6;
         _delete = ActionButton(i, "DeleteButton", "Delete", Delete);
-        // The danger colour of the mockup; the game's hover turns the text black, so hand it back while hovered.
-        _delete.style.color = Tints.ErrorInk;
-        _delete.RegisterCallback<PointerEnterEvent>(_ => _delete.style.color = StyleKeyword.Null);
-        _delete.RegisterCallback<PointerLeaveEvent>(_ => _delete.style.color = Tints.ErrorInk);
+        // The danger colour of the mockup, only while Delete works; the game's hover turns the text black, so hand it back while hovered.
+        _delete.RegisterCallback(ModLog.On<PointerEnterEvent>("Delete hover", _ => _delete.style.color = StyleKeyword.Null));
+        _delete.RegisterCallback(ModLog.On<PointerLeaveEvent>("Delete leave", _ => ShowDeleteColor()));
         pair.Add(newCopy);
         pair.Add(_delete);
         actions.Add(pair);
@@ -167,6 +167,7 @@ internal sealed class SidePanel
     public void Refresh()
     {
         _delete.SetEnabled(_editor.CanDelete);
+        ShowDeleteColor();
         if (_drag is { Active: true })
         {
             _staleDuringDrag = true;
@@ -183,8 +184,11 @@ internal sealed class SidePanel
         Rebuild();
         // The new rows have no size yet, so the offset is put back again once they have.
         _scroll.scrollOffset = offset;
-        _scroll.schedule.Execute(() => _scroll.scrollOffset = offset);
+        _scroll.schedule.Execute(() => ModLog.Guard("Restoring the list scroll", () => _scroll.scrollOffset = offset));
     }
+
+    private void ShowDeleteColor() =>
+        _delete.style.color = _editor.CanDelete ? Tints.ErrorInk : StyleKeyword.Null;
 
     private string Signature()
     {
@@ -250,10 +254,10 @@ internal sealed class SidePanel
         item.style.backgroundColor = selected ? Tints.Green : Color.clear;
         if (!selected)
         {
-            item.RegisterCallback<PointerEnterEvent>(_ => item.style.backgroundColor = Ui.Panel2);
-            item.RegisterCallback<PointerLeaveEvent>(_ => item.style.backgroundColor = Color.clear);
+            item.RegisterCallback(ModLog.On<PointerEnterEvent>("Row hover", _ => item.style.backgroundColor = Ui.Panel2));
+            item.RegisterCallback(ModLog.On<PointerLeaveEvent>("Row leave", _ => item.style.backgroundColor = Color.clear));
         }
-        item.RegisterCallback<ClickEvent>(_ => OnItemClicked(entry.Id));
+        item.RegisterCallback(ModLog.On<ClickEvent>("Click on a row", _ => OnItemClicked(entry.Id)));
 
         var name = Ui.Label("Name_" + entry.Id, entry.Name, 14);
         name.enableRichText = false;
@@ -286,7 +290,6 @@ internal sealed class SidePanel
             dot.style.marginLeft = 8;
             dot.style.backgroundColor = Ui.Gold;
             Round(dot, 4);
-            dot.pickingMode = PickingMode.Ignore;
             _tooltips.Register(dot, "Unsaved changes");
             item.Add(dot);
         }
@@ -294,7 +297,7 @@ internal sealed class SidePanel
         if (custom)
         {
             item.focusable = true;
-            item.RegisterCallback<KeyDownEvent>(e => OnItemKeyDown(entry.Id, e));
+            item.RegisterCallback(ModLog.On<KeyDownEvent>("Key in a row", e => OnItemKeyDown(entry.Id, e)));
         }
         _items[entry.Id] = item;
         row.Add(item);
@@ -334,16 +337,16 @@ internal sealed class SidePanel
         star.Add(icon);
         if (!filled)
         {
-            star.RegisterCallback<PointerEnterEvent>(_ => star.style.color = Ui.Mute);
-            star.RegisterCallback<PointerLeaveEvent>(_ => star.style.color = StarOff);
+            star.RegisterCallback(ModLog.On<PointerEnterEvent>("Star hover", _ => star.style.color = Ui.Mute));
+            star.RegisterCallback(ModLog.On<PointerLeaveEvent>("Star leave", _ => star.style.color = StarOff));
         }
         // A press on the star is not the start of a drag; the click is the star's own and does not reach the row.
-        star.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
-        star.RegisterCallback<ClickEvent>(e =>
+        star.RegisterCallback(ModLog.On<PointerDownEvent>("Press on a star", e => e.StopPropagation()));
+        star.RegisterCallback(ModLog.On<ClickEvent>("Click on a star", e =>
         {
             e.StopPropagation();
             _editor.ToggleStar(entry.Id);
-        });
+        }));
         _tooltips.Register(star, filled
             ? "Selected when this screen opens. Click to clear."
             : "Select this when the screen opens");
@@ -390,7 +393,15 @@ internal sealed class SidePanel
         {
             moved.Focus();
             // The new rows have no layout yet; scroll once they have.
-            _scroll.schedule.Execute(() => _scroll.ScrollTo(moved));
+            var rowId = id;
+            _scroll.schedule.Execute(() => ModLog.Guard("Scrolling to the moved row", () =>
+            {
+                // A later rebuild may have removed the row; look it up again and scroll only to one that is still in the list.
+                if (_items.TryGetValue(rowId, out var current) && _scroll.contentContainer.Contains(current))
+                {
+                    _scroll.ScrollTo(current);
+                }
+            }));
         }
     }
 
@@ -430,6 +441,12 @@ internal sealed class SidePanel
 
     private void OnPointerMove(PointerMoveEvent e)
     {
+        // The button was released outside the list before the drag had started: nothing is left to commit.
+        if ((e.pressedButtons & 1) == 0)
+        {
+            EndDrag(commit: false);
+            return;
+        }
         if (_drag == null || e.pointerId != _drag.PointerId)
         {
             return;
@@ -478,6 +495,45 @@ internal sealed class SidePanel
         _dropLine.style.top = top;
     }
 
+    // Runs a drag handler; a failure ends the drag cleanly: pointer released, drop line and fade gone, rows current.
+    private void DragSafe(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            ModLog.Error(what + " failed: " + e);
+            AbortDrag();
+        }
+    }
+
+    private void AbortDrag()
+    {
+        var drag = _drag;
+        _drag = null;
+        _staleDuringDrag = false;
+        _suppressClick = false;
+        ModLog.Guard("Releasing the pointer", () =>
+        {
+            if (drag != null && _customList.HasPointerCapture(drag.PointerId))
+            {
+                _customList.ReleasePointer(drag.PointerId);
+            }
+        });
+        ModLog.Guard("Clearing the drag marks", () =>
+        {
+            _dropLine.RemoveFromHierarchy();
+            foreach (var row in _customRows)
+            {
+                row.style.opacity = 1f;
+            }
+        });
+        _signature = null;
+        ModLog.Guard("Refreshing after a failed drag", Refresh);
+    }
+
     // Ends a drag however it ended: release, cancel, or the capture being taken away. Only a release moves anything.
     private void EndDrag(bool commit)
     {
@@ -502,7 +558,7 @@ internal sealed class SidePanel
         }
         // The click that follows the release belongs to the drag, not to the row under the pointer.
         _suppressClick = true;
-        _customList.schedule.Execute(() => _suppressClick = false);
+        _customList.schedule.Execute(() => ModLog.Guard("Re-enabling row clicks", () => _suppressClick = false));
 
         var from = IndexOf(drag.Id);
         if (commit && from >= 0)
@@ -545,7 +601,7 @@ internal sealed class SidePanel
         return heading;
     }
 
-    private static Button ActionButton(StockInputs inputs, string name, string text, System.Action onClick)
+    private static Button ActionButton(StockInputs inputs, string name, string text, Action onClick)
     {
         var button = inputs.Button(name, text, onClick, "menu-button", "menu-button--medium");
         button.style.minWidth = 0;

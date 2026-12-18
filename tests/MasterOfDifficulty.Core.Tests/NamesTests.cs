@@ -13,6 +13,15 @@ public class NamesTests
         Assert.Equal("Give it a name.", Names.Error(name, Array.Empty<string>()));
 
     [Fact]
+    public void ControlCharactersAndLineBreaksBecomeSpaces()
+    {
+        Assert.Equal("a b  c d", Names.Clean("a\tb\r\nc\nd"));
+        Assert.Equal("a b", Names.Clean("\na\u0001b\n"));
+        Assert.Null(Names.Error("Hard\nMode", new[] { "Easy" }));
+        Assert.Equal("Give it a name.", Names.Error("\n\u0007\t", Array.Empty<string>()));
+    }
+
+    [Fact]
     public void TakenIgnoresCase() =>
         Assert.Equal("That name is taken.", Names.Error("easy", new[] { "Easy" }));
 

@@ -80,14 +80,14 @@ internal sealed class TimelineView
         _track.Add(_range);
         Root.Add(_scroller);
 
-        _scroller.RegisterCallback<GeometryChangedEvent>(_ => FitTrack());
-        _scroller.RegisterCallback<PointerDownEvent>(_ => _scroller.Focus());
-        _scroller.RegisterCallback<FocusInEvent>(_ => _scroller.style.borderTopColor = _scroller.style.borderRightColor =
-            _scroller.style.borderBottomColor = _scroller.style.borderLeftColor = Ui.Gold);
-        _scroller.RegisterCallback<FocusOutEvent>(_ => _scroller.style.borderTopColor = _scroller.style.borderRightColor =
-            _scroller.style.borderBottomColor = _scroller.style.borderLeftColor = Ui.Frame);
+        _scroller.RegisterCallback(ModLog.On<GeometryChangedEvent>("Timeline resized", _ => FitTrack()));
+        _scroller.RegisterCallback(ModLog.On<PointerDownEvent>("Click on the timeline", _ => _scroller.Focus()));
+        _scroller.RegisterCallback(ModLog.On<FocusInEvent>("Timeline focus in", _ => _scroller.style.borderTopColor = _scroller.style.borderRightColor =
+            _scroller.style.borderBottomColor = _scroller.style.borderLeftColor = Ui.Gold));
+        _scroller.RegisterCallback(ModLog.On<FocusOutEvent>("Timeline focus out", _ => _scroller.style.borderTopColor = _scroller.style.borderRightColor =
+            _scroller.style.borderBottomColor = _scroller.style.borderLeftColor = Ui.Frame));
         // Trickle down so the scroll view's own key handling cannot take the arrows first.
-        _scroller.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+        _scroller.RegisterCallback(ModLog.On<KeyDownEvent>("Key in the timeline", OnKeyDown), TrickleDown.TrickleDown);
 
         Root.Add(BuildNav(i));
     }
@@ -173,9 +173,10 @@ internal sealed class TimelineView
         AddLegend(legend, "Badtide", Ui.Badtide);
         top.Add(legend);
 
-        var tip = i.Button("TimelineTipButton", "Tip", onTip);
-        tip.style.height = 32;
-        tip.style.paddingLeft = 28;
+        var tip = i.Button("TimelineTipButton", "Tip", onTip, "wide-menu-button");
+        tip.style.minWidth = 0;
+        // The class pads 15 on each side; the bulb (9 + 15 wide) needs the room on the left.
+        tip.style.paddingLeft = 30;
         tip.style.marginRight = 8;
         var bulb = Icons.Bulb();
         bulb.style.position = Position.Absolute;
@@ -186,7 +187,8 @@ internal sealed class TimelineView
         _tooltips.Register(tip, "How the game breaks up weather streaks");
         top.Add(tip);
 
-        var help = i.Button("TimelineHelpButton", "?", onHelp);
+        var help = i.Button("TimelineHelpButton", "?", onHelp, "wide-menu-button");
+        help.style.minWidth = 0;
         help.style.width = 32;
         help.style.height = 32;
         Vis.Padding(help, 0, 0);
@@ -213,10 +215,10 @@ internal sealed class TimelineView
         nav.style.justifyContent = Justify.FlexEnd;
         nav.style.marginTop = 8;
         // Plain text: the game's font may lack the arrow glyphs.
-        var prev = i.Button("TimelinePrevButton", "< 50 days", () => Step(-1));
+        var prev = i.Button("TimelinePrevButton", "< 50 days", () => Step(-1), "wide-menu-button");
         prev.style.marginRight = 8;
         nav.Add(prev);
-        nav.Add(i.Button("TimelineNextButton", "50 days >", () => Step(1)));
+        nav.Add(i.Button("TimelineNextButton", "50 days >", () => Step(1), "wide-menu-button"));
         return nav;
     }
 
@@ -293,8 +295,8 @@ internal sealed class TimelineView
         }
         var block = new Block(label);
         // One registration for the life of the element; the getter reads whichever cycle it shows now.
-        _tooltips.Register(label, () => block.Cycle is null ? ""
-            : temperate ? WeatherTexts.TemperateTip(block.Cycle) : WeatherTexts.HazardTip(block.Cycle));
+        _tooltips.Register(label, () => ModLog.GuardText("Timeline tooltip", () => block.Cycle is null ? ""
+            : temperate ? WeatherTexts.TemperateTip(block.Cycle) : WeatherTexts.HazardTip(block.Cycle)));
         pool.Add(block);
         _band.Add(label);
         return block;

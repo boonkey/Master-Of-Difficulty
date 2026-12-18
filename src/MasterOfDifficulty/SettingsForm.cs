@@ -179,15 +179,15 @@ internal sealed class SettingsForm
         var label = Ui.Label(hazard + "SwitchLabel", text, 14);
         label.style.unityFontStyleAndWeight = FontStyle.Bold;
         // As in the mockup, the words are part of the switch. Setting the value raises the same change as a click on it.
-        label.RegisterCallback<ClickEvent>(_ =>
+        label.RegisterCallback(ModLog.On<ClickEvent>("Click on a switch label", _ =>
         {
             if (toggle.enabledSelf)
             {
                 toggle.value = !toggle.value;
             }
-        });
+        }));
         row.Add(label);
-        toggle.RegisterValueChangedCallback(e => _editor.SetSwitch(hazard, e.newValue));
+        toggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Switch changed", e => _editor.SetSwitch(hazard, e.newValue)));
         return row;
     }
 
@@ -256,20 +256,20 @@ internal sealed class SettingsForm
 
         // The box raises a change on every edit of its text (it is not delayed); unreadable text such as "-" or an
         // empty box keeps the previous value and raises nothing. The editor clamps what it gets.
-        field.RegisterValueChangedCallback(e =>
+        field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<int>>("Number typed in " + def.Name, e =>
         {
             _editor.SetInput(def.Name, e.newValue);
             box.Remember(_editor);
-        });
+        }));
 
         // Focus is tracked with events on the inner text element: IntegerField is a composite root, so the focus
         // controller reports the IntegerField itself as the focused element, never the inner element.
-        box.Text.RegisterCallback<FocusInEvent>(_ =>
+        box.Text.RegisterCallback(ModLog.On<FocusInEvent>("Focus in " + def.Name, _ =>
         {
             box.HasFocus = true;
             box.Remember(_editor);
-        });
-        box.Text.RegisterCallback<FocusOutEvent>(_ =>
+        }));
+        box.Text.RegisterCallback(ModLog.On<FocusOutEvent>("Focus out of " + def.Name, _ =>
         {
             box.HasFocus = false;
             // The only thing taken from the text: an emptied box means the minimum, but only if the draft is still the
@@ -279,7 +279,7 @@ internal sealed class SettingsForm
                 _editor.SetInput(def.Name, def.Min);
             }
             field.SetValueWithoutNotify(def.Get(_editor.Draft.Values));
-        });
+        }));
     }
 
     private static void SetBorder(VisualElement element, float width, Color color)

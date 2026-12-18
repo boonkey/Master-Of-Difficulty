@@ -45,8 +45,8 @@ internal sealed class Dialogs
         parts.Cancel.text = "Cancel";
         parts.Info.ToggleDisplayStyle(false);
         var dialog = new Dialog(_stack, parts.Root, () => true, onOk, null);
-        parts.Confirm.RegisterCallback<ClickEvent>(_ => dialog.Confirm());
-        parts.Cancel.RegisterCallback<ClickEvent>(_ => dialog.Cancel());
+        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
+        parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
         _stack.PushDialog(dialog);
     }
 
@@ -79,26 +79,26 @@ internal sealed class Dialogs
             errorLine.text = current ?? "";
             parts.Confirm.SetEnabled(current == null);
         }
-        field.RegisterValueChangedCallback(_ => Update());
+        field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Name typed", _ => Update()));
         Update();
 
         var dialog = new Dialog(_stack, parts.Root, () => current == null, () => onOk(field.value), null);
-        parts.Confirm.RegisterCallback<ClickEvent>(_ => dialog.Confirm());
-        parts.Cancel.RegisterCallback<ClickEvent>(_ => dialog.Cancel());
+        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
+        parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
         // Enter in the box confirms when the name is fine and otherwise keeps the dialog (and the box) open.
         // Esc cancels. Leaving the box with the mouse does nothing: the dialog stays, its buttons work.
-        field.Q<TextElement>().SetConfirmCancelActions(_input, () =>
+        field.Q<TextElement>().SetConfirmCancelActions(_input, () => ModLog.Guard("Confirm name box", () =>
         {
             if (!dialog.Confirm() && !dialog.IsClosed)
             {
-                field.schedule.Execute(() => field.Focus());
+                field.schedule.Execute(() => ModLog.Guard("Refocus name box", () => field.Focus()));
             }
-        }, dialog.Cancel);
+        }), () => ModLog.Guard("Cancel name box", dialog.Cancel));
         _stack.PushDialog(dialog);
         field.Focus();
         field.SelectAll();
         // The text element applies its own selection when it gains focus; select again after that has run.
-        field.schedule.Execute(() => field.SelectAll());
+        field.schedule.Execute(() => ModLog.Guard("Select name", () => field.SelectAll()));
     }
 
     // unsavedName gives the name of the entry that has unsaved changes, or null; importing switches to the new entry,
@@ -124,7 +124,7 @@ internal sealed class Dialogs
         var line = Line("ImportExportStatus", Tints.ErrorInk);
         parts.Content.Add(field);
         parts.Content.Add(line);
-        field.RegisterValueChangedCallback(_ => line.text = "");
+        field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Import text typed", _ => line.text = ""));
 
         // The order of the mockup: Copy, Close, Import pasted.
         parts.Info.text = "Copy";
@@ -137,14 +137,14 @@ internal sealed class Dialogs
 
         // Enter must not confirm here: in the box it adds a line, elsewhere it does nothing.
         var dialog = new Dialog(_stack, parts.Root, () => false, () => { }, null);
-        parts.Cancel.RegisterCallback<ClickEvent>(_ => dialog.Cancel());
-        parts.Info.RegisterCallback<ClickEvent>(_ =>
+        parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
+        parts.Info.RegisterCallback(ModLog.On<ClickEvent>("Copy export", _ =>
         {
             GUIUtility.systemCopyBuffer = field.value;
             line.style.color = Ui.Mute;
             line.text = "Copied.";
             _toast("Copied.");
-        });
+        }));
         void RunImport()
         {
             if (dialog.IsClosed)
@@ -160,7 +160,7 @@ internal sealed class Dialogs
             line.style.color = Tints.ErrorInk;
             line.text = result == ImportResult.NotSaved ? NotSaved : NotAnExport;
         }
-        parts.Confirm.RegisterCallback<ClickEvent>(_ =>
+        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Import pasted", _ =>
         {
             if (dialog.IsClosed)
             {
@@ -175,9 +175,9 @@ internal sealed class Dialogs
             {
                 AskDiscard(unsaved, RunImport);
             }
-        });
+        }));
         // Esc in the box restores its text and leaves it; the focus-out then closes the dialog.
-        field.Q<TextElement>().SetConfirmCancelActions(_input, () => { }, dialog.Cancel);
+        field.Q<TextElement>().SetConfirmCancelActions(_input, () => { }, () => ModLog.Guard("Cancel import box", dialog.Cancel));
         _stack.PushDialog(dialog);
     }
 
@@ -191,8 +191,15 @@ internal sealed class Dialogs
         parts.Cancel.ToggleDisplayStyle(false);
         parts.Info.ToggleDisplayStyle(false);
         var dialog = new Dialog(_stack, parts.Root, () => true, () => { }, null);
-        parts.Confirm.RegisterCallback<ClickEvent>(_ => dialog.Confirm());
+        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
         _stack.PushDialog(dialog);
+    }
+
+    // Called while the screen is built: a changed game template must lead to the stock screen, not to a failure later.
+    public void Verify()
+    {
+        Load("Check", "Check");
+        _inputs.Text("VerifyInput");
     }
 
     // A fresh template for every dialog. The title and the message show player or file text, so no rich text.
@@ -201,13 +208,13 @@ internal sealed class Dialogs
         var root = _loader.LoadVisualElement(Template);
         var parts = new Parts(
             root,
-            root.Q<VisualElement>("Box"),
-            root.Q<VisualElement>("Content"),
-            root.Q<Label>("Message"),
-            root.Q<VisualElement>("Buttons"),
-            root.Q<Button>("ConfirmButton"),
-            root.Q<Button>("CancelButton"),
-            root.Q<Button>("InfoButton"));
+            Need<VisualElement>(root, "Box"),
+            Need<VisualElement>(root, "Content"),
+            Need<Label>(root, "Message"),
+            Need<VisualElement>(root, "Buttons"),
+            Need<Button>(root, "ConfirmButton"),
+            Need<Button>(root, "CancelButton"),
+            Need<Button>(root, "InfoButton"));
         foreach (var button in new[] { parts.Confirm, parts.Cancel, parts.Info })
         {
             button.focusable = false;
@@ -228,6 +235,9 @@ internal sealed class Dialogs
         }
         return parts;
     }
+
+    private static T Need<T>(VisualElement root, string name) where T : VisualElement =>
+        root.Q<T>(name) ?? throw new InvalidOperationException("The game's dialog box has no " + typeof(T).Name + " named " + name + ".");
 
     private static Label Line(string name, Color color)
     {
@@ -265,9 +275,9 @@ internal sealed class Dialogs
 
         public VisualElement GetPanel() => _root;
 
-        public bool OnUIConfirmed() => Confirm();
+        public bool OnUIConfirmed() => ModLog.Guard("Dialog confirm key", Confirm, false);
 
-        public void OnUICancelled() => Cancel();
+        public void OnUICancelled() => ModLog.Guard("Dialog cancel key", Cancel);
 
         public bool Confirm()
         {
@@ -276,7 +286,7 @@ internal sealed class Dialogs
                 return false;
             }
             Close();
-            _onConfirm();
+            ModLog.Guard("Dialog confirm action", _onConfirm);
             return true;
         }
 
@@ -284,7 +294,10 @@ internal sealed class Dialogs
         {
             if (Close())
             {
-                _onCancel?.Invoke();
+                if (_onCancel != null)
+                {
+                    ModLog.Guard("Dialog cancel action", _onCancel);
+                }
             }
         }
 

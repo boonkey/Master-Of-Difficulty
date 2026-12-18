@@ -53,7 +53,7 @@ internal sealed class StockInputs
         {
             button.AddToClassList(cssClass);
         }
-        button.RegisterCallback<ClickEvent>(_ => onClick());
+        button.RegisterCallback(ModLog.On<ClickEvent>("Click on " + name, _ => onClick()));
         return button;
     }
 

@@ -141,7 +141,7 @@ internal static class Icons
             style.flexShrink = 0;
             pickingMode = PickingMode.Ignore;
             // UI Toolkit repaints when the inherited colour changes, so no style event handler is needed.
-            generateVisualContent += Paint;
+            generateVisualContent += context => ModLog.Guard("Drawing " + this.name, () => Paint(context), once: true);
         }
 
         private void Paint(MeshGenerationContext context)

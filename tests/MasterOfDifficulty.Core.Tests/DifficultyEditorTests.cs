@@ -217,6 +217,22 @@ public sealed class DifficultyEditorTests : IDisposable
     }
 
     [Fact]
+    public void SaveAsWithAnInvalidDraftStillSavesIt()
+    {
+        // Only the screen keeps an invalid draft from being saved (CanSave); the editor command itself does not check.
+        var e = Editor();
+        e.SetInput("MinDroughtDuration", 20);
+        e.SetInput("MaxDroughtDuration", 10);
+        Assert.NotEmpty(e.Errors);
+        Assert.False(e.CanSave);
+
+        Assert.True(e.SaveAs("Broken"));
+
+        Assert.Equal("Broken", e.Selected.Name);
+        Assert.Equal(new IntRange(20, 10), e.Selected.Saved.Values.DroughtDuration);
+    }
+
+    [Fact]
     public void SaveAsRefusesBadNamesWithoutSideEffects()
     {
         var e = Editor(null, ("mine", "Mine", Tweaked(7)));

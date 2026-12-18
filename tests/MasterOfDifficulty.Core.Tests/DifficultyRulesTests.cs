@@ -117,6 +117,23 @@ public class DifficultyRulesTests
     }
 
     [Fact]
+    public void ClampLeavesTheThreePresetsUnchanged()
+    {
+        foreach (var preset in new[] { Presets.Easy, Presets.Normal, Presets.Hard })
+        {
+            Assert.Equal(preset, DifficultyRules.Clamp(preset));
+        }
+    }
+
+    [Fact]
+    public void ClampLeavesAnInvertedRangeAlone()
+    {
+        // Min above max is a problem the screen reports, not something to repair silently.
+        var inverted = Presets.Normal with { DroughtDuration = new IntRange(20, 10) };
+        Assert.Equal(new IntRange(20, 10), DifficultyRules.Clamp(inverted).DroughtDuration);
+    }
+
+    [Fact]
     public void ClampTreatsNaNAsMinimum()
     {
         var broken = Presets.Normal with
