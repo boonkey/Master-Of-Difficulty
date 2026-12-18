@@ -1,0 +1,7 @@
+{
+  "Name": "MoD QA Driver",
+  "Version": "0.1.0",
+  "Id": "MasterOfDifficulty.QaDriver",
+  "MinimumGameVersion": "1.1.0.0",
+  "Description": "Test-only. Operates the game for automated tests when started with -modQa. Does nothing otherwise. Never published."
+}
