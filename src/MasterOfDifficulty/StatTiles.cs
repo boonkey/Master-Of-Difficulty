@@ -133,6 +133,9 @@ internal sealed class StatTiles
             mark.style.borderTopWidth = 1;
             mark.style.borderTopColor = Vis.Alpha(Color.white, 0.33f);
             mark.pickingMode = PickingMode.Ignore;
+            // A huge number is cut off at the glass, not wrapped over the marks below it.
+            mark.style.whiteSpace = WhiteSpace.NoWrap;
+            mark.style.overflow = Overflow.Hidden;
             _marks[i] = mark;
             gauge.Add(mark);
         }
