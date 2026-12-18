@@ -71,8 +71,7 @@
   {
    "do": "click",
    "target": {
-    "text": "Easy",
-    "within": "OriginalList"
+    "name": "Entry_NewGameConfigurationPanel.Easy"
    }
   },
   {
@@ -90,8 +89,7 @@
   {
    "do": "click",
    "target": {
-    "text": "Hard",
-    "within": "OriginalList"
+    "name": "Entry_NewGameConfigurationPanel.Hard"
    }
   },
   {
@@ -109,8 +107,7 @@
   {
    "do": "click",
    "target": {
-    "text": "Normal",
-    "within": "OriginalList"
+    "name": "Entry_NewGameConfigurationPanel.Normal"
    }
   },
   {

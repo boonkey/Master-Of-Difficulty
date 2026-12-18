@@ -159,8 +159,7 @@
   {
    "do": "click",
    "target": {
-    "text": "Hard",
-    "within": "OriginalList"
+    "name": "Entry_NewGameConfigurationPanel.Hard"
    }
   },
   {
