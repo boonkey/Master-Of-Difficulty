@@ -7,7 +7,7 @@ namespace MasterOfDifficulty;
 // Stub: filled in by a later task.
 internal sealed class SidePanel
 {
-    public SidePanel(DifficultyEditor e, StockInputs i, Dialogs d, ITooltipRegistrar t)
+    public SidePanel(DifficultyEditor e, StockInputs i, Dialogs d, ITooltipRegistrar t, int unreadableFiles)
     {
     }
 

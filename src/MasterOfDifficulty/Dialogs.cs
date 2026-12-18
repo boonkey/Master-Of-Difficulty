@@ -1,5 +1,6 @@
 using System;
 using Timberborn.CoreUI;
+using Timberborn.InputSystem;
 using UnityEngine.UIElements;
 
 namespace MasterOfDifficulty;
@@ -7,7 +8,7 @@ namespace MasterOfDifficulty;
 // Stub: filled in by a later task.
 internal sealed class Dialogs
 {
-    public Dialogs(PanelStack stack, VisualElementLoader loader, StockInputs inputs)
+    public Dialogs(PanelStack stack, VisualElementLoader loader, StockInputs inputs, InputService input, Action<string> toast)
     {
     }
 

@@ -30,6 +30,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
     private const string DataDirArgument = "modDataDir";
     private const string DataFolderName = "MasterOfDifficulty";
     private const long ToastMilliseconds = 3200;
+    private const float TitleFooterHeight = 56;
 
     // The Harmony patch is static, so it finds the current main menu's panel here. Null means: use the stock screen.
     public static DifficultyPanel? Instance { get; private set; }
@@ -93,12 +94,11 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         try
         {
             GameModeMapper.VerifyFields();
-            var presets = CreatePresets();
+            var presets = CreatePresets(out var defaultId);
             var store = new DifficultyStore(ResolveDataFolder(), ModLog.Info);
             store.Load();
-            var defaultSpec = _specService.GetDefaultSpec();
-            Editor = new DifficultyEditor(presets, defaultSpec.DisplayNameLocKey, store);
-            Build();
+            Editor = new DifficultyEditor(presets, defaultId, store);
+            Build(store.UnreadableFiles);
             Instance = this;
             ModLog.Info($"Screen built: {presets.Count} presets, {Editor.Customs.Count} customs.");
         }
@@ -120,7 +120,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _crumb.text = $"Faction  {faction.DisplayName.Value}  ·  Map  {map.DisplayName}";
         _tutorialWrapper.ToggleDisplayStyle(faction.HasSpec<StartingFactionSpec>());
         _tutorialToggle.SetValueWithoutNotify(!_tutorialSettings.DisableTutorial);
-        RefreshAll();
+        // Strict: a failure here must reach the patch, which then opens the stock screen.
+        Refresh(strict: true);
     }
 
     public VisualElement GetPanel() => _root;
@@ -137,14 +138,25 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
 
     public void OnUICancelled() => _panelStack.Pop(this);
 
-    private IReadOnlyList<Entry> CreatePresets()
+    // The id is the display name key; a repeated key (another mod's preset) gets "#2", "#3"...
+    // The default is found by instance, because records compare by value.
+    private IReadOnlyList<Entry> CreatePresets(out string defaultId)
     {
+        var defaultSpec = _specService.GetDefaultSpec();
+        defaultId = "";
         var presets = new List<Entry>();
+        var seen = new Dictionary<string, int>();
         foreach (var spec in _specService.GetSpecsOrdered())
         {
-            var id = spec.DisplayNameLocKey;
+            var key = spec.DisplayNameLocKey;
+            seen[key] = seen.TryGetValue(key, out var count) ? count + 1 : 1;
+            var id = seen[key] == 1 ? key : key + "#" + seen[key];
             _specsById[id] = spec;
-            presets.Add(new Entry(id, _loc.T(id), true, new Difficulty(true, true, GameModeMapper.FromSpec(spec))));
+            if (ReferenceEquals(spec, defaultSpec))
+            {
+                defaultId = id;
+            }
+            presets.Add(new Entry(id, _loc.T(key), true, new Difficulty(true, true, GameModeMapper.FromSpec(spec))));
         }
         return presets;
     }
@@ -170,12 +182,12 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         return Path.Combine(UserDataFolder.Folder, DataFolderName);
     }
 
-    private void Build()
+    private void Build(int unreadableFiles)
     {
         var inputs = new StockInputs(_loader, _scrollBars);
-        var dialogs = new Dialogs(_panelStack, _loader, inputs);
-        _help = new HelpDialogs(dialogs);
-        _side = new SidePanel(Editor, inputs, dialogs, _tooltips);
+        var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, ShowToast);
+        _help = new HelpDialogs(dialogs, inputs);
+        _side = new SidePanel(Editor, inputs, dialogs, _tooltips, unreadableFiles);
         _head = new HeadPanel(Editor, inputs, dialogs, _input);
         _tiles = new StatTiles(_tooltips);
         _timeline = new TimelineView(inputs, _tooltips, ShowTip, ShowHelp);
@@ -185,13 +197,15 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _root = Ui.Box("MasterOfDifficultyRoot");
         _root.style.flexGrow = 1;
         _root.style.alignSelf = Align.Stretch;
+        // The title screen draws its own footer (version, language) over the bottom of every menu panel; keep it clear.
+        _root.style.paddingBottom = TitleFooterHeight;
         _root.style.backgroundColor = Ui.Bg;
         _root.Add(BuildHeader());
         _root.Add(BuildBody(inputs));
         _root.Add(BuildFooter(inputs));
         _root.Add(BuildToast());
 
-        Editor.Changed += RefreshAll;
+        Editor.Changed += () => Refresh(strict: false);
         Editor.Notified += ShowToast;
     }
 
@@ -283,7 +297,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _toastHolder.style.position = Position.Absolute;
         _toastHolder.style.left = 0;
         _toastHolder.style.right = 0;
-        _toastHolder.style.bottom = 84;
+        _toastHolder.style.bottom = TitleFooterHeight + 84;
         _toastHolder.style.alignItems = Align.Center;
         _toastHolder.ToggleDisplayStyle(false);
 
@@ -306,13 +320,14 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _toastHide = _toastHolder.schedule.Execute(() => _toastHolder.ToggleDisplayStyle(false)).StartingIn(ToastMilliseconds);
     }
 
-    // Runs on every editor change and once when the screen opens. One part failing must not stop the others.
-    private void RefreshAll()
+    // Runs on every editor change (lenient: one part failing must not stop the others) and when the screen opens
+    // (strict: the first failure is thrown, so the patch can fall back to the stock screen).
+    private void Refresh(bool strict)
     {
         _start.SetEnabled(Editor.CanStart);
-        Safe("side panel", () => _side.Refresh());
-        Safe("head", () => _head.Refresh());
-        Safe("form", () => _form.Refresh());
+        Part(strict, "side panel", () => _side.Refresh());
+        Part(strict, "head", () => _head.Refresh());
+        Part(strict, "form", () => _form.Refresh());
 
         try
         {
@@ -323,22 +338,31 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         {
             _effective = null;
             _stats = null;
+            if (strict)
+            {
+                throw;
+            }
             ModLog.Error("Could not work out the weather: " + e);
             return;
         }
         var effective = _effective;
         var stats = _stats;
-        Safe("weather figures", () =>
+        Part(strict, "weather figures", () =>
         {
             var baseline = WeatherStats.For(DifficultyRules.Effective(Editor.Baseline.Saved));
             _tiles.Refresh(stats, baseline, Editor.Baseline.Name);
         });
-        Safe("timeline", () => _timeline.Refresh(stats));
-        Safe("length charts", () => _charts.Refresh(effective, stats));
+        Part(strict, "timeline", () => _timeline.Refresh(stats));
+        Part(strict, "length charts", () => _charts.Refresh(effective, stats));
     }
 
-    private static void Safe(string part, Action refresh)
+    private static void Part(bool strict, string part, Action refresh)
     {
+        if (strict)
+        {
+            refresh();
+            return;
+        }
         try
         {
             refresh();

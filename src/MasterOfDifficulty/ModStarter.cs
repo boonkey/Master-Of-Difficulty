@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Timberborn.ModManagerScene;
 
@@ -17,7 +18,7 @@ public class ModStarter : IModStarter
         _modPath = modEnvironment.ModPath;
         try
         {
-            new Harmony("MasterOfDifficulty").PatchAll(typeof(ModStarter).Assembly);
+            ApplyPatches();
             ModLog.Info("Patch applied. Mod path: " + _modPath);
         }
         catch (Exception e)
@@ -25,4 +26,10 @@ public class ModStarter : IModStarter
             ModLog.Error("Patch failed, the stock screen stays: " + e);
         }
     }
+
+    // The only place in StartMod's path that names a Harmony type. Without the Harmony mod the type cannot be loaded;
+    // keeping it out of StartMod (and out of inlining) makes that failure happen inside the try above.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ApplyPatches() =>
+        new Harmony("MasterOfDifficulty").PatchAll(typeof(ModStarter).Assembly);
 }
