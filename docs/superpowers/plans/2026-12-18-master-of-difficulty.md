@@ -279,7 +279,6 @@ string CycleCompared(double wet, double dry, double baseWet, double baseDry, str
 string SafeDaysDetail(WeatherStats s);  string SafeDaysCompared(WeatherStats s, WeatherStats b, string baselineName);
 string TemperateTip(TimelineCycle c);  string HazardTip(TimelineCycle c);
 string LengthTip(Hazard h, int k, WeatherStats s);
-string DroughtNote(GameModeValues v, WeatherStats s);  string BadtideNote(GameModeValues v, WeatherStats s);
 IReadOnlyList<string> StreakTips(GameModeValues v, WeatherStats s);  string EarlyLengthsTip(GameModeValues v, WeatherStats s);
 sealed record HelpRow(string Cycle, string From, string Days, string DryFrom, string DryDays, string Hazards);
 IReadOnlyList<HelpRow> HelpRows(WeatherStats s);
@@ -373,7 +372,7 @@ sealed class HelpDialogs(Dialogs d)                             { void ShowHelp(
 
 - [ ] **Step 1: Tiles**: depth gauge, first cycle, long-run cycle, minimum days until badtides. The gauge shows at most 12 marks, whatever the depth.
 - [ ] **Step 2: Timeline**: 300-day scrollable track. Build the ruler once and redraw only segments and start windows. Cycles of mixed hazard use `Ui.MixTexture`, repeated. Both 50-day buttons, the arrow keys, Tip and `?`.
-- [ ] **Step 3: Length charts** in the two slots, at most 16 bars each.
+- [ ] **Step 3: Length charts** in the two slots, at most 16 bars each. Like the mockup, they show a heading, bars, the full-length line and the axis, and no paragraph under them (the mockup computes one but never shows it).
 - [ ] **Step 4: Help and tip dialogs** through `Dialogs.Show`, the cycle table in a scroll view.
 - [ ] **Step 5: Build** (0 warnings). **Step 6: Commit** `feat: weather and water visualizations`.
 
