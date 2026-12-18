@@ -1,0 +1,10 @@
+{
+  "Name": "Master Of Difficulty",
+  "Version": "0.1.0",
+  "Id": "MasterOfDifficulty",
+  "MinimumGameVersion": "1.1.2.9",
+  "Description": "Replaces the new-game difficulty screen with one that shows what the settings do and keeps your own difficulties.",
+  "RequiredMods": [
+    { "Id": "Harmony", "MinimumVersion": "2.3.3" }
+  ]
+}

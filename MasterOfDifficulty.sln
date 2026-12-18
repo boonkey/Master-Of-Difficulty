@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{E4680B00
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MasterOfDifficulty.Core.Tests", "tests\MasterOfDifficulty.Core.Tests\MasterOfDifficulty.Core.Tests.csproj", "{3055E09D-2E8B-4F4B-BFD1-250706C6AA42}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MasterOfDifficulty", "src\MasterOfDifficulty\MasterOfDifficulty.csproj", "{774478BF-FC84-40D9-8543-E913C625AF78}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,9 +30,14 @@ Global
 		{3055E09D-2E8B-4F4B-BFD1-250706C6AA42}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3055E09D-2E8B-4F4B-BFD1-250706C6AA42}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3055E09D-2E8B-4F4B-BFD1-250706C6AA42}.Release|Any CPU.Build.0 = Release|Any CPU
+		{774478BF-FC84-40D9-8543-E913C625AF78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{774478BF-FC84-40D9-8543-E913C625AF78}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{774478BF-FC84-40D9-8543-E913C625AF78}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{774478BF-FC84-40D9-8543-E913C625AF78}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{E770F66B-F824-4523-89B3-4CE88CBB63D4} = {26AC7FDC-300A-4746-BA15-2040027D3869}
 		{3055E09D-2E8B-4F4B-BFD1-250706C6AA42} = {E4680B00-9895-43CC-AD75-5CAEC9F82B26}
+		{774478BF-FC84-40D9-8543-E913C625AF78} = {26AC7FDC-300A-4746-BA15-2040027D3869}
 	EndGlobalSection
 EndGlobal
