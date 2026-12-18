@@ -23,7 +23,7 @@ using UiLength = UnityEngine.UIElements.Length;
 namespace MasterOfDifficulty;
 
 // The screen that replaces the game's difficulty screen: frame, footer, Start, and the wiring of every part.
-public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
+public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnloadableSingleton
 {
     private const string StartLocKey = "NewGameConfigurationPanel.Start";
     private const string TutorialLocKey = "Tutorial.Tutorial";
@@ -141,7 +141,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         {
             return false;
         }
-        StartNewGame();
+        ModLog.Guard("Start by Enter", StartNewGame);
         return true;
     }
 
@@ -246,6 +246,10 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
     private VisualElement BuildBody(StockInputs inputs)
     {
         var body = Ui.Row("Body");
+        // The game lays its menus out on 1920x1080 units; like the mockup, the content stops at 1400 and is centred.
+        body.style.width = new StyleLength(UiLength.Percent(100));
+        body.style.maxWidth = 1400;
+        body.style.alignSelf = Align.Center;
         body.style.flexGrow = 1;
         body.style.flexShrink = 1;
         body.style.minHeight = 0;
