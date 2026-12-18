@@ -64,8 +64,8 @@ internal static class Icons
     }
 
     // Rename: the line "M12 20h9" and the pencil "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z".
-    // The tip arc from (16.5,3.5) to (19.5,6.5) is drawn as a cubic with the same ends, bulging
-    // out to the apex (19.5,3.5) like the half circle it is.
+    // The tip arc is the half circle of radius 2.1213 about (18,5), from 225 to 405 degrees, so it
+    // runs (16.5,3.5) to (19.5,6.5) through the apex (19.5,3.5).
     private static void DrawPencil(Painter2D p)
     {
         p.BeginPath();
@@ -74,8 +74,7 @@ internal static class Icons
         p.Stroke();
 
         p.BeginPath();
-        p.MoveTo(At(16.5f, 3.5f));
-        p.BezierCurveTo(At(19.5f, 2.5f), At(20.5f, 3.5f), At(19.5f, 6.5f));
+        p.Arc(At(18f, 5f), Len(2.1213f), Angle.Degrees(225), Angle.Degrees(405));
         p.LineTo(At(7f, 19f));
         p.LineTo(At(3f, 20f));
         p.LineTo(At(4f, 16f));
@@ -84,11 +83,14 @@ internal static class Icons
     }
 
     // Six filled dots, radius 1.5, at x 2.5 and 7.5 and y 3, 8 and 13.
+    private static readonly float[] GripColumns = { 2.5f, 7.5f };
+    private static readonly float[] GripRows = { 3f, 8f, 13f };
+
     private static void DrawGrip(Painter2D p)
     {
-        foreach (var y in new[] { 3f, 8f, 13f })
+        foreach (var y in GripRows)
         {
-            foreach (var x in new[] { 2.5f, 7.5f })
+            foreach (var x in GripColumns)
             {
                 p.BeginPath();
                 p.Arc(At(x, y), Len(1.5f), Angle.Degrees(0), Angle.Degrees(360));
@@ -116,7 +118,7 @@ internal static class Icons
         p.MoveTo(At(9f, 17f));
         p.BezierCurveTo(At(9f, 16f), At(8.6f, 15.2f), At(8f, 14.7f));
         p.Arc(At(12f, 9f), Len(7f), Angle.Degrees(125), Angle.Degrees(270));
-        p.Arc(At(12f, 9f), Len(7f), Angle.Degrees(270), Angle.Degrees(55));
+        p.Arc(At(12f, 9f), Len(7f), Angle.Degrees(270), Angle.Degrees(415));
         p.BezierCurveTo(At(15.4f, 15.2f), At(15f, 16f), At(15f, 17f));
         p.ClosePath();
         p.Stroke();
@@ -138,9 +140,8 @@ internal static class Icons
             style.height = height;
             style.flexShrink = 0;
             pickingMode = PickingMode.Ignore;
+            // UI Toolkit repaints when the inherited colour changes, so no style event handler is needed.
             generateVisualContent += Paint;
-            // The colour is inherited from the parent, so it can change after the first paint.
-            RegisterCallback<CustomStyleResolvedEvent>(_ => MarkDirtyRepaint());
         }
 
         private void Paint(MeshGenerationContext context)
