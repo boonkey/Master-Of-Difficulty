@@ -516,9 +516,9 @@ public sealed class DifficultyEditorTests : IDisposable
         var notes = new List<string>();
         e.Changed += () => changes++;
         e.Notified += notes.Add;
-        Assert.False(e.Import("not json"));
-        Assert.False(e.Import("{}"));
-        Assert.False(e.Import(""));
+        Assert.Equal(ImportResult.NotAnExport, e.Import("not json"));
+        Assert.Equal(ImportResult.NotAnExport, e.Import("{}"));
+        Assert.Equal(ImportResult.NotAnExport, e.Import(""));
         Assert.Equal(0, changes);
         Assert.Empty(notes);
         Assert.Empty(e.Customs);
@@ -535,7 +535,7 @@ public sealed class DifficultyEditorTests : IDisposable
         var order = new List<string>();
         e.Changed += () => order.Add("changed");
         e.Notified += order.Add;
-        Assert.True(e.Import(json));
+        Assert.Equal(ImportResult.Imported, e.Import(json));
         Assert.Equal(new[] { "changed", "Imported “Mine 2”." }, order);
         Assert.Equal("Mine 2", e.Selected.Name);
         Assert.False(e.Selected.IsPreset);
@@ -545,7 +545,7 @@ public sealed class DifficultyEditorTests : IDisposable
     }
 
     [Fact]
-    public void ImportFailureOnDiskNotifiesAndReturnsFalse()
+    public void ImportFailureOnDiskNotifiesAndReturnsNotSaved()
     {
         var e = EditorOn(StoreWith());
         var json = e.Export();
@@ -553,7 +553,7 @@ public sealed class DifficultyEditorTests : IDisposable
         File.WriteAllText(Folder, "in the way");
         var notes = new List<string>();
         e.Notified += notes.Add;
-        Assert.False(e.Import(json));
+        Assert.Equal(ImportResult.NotSaved, e.Import(json));
         Assert.Empty(e.Customs);
         Assert.Equal("normal", e.Selected.Id);
         Assert.Equal(new[] { SaveFailed }, notes);

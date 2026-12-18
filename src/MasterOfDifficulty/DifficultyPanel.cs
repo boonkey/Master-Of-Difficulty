@@ -227,6 +227,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         header.Add(plaque);
 
         _crumb = Ui.Label("HeaderCrumb", "", 14, Ui.Mute);
+        _crumb.enableRichText = false;
         _crumb.style.marginLeft = StyleKeyword.Auto;
         header.Add(_crumb);
         return header;
@@ -302,6 +303,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton
         _toastHolder.ToggleDisplayStyle(false);
 
         _toast = Ui.Label("Toast", "", 14);
+        _toast.enableRichText = false;
         _toast.pickingMode = PickingMode.Ignore;
         _toast.style.backgroundColor = new Color(0x36 / 255f, 0x21 / 255f, 0x21 / 255f, 1f);
         _toast.style.maxWidth = new StyleLength(UiLength.Percent(92));
