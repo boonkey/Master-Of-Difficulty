@@ -156,6 +156,10 @@ internal sealed class SidePanel
         pair.Add(_delete);
         actions.Add(pair);
         var io = ActionButton(i, "ImportExportButton", "Import / export", ImportExport);
+        // It sits in a column, where the zero basis of the paired buttons would be its height.
+        io.style.flexGrow = 0;
+        io.style.flexShrink = 0;
+        io.style.flexBasis = StyleKeyword.Auto;
         io.style.marginTop = 6;
         actions.Add(io);
         Root.Add(actions);

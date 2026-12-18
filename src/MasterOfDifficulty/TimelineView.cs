@@ -175,8 +175,11 @@ internal sealed class TimelineView
 
         var tip = i.Button("TimelineTipButton", "Tip", onTip, "wide-menu-button");
         tip.style.minWidth = 0;
-        // The class pads 15 on each side; the bulb (9 + 15 wide) needs the room on the left.
-        tip.style.paddingLeft = 30;
+        // The bulb is 15 wide from 9 on; the text is centred in what is left of it.
+        tip.style.width = 66;
+        tip.style.height = 32;
+        Vis.Padding(tip, 0, 0);
+        tip.style.paddingLeft = 22;
         tip.style.marginRight = 8;
         var bulb = Icons.Bulb();
         bulb.style.position = Position.Absolute;
