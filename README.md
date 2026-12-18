@@ -8,7 +8,7 @@ A Timberborn mod. First version: built and reviewed, not yet tested in the game.
 
 ## For players
 
-The mod replaces the new-game difficulty screen. The screen shows what the settings do: the water needed, the weather of the first 300 days, and how long droughts and badtides last. You can copy, rename, reorder and star your own difficulties, and import and export them as files. The original difficulties are never changed.
+The mod replaces the new-game difficulty screen. The screen shows what the settings do: the water needed, the weather of the first 300 days, and how long droughts and badtides last. You can copy, rename, reorder and star your own difficulties, and import and export them as text. The original difficulties are never changed.
 
 Status: first version, built and reviewed, not yet tested in the game. The screen is in English only.
 
