@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Of Difficulty mockup</title>
+<meta name="claude:search" content="Interactive mockup of a replacement new-game difficulty screen for a colony-building game mod. Pick an original or custom difficulty, create, copy, rename, delete and edit custom ones, and see the minimum reservoir depth and a 300-day weather timeline update live. Dark teal panels with antique-gold frames and a scrollable seasonal timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Display:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Colours sampled from Timberborn's own UI textures; type sizes from its USS. Font: Noto Sans Display Medium, as in the game. */
+:root{color-scheme:dark;--bg:#051a19;--panel:#0b2323;--panel2:#142723;--brown:#625342;--brown-dk:#3d3125;--green:#1f785f;--green-dk:#0f4a3b;--cream:#e6e3d0;--input:#14312a;--plaque:#7f6f4c;--line:#5d5a41;--frame:#bba16c;--ink:#fff;--mute:#ccc;--gold:#e3c683;--font:"Noto Sans Display","Noto Sans",system-ui,sans-serif;--temp:#78b048;--dry:#e08f2e;--bad:#c8372d;--water:#55b0e6;--bad-ink:#ff8f78;--mix:repeating-linear-gradient(135deg,var(--dry) 0 4px,var(--bad) 4px 8px);--ok:#9fd36b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 var(--font);overflow-x:clip}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--brown);border:2px solid var(--frame);border-radius:4px;box-shadow:inset 0 0 5px 2px var(--brown-dk);padding:6px 14px;min-height:38px}
+button:hover:not(:disabled){background:var(--cream);color:#000}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,.scroller:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--green);border:3px solid var(--plaque);border-radius:2px;box-shadow:inset 0 0 6px 3px var(--green-dk);padding:6px 24px;font-weight:700}
+button.primary:hover:not(:disabled){background:var(--cream)}
+button.danger{color:var(--bad-ink)}
+.note{background:#000;color:var(--mute);font-size:13px;padding:6px 16px;text-align:center;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 20px;background:var(--panel);border-bottom:4px solid var(--plaque)}
+.top h1,legend{background:var(--plaque);color:var(--ink);font-size:18px;line-height:1.2;padding:8px 28px;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) calc(50% - 8px),100% 50%,calc(100% - 8px) calc(50% + 8px),calc(100% - 8px) 100%,8px 100%,8px calc(50% + 8px),0 50%,8px calc(50% - 8px))}
+.crumb{color:var(--mute);margin-left:auto}
+.crumb b{color:var(--ink)}
+.shell{display:flex;flex-wrap:wrap;gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+.side{flex:1 1 260px;display:flex;flex-direction:column;gap:12px}
+.main{flex:999 1 640px;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--panel);border:4px solid var(--plaque);border-radius:2px;padding:14px}
+.side h2{font-size:14px;color:var(--mute);font-weight:500;margin:6px 4px}
+.list{display:flex;flex-direction:column;gap:4px}
+.item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border-color:transparent;box-shadow:none}
+.item[aria-current=true]{background:var(--green);border-color:var(--frame);box-shadow:inset 0 0 5px 2px var(--green-dk)}
+.item:hover .tag{color:#000}
+.item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.crow{display:flex;align-items:center;border-radius:6px}
+.crow .item{flex:1 1 auto}
+.srow{display:flex;align-items:center}
+.srow .item{flex:1 1 auto}
+.star{flex:none;width:36px;min-height:36px;padding:0;background:transparent;border-color:transparent;box-shadow:none;color:#ffffff60;display:flex;align-items:center;justify-content:center}
+.star:hover:not(:disabled){background:transparent;color:var(--mute)}
+.star[aria-pressed=true]{color:var(--gold)}
+.star[aria-pressed=true]:hover:not(:disabled){color:var(--cream)}
+.grip{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:40px;color:var(--mute);cursor:grab;touch-action:none}
+.grip:hover{color:var(--ink)}
+.crow.dragging{opacity:.55}
+.crow.dragging,.crow.dragging *{cursor:grabbing}
+.crow.before{box-shadow:0 -3px 0 var(--gold)}
+.crow.after{box-shadow:0 3px 0 var(--gold)}
+.hint{font-size:12px;color:var(--mute);margin:6px 4px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.empty{color:var(--mute);font-size:13px;padding:4px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tname{flex:1 1 auto;display:flex;align-items:center;gap:6px}
+.head h2{font-size:22px}
+.head h2.editable{cursor:text}
+.head h2.editable:hover{text-decoration:underline dotted var(--mute)}
+#titleIn{font:500 22px/1.1 var(--font);background:var(--input);border:2px solid var(--frame);border-radius:3px;padding:4px 8px;width:min(420px,100%)}
+button.icon{background:transparent;border-color:transparent;box-shadow:none;padding:8px;min-width:40px;color:var(--mute)}
+button.icon:hover:not(:disabled){background:transparent;color:var(--ink)}
+.ro{font-size:13px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 170px;background:var(--panel2);border:2px solid var(--frame);border-radius:4px;padding:8px 12px}
+.stat.big{flex:2 1 280px;display:flex;gap:12px;align-items:center}
+.stat .lb{font-size:12px;color:var(--mute);line-height:1.3}
+.stat .v{font-size:22px;line-height:1.2}
+.stat .v small{font-size:13px;color:var(--mute);font-weight:500}
+.stat .sub{font-size:12px;color:var(--mute);line-height:1.35}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:5px 0 4px;background:var(--bg)}
+.split i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;font-weight:700}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+.cmp{font-size:12px;color:var(--mute);margin-top:2px}
+.delta{font-size:12px;margin-left:6px;white-space:nowrap}
+.up{color:var(--bad-ink)}.dn{color:var(--ok)}
+.gauge{flex:none;width:44px;height:66px;border:2px solid var(--frame);border-top:0;border-radius:0 0 8px 8px;position:relative;background:#1b2630;overflow:hidden}
+.gauge i{position:absolute;left:0;right:0;bottom:0;background:var(--water)}
+.gauge span{position:absolute;left:0;right:0;border-top:1px dashed #ffffff55;font-size:10px;color:#fff;padding-left:3px}
+.tl-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
+.tl-top h3{font-size:17px;flex:1 1 auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.scroller{overflow-x:auto;scrollbar-color:#24917f #0e2323;border:2px solid var(--frame);border-radius:4px;background:var(--panel2);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.scroller{scroll-behavior:auto}}
+.track{position:relative;width:300%;height:150px}
+.ruler{position:absolute;inset:0 0 auto 0;height:22px;border-bottom:1px solid var(--line)}
+.tick{position:absolute;top:0;height:100%;border-left:2px solid #ffffffcc;font-size:11px;line-height:1;color:var(--ink);padding:2px 0 0 4px;margin-left:-0.5px}
+.mk{position:absolute;bottom:0;height:4px;border-left:1px solid #ffffff40}
+.mk.m{height:9px;border-left-color:#ffffff99}
+.tick.d100{border-left:2px solid var(--gold);color:var(--gold)}
+.band{position:absolute;top:30px;height:62px}
+.seg{position:absolute;top:0;height:100%;padding:0;border:0;border-radius:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-right:2px solid var(--bg)}
+.seg:hover{filter:brightness(1.15)}
+.seg.t{background:var(--temp)}
+.seg .d{background:var(--dry);flex:1 1 auto}
+.seg .b{background:var(--bad);flex:1 1 auto}
+.seg .m{background:var(--mix);flex:1 1 auto}
+.seg em{position:absolute;left:4px;top:3px;font-style:normal;font-size:11px;font-weight:700;color:#1a1408;white-space:nowrap}
+.range{position:absolute;top:100px;height:44px;left:0;right:0}
+.win{position:absolute;height:6px;border-radius:3px}
+.win.h{top:6px;background:var(--dry);opacity:.6}
+.win.t{top:22px;background:var(--temp);opacity:.6}
+.rangelb{position:absolute;left:6px;top:32px;font-size:11px;color:var(--mute)}
+.tl-nav{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tl-nav .ro{flex:1 1 auto}
+button.sq{width:32px;height:32px;min-height:32px;padding:0;font-weight:700;font-size:16px;flex:none}
+button.tipb{display:inline-flex;align-items:center;gap:5px;height:32px;min-height:32px;padding:0 10px;font-weight:700;font-size:14px;flex:none}
+.help h4{font-size:14px;color:var(--gold);margin:14px 0 4px}
+.help p{margin:0 0 8px}
+.help b{color:var(--ink)}
+dialog.wide{width:min(680px,94vw)}
+.help ul{margin:0 0 12px;padding-left:20px}
+.help li{margin:4px 0}
+.help .sw8{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.help .tbl{max-height:46vh;overflow:auto;scrollbar-color:#24917f #0e2323;border:2px solid var(--frame);border-radius:4px}
+.help table{width:100%;border-collapse:collapse;font-size:13px}
+.help th,.help td{padding:6px 8px;text-align:left;border-bottom:1px solid #ffffff14;white-space:nowrap}
+.help th{position:sticky;top:0;background:var(--brown);font-weight:700}
+.help td.r,.help th.r{text-align:right}
+.groups{display:flex;flex-direction:column;gap:16px}
+fieldset{border:4px solid var(--plaque);border-radius:2px;padding:10px 14px 14px;margin:0;background:var(--panel)}
+.top{border-bottom:1px solid var(--line);margin-bottom:4px}
+.top .row{max-width:calc(50% - 14px)}
+.cols{display:flex;flex-wrap:wrap;gap:0 28px}
+.col{flex:1 1 340px;display:flex;flex-direction:column}
+.col .wv{margin-top:auto}
+.col .row:has(+.wv){border-bottom:0;margin-bottom:10px}
+@media(max-width:760px){.top .row{max-width:none}}
+@media(min-width:640px){fieldset .lbl{white-space:nowrap}}
+legend{font-size:16px;padding:5px 24px;margin:0 auto}
+.row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #ffffff10}
+.row:last-child{border-bottom:0}
+.row label,.row .lbl{flex:1 1 auto;font-size:14px}
+.row input[type=number]{width:84px;padding:4px 8px;background:var(--input);color:var(--mute);border:2px solid var(--frame);border-radius:3px;font-size:14px;text-align:center}
+.row input[type=number]:hover:enabled{background:#1f4c42}
+.row input:disabled{opacity:.7;background:transparent;border-color:transparent}
+.row input.bad{border-color:orangered;background:#4a1c10}
+.row .u{width:28px;font-size:12px;color:var(--mute)}
+.row .to{font-size:12px;color:var(--mute)}
+.sw{display:flex;align-items:center;gap:8px;padding:6px 0;font-weight:700}
+input[type=checkbox]{appearance:none;flex:none;width:24px;height:24px;margin:0;cursor:pointer;background:#463f28;border:3px solid var(--plaque);border-radius:2px;box-shadow:inset 0 0 4px 1px #0009}
+input[type=checkbox]:checked{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5' fill='none' stroke='%23f2f0e4' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
+input[type=checkbox]:hover:enabled{border-color:var(--cream)}
+input[type=checkbox]:disabled{cursor:not-allowed}
+.off{opacity:.35;pointer-events:none}
+.wv{margin:10px 0 4px;padding:8px 10px;background:var(--panel2);border:2px solid var(--frame);border-radius:4px}
+.wv h4{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--mute)}
+.wv .plot{position:relative;height:84px;border-bottom:1px solid var(--line)}
+.wv .area{position:absolute;inset:16px 0 0 0;display:flex;gap:3px}
+.wv .cy{position:relative;flex:1;border-radius:2px 2px 0 0}
+.wv .cy.ramp{background:#ffffff0a}
+.wv .bar{position:absolute;left:18%;right:18%;border-radius:2px}
+.wv .bar.d{background:var(--dry)}.wv .bar.b{background:var(--bad)}
+.wv .bar.base{border-radius:0}
+.wv .bar.rng{border-radius:2px 2px 0 0}
+.wv .bar.rng.d{background:#ffcf7a}.wv .bar.rng.b{background:#ff7a68}
+.wv .cy.rare .bar{opacity:.35}
+.wv .full{position:absolute;left:0;right:0;border-top:1px dashed #ffffff55;pointer-events:none}
+.wv .full i{position:absolute;right:0;bottom:2px;font-style:normal;font-size:10px;color:var(--mute)}
+.wv .xs{display:flex;gap:3px;font-size:10px;color:var(--mute);margin-top:2px}
+.wv .xs span{flex:1;text-align:center}
+.wv p{margin:6px 0 0;font-size:12px;color:var(--mute);line-height:1.35;white-space:normal;min-height:2.7em}
+.err{color:var(--bad-ink);font-size:13px}
+.foot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 20px;background:var(--panel);border-top:4px solid var(--plaque);z-index:5}
+.foot .sp{flex:1 1 auto}
+.foot label{display:flex;align-items:center;gap:8px}
+dialog{background:var(--panel);color:var(--ink);border:8px solid var(--plaque);border-radius:2px;padding:20px;width:min(440px,92vw)}
+dialog::backdrop{background:#000a}
+dialog h3{font-size:18px;margin-bottom:10px}
+dialog input[type=text],dialog textarea{width:100%;padding:8px 10px;background:var(--input);color:var(--mute);border:2px solid var(--frame);border-radius:3px;font-size:16px}
+dialog textarea{min-height:160px;font:13px/1.4 ui-monospace,Consolas,monospace}
+dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#362121;border:2px solid var(--frame);border-radius:4px;padding:10px 16px;max-width:92vw;z-index:20;font-size:14px}
+@media(max-width:700px){.side{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="note">Mockup only: nothing here talks to the game. Custom difficulties are kept in this browser.</div>
+<header class="top">
+  <h1>Choose difficulty</h1>
+  <div class="crumb">Faction <b>Folktails</b> · Map <b>Diorama</b> (sample)</div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="panel">
+      <h2>Original</h2>
+      <div class="list" id="stock"></div>
+      <h2 style="margin-top:12px">Custom</h2>
+      <div class="list" id="custom"></div>
+    </div>
+    <div class="acts">
+      <button id="bNew">New copy</button>
+      <button id="bDel" class="danger">Delete</button>
+      <button id="bIO" style="grid-column:1/-1">Import / export</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="panel">
+      <div class="head">
+        <div class="tname">
+          <h2 id="title"></h2>
+          <input type="text" id="titleIn" maxlength="40" autocomplete="off" aria-label="Difficulty name" hidden>
+          <button id="bRen" class="icon" aria-label="Rename" title="Rename"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        </div>
+        <span class="ro" id="roNote"></span>
+        <button id="bRevert">Revert</button>
+        <button id="bSave" class="primary">Save</button>
+      </div>
+      <p class="err" id="errs" hidden></p>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="panel">
+      <div class="tl-top">
+        <h3>Expected weather, first 300 days</h3>
+        <div class="legend"><span><i style="background:var(--temp)"></i>Temperate</span><span><i style="background:var(--dry)"></i>Drought</span><span><i style="background:var(--bad)"></i>Badtide</span></div>
+        <button id="tlTip" class="tipb" aria-label="Tip: how the game breaks up weather streaks" title="How the game breaks up weather streaks"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>Tip</button>
+        <button id="tlHelp" class="sq" aria-label="How to read the timeline" title="How to read the timeline">?</button>
+      </div>
+      <div class="scroller" id="scroller" tabindex="0" aria-label="Weather timeline, use arrow keys to scroll">
+        <div class="track" id="track"></div>
+      </div>
+      <div class="tl-nav">
+        <span class="ro" style="flex:1 1 auto"></span>
+        <button id="tlPrev" aria-label="Scroll timeline back 50 days">◀ 50 days</button>
+        <button id="tlNext" aria-label="Scroll timeline forward 50 days">50 days ▶</button>
+      </div>
+    </section>
+
+    <section class="groups" id="form"></section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <button id="bBack">Back</button>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="tut"> Tutorial</label>
+  <button id="bStart" class="primary">Start game</button>
+</footer>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const STOCK=[
+ {id:'easy',name:'Easy',stock:1,spec:{StartingAdults:9,AdultAgeProgress:{Min:.1,Max:.7},StartingChildren:4,ChildAgeProgress:{Min:.1,Max:.8},FoodConsumption:.4,WaterConsumption:.4,StartingFood:300,StartingWater:250,TemperateWeatherDuration:{Min:16,Max:19},DroughtDuration:{Min:2,Max:4},DroughtDurationHandicapMultiplier:.25,DroughtDurationHandicapCycles:8,CyclesBeforeRandomizingBadtide:5,ChanceForBadtide:.4,BadtideDuration:{Min:1,Max:3},BadtideDurationHandicapMultiplier:.3,BadtideDurationHandicapCycles:6,InjuryChance:.3,DemolishableRecoveryRate:.9}},
+ {id:'normal',name:'Normal',stock:1,spec:{StartingAdults:9,AdultAgeProgress:{Min:.1,Max:.7},StartingChildren:4,ChildAgeProgress:{Min:.1,Max:.8},FoodConsumption:1,WaterConsumption:1,StartingFood:130,StartingWater:0,TemperateWeatherDuration:{Min:13,Max:17},DroughtDuration:{Min:5,Max:9},DroughtDurationHandicapMultiplier:.38,DroughtDurationHandicapCycles:5,CyclesBeforeRandomizingBadtide:4,ChanceForBadtide:.4,BadtideDuration:{Min:4,Max:8},BadtideDurationHandicapMultiplier:.15,BadtideDurationHandicapCycles:5,InjuryChance:1,DemolishableRecoveryRate:.75}},
+ {id:'hard',name:'Hard',stock:1,spec:{StartingAdults:9,AdultAgeProgress:{Min:.1,Max:.7},StartingChildren:4,ChildAgeProgress:{Min:.1,Max:.8},FoodConsumption:1,WaterConsumption:1,StartingFood:90,StartingWater:0,TemperateWeatherDuration:{Min:5,Max:8},DroughtDuration:{Min:15,Max:30},DroughtDurationHandicapMultiplier:.2,DroughtDurationHandicapCycles:12,CyclesBeforeRandomizingBadtide:3,ChanceForBadtide:.4,BadtideDuration:{Min:15,Max:30},BadtideDurationHandicapMultiplier:.4,BadtideDurationHandicapCycles:9,InjuryChance:1,DemolishableRecoveryRate:.75}}
+];
+STOCK.forEach(s=>{s.dOn=true;s.bOn=true});
+
+// field list: k key, l label, t int|pct|irange|prange, min/max in display units, w wrapper (drought|badtide)
+// each section: optional full-width rows on top, then two columns of options
+const GROUPS=[
+ ['Weather',{cols:[[
+  {k:'TemperateWeatherDuration',l:'Temperate season (days)',t:'irange',min:3},
+  {sw:'dOn',l:'Droughts'},
+  {k:'DroughtDuration',l:'Drought length (days)',t:'irange',min:0,w:'dOn'},
+  {k:'DroughtDurationHandicapMultiplier',l:'First drought length',t:'pct',min:0,max:100,w:'dOn',tip:'Length of the 1st drought of the game, as a share of full length.'},
+  {k:'DroughtDurationHandicapCycles',l:'Droughts before full length',t:'int',min:0,w:'dOn',tip:'Droughts are counted, not cycles: with 5, droughts grow step by step and the 6th drought is full length. Badtides do not count.'}],[
+  {sw:'bOn',l:'Badtides'},
+  {k:'CyclesBeforeRandomizingBadtide',l:'Cycles before badtides can start',t:'int',min:0,w:'bOn'},
+  {k:'ChanceForBadtide',l:'Chance of badtide',t:'pct',min:0,max:100,w:'bOn',tip:'The starting chance for each dry season. The game raises or lowers it to break up long runs of the same weather (see Tip by the timeline).'},
+  {k:'BadtideDuration',l:'Badtide length (days)',t:'irange',min:0,w:'bOn'},
+  {k:'BadtideDurationHandicapMultiplier',l:'First badtide length',t:'pct',min:0,max:100,w:'bOn',tip:'Length of the 1st badtide of the game, as a share of full length, however late it comes.'},
+  {k:'BadtideDurationHandicapCycles',l:'Badtides before full length',t:'int',min:0,w:'bOn',tip:'Badtides are counted, not cycles: with 5, badtides grow step by step and the 6th badtide is full length. Droughts do not count.'}]]}],
+ ['Population',{cols:[[
+  {k:'StartingAdults',l:'Starting adults',t:'int',min:1,max:250},
+  {k:'AdultAgeProgress',l:'Adult age progress',t:'prange',min:0,max:100}],[
+  {k:'StartingChildren',l:'Starting children',t:'int',min:0,max:250},
+  {k:'ChildAgeProgress',l:'Child age progress',t:'prange',min:0,max:100}]]}],
+ ['Resources',{cols:[[
+  {k:'FoodConsumption',l:'Food consumption',t:'pct',min:10,max:1000},
+  {k:'StartingFood',l:'Starting food',t:'int',min:0,max:999999}],[
+  {k:'WaterConsumption',l:'Water consumption',t:'pct',min:10,max:1000},
+  {k:'StartingWater',l:'Starting water',t:'int',min:0,max:999999}]]}],
+ ['Other',{cols:[[
+  {k:'InjuryChance',l:'Injury chance',t:'pct',min:0,max:1000}],[
+  {k:'DemolishableRecoveryRate',l:'Recovered from demolishing',t:'pct',min:0,max:100}]]}]
+];
+const FIELDS=GROUPS.flatMap(([,g])=>(g.top||[]).concat(...g.cols)).filter(f=>f.k);
+
+// water constants from WaterSimulator / SoilMoistureSimulator / DayNightCycle blueprints
+const SEC_PER_DAY=768*0.6, NORMAL=0.0001, FAST=0.001, FAST_BELOW=0.02;
+// SoilMoistureSimulator: map[i]=0.0595n²+0.101n+0.72 with n=10-i (i = cluster saturation, capped at 8)
+// reference pond is 3×3: centre + 4 edge tiles reach saturation 8 (n=2), the 4 corners only 5 (n=5)
+const evapMod=n=>0.0595*n*n+0.101*n+0.72;
+const POND_MOD=(5*evapMod(2)+4*evapMod(5))/9; // ≈1.85
+const RN=NORMAL*POND_MOD*SEC_PER_DAY, RF=FAST*POND_MOD*SEC_PER_DAY;
+const DAYS=300;
+
+const KEY='mod-mockup-customs-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}
+  const s=clone(STOCK[1]);
+  return [{id:'c'+Date.now(),name:'Long dry seasons (sample)',dOn:true,bOn:true,schema:1,spec:Object.assign(s.spec,{TemperateWeatherDuration:{Min:10,Max:14},DroughtDuration:{Min:10,Max:20},ChanceForBadtide:.5,BadtideDuration:{Min:8,Max:14},StartingWater:60})}];
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(customs))}catch(e){}}
+
+let customs=load();
+const STAR_KEY='mod-mockup-star-v1';
+let star=null;try{star=localStorage.getItem(STAR_KEY)}catch(e){}
+let sel='normal', draft=null;
+
+const all=()=>STOCK.concat(customs);
+const find=id=>all().find(e=>e.id===id);
+const cur=()=>find(sel);
+
+function startDraft(){const e=cur();draft={dOn:e.dOn,bOn:e.bOn,spec:clone(e.spec)}}
+function dirty(){const e=cur();return JSON.stringify({dOn:e.dOn,bOn:e.bOn,spec:e.spec})!==JSON.stringify(draft)}
+
+// same zeroing rules as the stock custom screen
+function effective(d){
+  const s=clone(d.spec);
+  if(!d.dOn){s.DroughtDuration={Min:0,Max:0};s.DroughtDurationHandicapMultiplier=0;s.DroughtDurationHandicapCycles=0}
+  if(!d.bOn){s.CyclesBeforeRandomizingBadtide=0;s.BadtideDuration={Min:0,Max:0};s.BadtideDurationHandicapMultiplier=0;s.BadtideDurationHandicapCycles=0;s.ChanceForBadtide=0}
+  else if(!d.dOn)s.ChanceForBadtide=1;
+  return s;
+}
+function errors(d){
+  const s=d.spec,out=[];
+  const chk=(k,l,on=true)=>{if(on&&s[k].Min>s[k].Max)out.push(l+': min is above max')};
+  chk('AdultAgeProgress','Adult age progress');chk('ChildAgeProgress','Child age progress');
+  chk('TemperateWeatherDuration','Temperate season');chk('DroughtDuration','Drought length',d.dOn);chk('BadtideDuration','Badtide length',d.bOn);
+  return out;
+}
+
+// ---- weather model ----
+// Mirrors the game (HazardousWeatherService, HazardousWeatherRandomizer, HazardousWeatherHistory, HazardousWeatherHelper):
+// * the early-length ramp counts each hazard on its own (1st drought, 2nd drought, ...), not game cycles:
+//   the k-th one is Lerp(early, 1, (k-1)/HandicapCycles) of full length, so it is full from the (HandicapCycles+1)-th;
+// * CyclesBeforeRandomizingBadtide gates on the game cycle;
+// * the badtide chance is bent by the current run of the same hazard (the streak rule, see badChance).
+// Float maths uses Math.fround where the game uses float.
+const F=Math.fround,LOW=F(.025),HALF=F(.05),CMAX=200,KMAX=64;
+const hmult=(k,m,n)=>{if(!(n>0))return 1;m=F(m);return F(m+(1-m)*Math.min(1,Math.max(0,(k-1)/n)))};
+const rnd=x=>Math.floor(x+.5); // Math.Round(x, AwayFromZero) for x >= 0
+// length of one drought or badtide at multiplier m: a uniform float in [m*min, m*max], rounded, at least 1 if min > 0
+function lenAt(min,max,m){
+  const a=F(m*min),b=F(m*max),cl=v=>min>0?Math.max(1,v):v;
+  const G=x=>{const n=rnd(x);return n<1?0:n*(n-1)/2+n*(x-n+.5)}; // integral of round(t) from 0 to x
+  let avg=cl(rnd(a));
+  if(b-a>1e-9)avg=(G(b)-G(a)+(min>0&&a<.5?Math.min(b,.5)-a:0))/(b-a);
+  return {min:cl(rnd(a)),max:cl(rnd(b)),avg};
+}
+// HazardousWeatherRandomizer: chance that cycle c is a badtide, given the run so far
+// (id 0 none yet, 1 drought, 2 badtide; k = how many of that hazard in a row)
+function badChance(s,c,id,k){
+  if(c<=s.CyclesBeforeRandomizingBadtide)return 0;
+  const base=F(s.ChanceForBadtide);
+  if(k<=0)return base;
+  const bad=id===2;let n=bad?base:F(1-base);
+  const q=F(Math.pow(n,k+1));
+  if(q<LOW)n=0;else if(q<HALF)n=F(n*.5);
+  const ch=bad?n:F(1-n);
+  return Math.abs(ch-1)<1e-6?1:ch; // CheckProbability treats ~1 as certain
+}
+// run length at which another of the same hazard is halved / ruled out, once badtides are possible
+function streakLimits(s){
+  const base=F(s.ChanceForBadtide);
+  const lim=n=>{if(n<=0)return {never:true};if(n>=1)return {endless:true};
+    let half=null;for(let k=1;k<1e6;k++){const q=F(Math.pow(n,k+1));if(half==null&&q<HALF)half=k;if(q<LOW)return {half,stop:k}}
+    return {endless:true}};
+  return {d:lim(F(1-base)),b:lim(base)};
+}
+// long-run share of dry seasons that are badtides: runs of each hazard alternate, so share = E[badtide run]/(E[drought run]+E[badtide run])
+function longRunShare(s){
+  const p=s.ChanceForBadtide;if(p<=0)return 0;if(p>=1)return 1;
+  const run=id=>{let e=0,pr=1;for(let k=1;k<1e6&&pr>1e-12;k++){e+=pr;const ch=badChance(s,Infinity,id,k);pr*=id===2?ch:1-ch}return e};
+  const d=run(1),b=run(2);return b/(d+b);
+}
+// exact distribution over the game's weather history, cycle by cycle (state: badtides so far, last hazard, run length)
+function weatherModel(s){
+  const D=s.DroughtDuration,B=s.BadtideDuration,dN=s.DroughtDurationHandicapCycles,bN=s.BadtideDurationHandicapCycles,bS=s.CyclesBeforeRandomizingBadtide;
+  const lc={1:[],2:[]};
+  const lenK=(id,k)=>lc[id][k]||(lc[id][k]=id===1
+    ?lenAt(D.Min,D.Max,hmult(k,s.DroughtDurationHandicapMultiplier,dN))
+    :lenAt(B.Min,B.Max,hmult(k,s.BadtideDurationHandicapMultiplier,bN)));
+  const occ={1:[],2:[]}; // occ[id][k] = [[cycle, probability]...]: when the k-th drought / badtide happens
+  const tAvg=(s.TemperateWeatherDuration.Min+s.TemperateWeatherDuration.Max)/2;
+  const want={1:Math.min(KMAX,Math.max(16,dN+1)),2:Math.min(KMAX,Math.max(16,bN+1))};
+  let st=new Map([[0,{nb:0,id:0,k:0,p:1}]]),days=0,c=0;
+  const cyc=[],seen={1:0,2:0};
+  const summary=(id,h)=>{
+    let mass=0,avg=0;for(const [k,p] of h){mass+=p;avg+=p*lenK(id,k).avg}
+    if(mass<1e-12)return {mass:0};
+    const ks=[...h.keys()].sort((a,b)=>a-b),q={};let cum=0;
+    for(const k of ks){cum+=h.get(k)/mass;for(const t of [.01,.1,.5,.9,.99])if(q[t]==null&&cum>=t-1e-9)q[t]=k}
+    // lengths never shrink with k, so the 1st and 99th percentile occurrences bound the likely lengths
+    return {mass,avg:avg/mass,min:lenK(id,q[.01]).min,max:lenK(id,q[.99]).max,occLo:q[.1],occMed:q[.5],occHi:q[.9]};
+  };
+  while(c<CMAX){
+    c++;
+    const nx=new Map(),h={1:new Map(),2:new Map()};let pB=0;
+    const put=(nb,id,k,p)=>{const key=(nb*3+id)*1024+k,e=nx.get(key);if(e)e.p+=p;else nx.set(key,{nb,id,k,p})};
+    for(const x of st.values()){
+      const ch=badChance(s,c,x.id,x.k);
+      if(ch<1){const p=x.p*(1-ch),k=c-x.nb;h[1].set(k,(h[1].get(k)||0)+p);put(x.nb,1,x.id===1?x.k+1:1,p)}
+      if(ch>0){const p=x.p*ch,k=x.nb+1;pB+=p;h[2].set(k,(h[2].get(k)||0)+p);put(x.nb+1,2,x.id===2?x.k+1:1,p)}
+    }
+    st=new Map();for(const [key,v] of nx)if(v.p>1e-10)st.set(key,v);
+    for(const id of [1,2])for(const [k,p] of h[id])if(k<=KMAX)(occ[id][k]||(occ[id][k]=[])).push([c,p]);
+    const dr=summary(1,h[1]),bd=summary(2,h[2]);
+    const hAvg=(dr.mass?dr.mass*dr.avg:0)+(bd.mass?bd.mass*bd.avg:0);
+    cyc.push({c,p:pB,dr,bd,tAvg,hAvg});
+    days+=tAvg+hAvg;
+    if(days<DAYS)continue;
+    // stop once each hazard that still happens has reached the occurrences the charts and notes need
+    const done=id=>{const a=occ[id][want[id]];
+      if(a&&a.reduce((t,x)=>t+x[1],0)>=.995)return true;
+      return c>bS&&!(id===1?dr.mass:bd.mass)}; // that hazard no longer happens
+    if(done(1)&&done(2))break;
+  }
+  // when the k-th drought (id 1) or badtide (id 2) happens: share of games that reach it, median and 10%-90% cycles
+  const when=(id,k)=>{
+    const a=occ[id][k]||[];let mass=0;const r={};
+    for(const [cc,p] of a){mass+=p;for(const t of [.1,.5,.9])if(r[t]==null&&mass>=t-1e-9)r[t]=cc}
+    return {mass,lo:r[.1]??null,med:r[.5]??null,hi:r[.9]??null};
+  };
+  return {cyc,lenK,when,horizon:c};
+}
+function timeline(s,M){
+  const out=[],T=s.TemperateWeatherDuration;let a=0,lo=0,hi=0;
+  for(const m of M.cyc){
+    if(a>=DAYS)break;
+    const hMin=Math.min(m.dr.mass?m.dr.min:Infinity,m.bd.mass?m.bd.min:Infinity);
+    const hMax=Math.max(m.dr.mass?m.dr.max:0,m.bd.mass?m.bd.max:0);
+    const cy={...m,start:a,hStart:a+m.tAvg,end:a+m.tAvg+m.hAvg,hStartLo:lo+T.Min,hStartHi:hi+T.Max};
+    cy.endLo=cy.hStartLo+hMin;cy.endHi=cy.hStartHi+hMax;
+    out.push(cy);a=cy.end;lo=cy.endLo;hi=cy.endHi;
+  }
+  return out;
+}
+
+const memo=new Map();
+function stats(s){
+  const key=JSON.stringify(s);if(memo.has(key))return memo.get(key);
+  if(memo.size>40)memo.clear();
+  const D=s.DroughtDuration,B=s.BadtideDuration,bS=s.CyclesBeforeRandomizingBadtide,p=s.ChanceForBadtide;
+  const M=weatherModel(s);
+  const dFull=lenAt(D.Min,D.Max,1),bFull=lenAt(B.Min,B.Max,1);
+  // longest possible dry spell (the early multiplier is never above 100%, so it is the full maximum)
+  const droughtCan=p<1||bS>0,badCan=p>0;
+  const maxD=droughtCan?dFull.max:0,maxB=badCan?bFull.max:0;
+  const Dm=Math.max(maxD,maxB);
+  const need=d=>d<=0?0:d*RF<=FAST_BELOW?d*RF:FAST_BELOW+(d-FAST_BELOW/RF)*RN;
+  // "settled": both hazards at full length in 9 of 10 games (a hazard whose 1st one is already full needs nothing)
+  const ramps=(m,n)=>n>0&&m<1;
+  // with a 100% chance droughts stop at the gate, so they never need to reach full length
+  const fullD=p<1&&D.Max>0&&ramps(s.DroughtDurationHandicapMultiplier,s.DroughtDurationHandicapCycles)?M.when(1,s.DroughtDurationHandicapCycles+1):null;
+  const fullB=badCan&&B.Max>0&&ramps(s.BadtideDurationHandicapMultiplier,s.BadtideDurationHandicapCycles)?M.when(2,s.BadtideDurationHandicapCycles+1):null;
+  const his=[badCan?bS+1:1,fullD?fullD.hi:1,fullB?fullB.hi:1];
+  const settledC=his.includes(null)?null:Math.max(...his);
+  const share=longRunShare(s);
+  const tAvg=(s.TemperateWeatherDuration.Min+s.TemperateWeatherDuration.Max)/2;
+  const cs={tAvg,p:share,hAvg:(1-share)*dFull.avg+share*bFull.avg};
+  const cy=timeline(s,M);
+  const firstBad=badCan?bS+1:null;
+  const r={D:Dm,maxD,maxB,h:need(Dm),depth:Math.ceil(need(Dm)-1e-9),
+    c1:M.cyc[0],cs,settledC,share,fullD,fullB,model:M,cycles:cy,
+    firstBad,chance:p,firstChance:badCan?badChance(s,bS+1,bS>0?1:0,bS):0,firstBadLen:M.lenK(2,1),
+    limits:streakLimits(s),
+    ...badtideSafeDays(s,firstBad)};
+  memo.set(key,r);return r;
+}
+// days that pass before the dry season of the first cycle that may roll a badtide
+// (every dry season before it is a drought, so the n-th cycle has the n-th drought)
+function badtideSafeDays(s,fc){
+  if(!fc)return {safeMin:null,safeAvg:null};
+  let lo=0,avg=0;
+  const T=s.TemperateWeatherDuration,D=s.DroughtDuration;
+  for(let c=1;c<=fc;c++){
+    lo+=T.Min;avg+=(T.Min+T.Max)/2;
+    if(c===fc)break;
+    const L=lenAt(D.Min,D.Max,hmult(c,s.DroughtDurationHandicapMultiplier,s.DroughtDurationHandicapCycles));
+    lo+=L.min;avg+=L.avg;
+  }
+  return {safeMin:lo,safeAvg:avg};
+}
+
+function list(){
+  const row=e=>`<button class="item" data-id="${e.id}" aria-current="${e.id===sel}"><span class="nm">${esc(e.name)}</span>${e.stock?'<span class="tag">locked</span>':''}${e.id===sel&&dirty()?'<span class="dot" title="Unsaved changes"></span>':''}</button>`;
+  const starBtn=e=>`<button class="star" data-star="${e.id}" aria-pressed="${e.id===star}" aria-label="${e.id===star?'Opens with':'Open with'} ${esc(e.name)}" title="${e.id===star?'Selected when this screen opens. Click to clear.':'Select this when the screen opens'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="${e.id===star?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg></button>`;
+  $('stock').innerHTML=STOCK.map(e=>`<div class="srow">${row(e)}${starBtn(e)}</div>`).join('');
+  const grip='<span class="grip" aria-hidden="true"><svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg></span>';
+  $('custom').innerHTML=customs.length
+    ?customs.map(e=>`<div class="crow" data-id="${e.id}">${grip}${row(e).replace('<button ','<button aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" ')}${starBtn(e)}</div>`).join('')+(customs.length>1?'<p class="hint">Drag to reorder, or Alt + arrow keys.</p>':'')
+    :'<div class="empty">None yet. Pick any difficulty and press New copy.</div>';
+}
+
+function inputHTML(f,v,ro){
+  const pct=f.t==='pct'||f.t==='prange';
+  const show=x=>pct?Math.round(x*100):x;
+  const one=(sub,val)=>`<input type="number" inputmode="numeric" id="f-${f.k}${sub||''}" data-k="${f.k}" data-sub="${sub||''}" value="${show(val)}" min="${f.min??''}" max="${f.max??''}" ${ro?'disabled':''} aria-label="${esc(f.l)}${sub?' '+sub.toLowerCase():''}">`;
+  if(f.t==='irange'||f.t==='prange')return one('Min',v.Min)+'<span class="to">to</span>'+one('Max',v.Max)+`<span class="u">${pct?'%':''}</span>`;
+  return one('',v)+`<span class="u">${pct?'%':''}</span>`;
+}
+function form(){
+  const ro=false; // originals are editable too; they can only be kept with Save as
+  const fld=f=>f.sw
+    ?`<label class="sw"><input type="checkbox" data-sw="${f.sw}" ${draft[f.sw]?'checked':''} ${ro?'disabled':''}> ${f.l}</label>`
+    :`<div class="row ${f.w&&!draft[f.w]?'off':''}" data-w="${f.w||''}"><span class="lbl"${f.tip?` title="${esc(f.tip)}"`:''}>${esc(f.l)}</span>${inputHTML(f,draft.spec[f.k],ro)}</div>`;
+  $('form').innerHTML=GROUPS.map(([g,{top,cols}])=>`<fieldset><legend>${g}</legend>`
+    +(top?`<div class="top">${top.map(fld).join('')}</div>`:'')
+    +`<div class="cols">${cols.map((c,ci)=>`<div class="col">${c.map(fld).join('')}${g==='Weather'?`<div class="wv" id="wv${ci}"></div>`:''}</div>`).join('')}</div></fieldset>`).join('');
+}
+
+function fmt(n,d=1){return (Math.round(n*10**d)/10**d).toString()}
+const cmpTo=(v,b,f)=>v===b?'Same as Normal':'Normal: '+f(b);
+// one cycle as a proportional wet/dry bar, with Normal's split as plain text for comparison
+const rangeTxt=L=>L.min===L.max?`${L.min}`:`${L.min}–${L.max}`;
+const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const pct=x=>Math.round(x*100)+'%';
+// which drought/badtide of the game a cycle's one is, in most games (10%-90%)
+const occTxt=(L,name)=>`${ord(L.occLo)}${L.occHi!==L.occLo?`–${ord(L.occHi)}`:''} ${name}`;
+// when the k-th drought/badtide comes, from the model's when()
+function whenTxt(w,horizon){
+  if(!w||w.mass<.1)return `rarely within ${horizon} cycles`;
+  if(w.med==null)return `in some games, from about cycle ${w.lo}`;
+  if(w.lo===w.hi)return `at cycle ${w.med}`;
+  return `usually cycle ${w.med}, most games ${w.lo}–${w.hi??(w.lo+'+')}`;
+}
+function cycleTile(title,c,b,info){
+  const tot=c.tAvg+c.hAvg||1,w=x=>(x/tot*100).toFixed(2)+'%';
+  const p=c.p||0,dry=p>=1-1e-9?'var(--bad)':p<=1e-9?'var(--dry)':'var(--mix)';
+  const what=p>=1-1e-9?'badtide':p<=1e-9?'drought':`${Math.round((1-p)*100)}% drought, ${Math.round(p*100)}% badtide`;
+  return `<div class="stat cyc"${info?` title="${esc(info)}"`:''}><div class="lb">${title}</div>
+   <div class="v">${fmt(c.tAvg+c.hAvg)} <small>days</small></div>
+   <div class="split" aria-hidden="true"><i style="width:${w(c.tAvg)};background:var(--temp)"></i>${c.hAvg>0?`<i style="width:${w(c.hAvg)};background:${dry}"></i>`:''}</div>
+   <div class="keys"><span><i style="background:var(--temp)"></i>${fmt(c.tAvg)} wet</span>${c.hAvg>0?`<span title="Dry season: ${what}"><i style="background:${dry}"></i>${fmt(c.hAvg)} dry</span>`:''}</div>
+   <div class="cmp">${fmt(b.tAvg)===fmt(c.tAvg)&&fmt(b.hAvg)===fmt(c.hAvg)?'Same as Normal':`Normal: ${fmt(b.tAvg)} wet, ${fmt(b.hAvg)} dry`}</div></div>`;
+}
+function renderStats(st,base){
+  const lvl=Math.max(st.depth,1);
+  const marks=[...Array(lvl+1).keys()].map(i=>`<span style="bottom:${i/lvl*100}%">${i||''}</span>`).join('');
+  const which=st.D===0?'No dry seasons at all':st.maxD>=st.maxB?`Longest drought: ${st.maxD} days${st.maxB?` (badtide ${st.maxB})`:''}`:`Longest badtide: ${st.maxB} days${st.maxD?` (drought ${st.maxD})`:''}`;
+  $('stats').innerHTML=`
+  <div class="stat big"><div class="gauge" aria-hidden="true"><i style="height:${st.depth?Math.min(100,st.h/lvl*100):0}%"></i>${marks}</div>
+   <div><div class="lb">Water depth to outlast dry spells for a 3×3 pool</div>
+   <div class="v">${st.depth} <small>${st.depth===1?'block':'blocks'}</small></div>
+   <div class="sub">${which}.</div>
+   <div class="cmp">${cmpTo(st.depth,base.depth,v=>v+(v===1?' block':' blocks'))}</div></div></div>
+  ${cycleTile('First cycle',st.c1,base.c1)}
+  ${cycleTile(st.settledC?`Cycle ${st.settledC} onward`:'Later cycles',st.cs,base.cs,
+    `Full-length weather, long-run average.${st.settledC?` 9 in 10 games are there by cycle ${st.settledC}: droughts and badtides each count their own occurrences.`:''}`)}
+  <div class="stat"><div class="lb">Minimum days until badtides</div>
+   <div class="v">${st.firstBad?`${st.safeMin} <small>days</small>`:'Never'}</div>
+   ${st.firstBad?`<div class="sub">First one ${rangeTxt(st.firstBadLen)} ${st.firstBadLen.max===1?'day':'days'}. ${Math.round(st.firstChance*100)}% chance in cycle ${st.firstBad}.</div>`:''}
+   <div class="cmp">${cmpTo(st.safeMin,base.safeMin,v=>v==null?'never':v+' days')}</div></div>`;
+}
+
+let lastStats=null,lastEff=null;
+const sw=v=>`<i class="sw8" style="background:var(--${v})"></i>`;
+function openWide(html){
+  df.innerHTML=`<div class="help">${html}<div class="btns"><button value="close" class="primary">Close</button></div></div>`;
+  dlg.classList.add('wide');dlg.onclose=()=>dlg.classList.remove('wide');dlg.showModal();
+}
+function showHelp(){
+  const cy=lastStats?lastStats.cycles.filter(c=>c.start<DAYS):[];
+  const d=x=>Math.round(x)+1;
+  const one=(L,v,name)=>L.mass?`${sw(v)}${pct(L.mass)} · ${rangeTxt(L)} d <span style="color:var(--mute)">(${occTxt(L,name)})</span>`:'';
+  const rows=cy.map(c=>`<tr><td>${c.c}</td><td class="r">${d(c.start)}</td><td class="r">${fmt(c.tAvg)}</td>`
+    +(c.hAvg===0?`<td colspan="3">No dry season this cycle</td>`
+    :`<td class="r">${d(c.hStart)} <span style="color:var(--mute)">(${d(c.hStartLo)}–${d(c.hStartHi)})</span></td><td class="r">${fmt(c.hAvg)}</td><td>`
+      +[one(c.dr,'dry','drought'),one(c.bd,'bad','badtide')].filter(Boolean).join('&nbsp;&nbsp;')+'</td>')
+    +`</tr>`).join('');
+  openWide(`<h3>Reading the timeline</h3><ul>
+    <li>Each cycle is a ${sw('temp')}temperate season followed by a dry season. Blocks are drawn at their average length, so the edges are the expected change-over days.</li>
+    <li>A dry season is ${sw('dry')}orange when it can only be a drought, ${sw('bad')}red when it can only be a badtide, and ${sw('mix')}striped when it could be either. Hover it for the chance of each. The chance is the real one for that cycle, after the game's streak rule (see Tip).</li>
+    <li>Early droughts and badtides are shorter. Each hazard counts its own: “3rd drought” is the third drought of the game, however many badtides came between. Once badtides start, droughts reach full length later than the cycle number suggests.</li>
+    <li>The thin lines under the bar run from the earliest to the latest day that season could start. They widen as the random lengths add up.</li>
+    <li>Hover a block for its numbers, or see every cycle below. Days are game days, starting at day 1. Lengths and “which drought” are what most games see in that cycle.</li></ul>
+    <div class="tbl scroll"><table><thead><tr><th>Cycle</th><th class="r">Temperate from</th><th class="r">Days</th><th class="r">Dry season from (range)</th><th class="r">Avg days</th><th>Drought / badtide</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+}
+$('tlHelp').onclick=showHelp;
+
+// the game's streak rule (HazardousWeatherRandomizer) and per-hazard ramp, with this difficulty's numbers
+function showTip(){
+  const s=lastEff,st=lastStats;if(!s||!st)return;
+  const p=s.ChanceForBadtide,bS=s.CyclesBeforeRandomizingBadtide,{d,b}=st.limits;
+  const runs=(L,name,other)=>L.never||L.endless?'':`<li>${L.half!=null&&L.half<L.stop?`After ${L.half} ${name}${L.half===1?'':'s'} in a row, the chance of another is halved. `:''}${L.stop===1?`A ${name} is always followed by a ${other}.`:`After ${L.stop} in a row, the next is always a ${other}.`}</li>`;
+  let mine;
+  if(p<=0)mine='<li>Badtides are off, so every dry season is a drought and this rule never comes into play.</li>';
+  else if(p>=1)mine=`<li>The chance is 100%: every dry season${bS>0?` from cycle ${bS+1}`:''} is a badtide.</li>`;
+  else mine=(bS>0?`<li>Cycle ${bS+1}, the first that can have a badtide, follows ${bS} drought${bS===1?'':'s'} in a row: <b>${pct(st.firstChance)}</b> chance of a badtide${Math.abs(st.firstChance-p)>.005?`, not ${pct(p)}`:''}.</li>`:'')
+    +runs(d,'drought','badtide')+runs(b,'badtide','drought')
+    +`<li>In the long run about <b>${pct(st.share)}</b> of dry seasons are badtides.</li>`
+    +(d.stop!=null&&bS<d.stop?`<li>Setting “Cycles before badtides can start” to ${d.stop} or more makes that first possible cycle a sure badtide.</li>`:'');
+  const L1=st.model.lenK(2,1),D1=st.model.lenK(1,1);
+  openWide(`<h3>Tip: the game breaks up long streaks</h3>
+    <p>“Chance of badtide” is only the starting point. Before each dry season the game looks at how many of the same hazard came in a row. If one more would make that run less than 5% likely, it halves the chance of another. Under 2.5%, it rules another out. Droughts from before badtides can start count toward the run.</p>
+    <h4>With this difficulty</h4><ul>${mine}</ul>
+    <h4>Early lengths count each hazard on its own</h4>
+    <p>“First drought length” is the 1st drought of the game${s.DroughtDuration.Max>0?` (${rangeTxt(D1)} d here)`:''}, and each drought steps up until full length. Badtides keep their own count, so the 1st badtide is short${p>0&&s.BadtideDuration.Max>0?` (${rangeTxt(L1)} d here)`:''} however late it comes. A run of badtides does not move droughts closer to full length.</p>`);
+}
+$('tlTip').onclick=showTip;
+
+
+function renderTimeline(st){
+  lastStats=st;
+  const pc=d=>d/DAYS*100;
+  const ticks=[];
+  for(let d=0;d<=DAYS;d++)ticks.push(d%10===0
+    ?`<span class="tick ${d===100?'d100':''}" style="left:${pc(d)}%">${d===0?'Day 1':d}</span>`
+    :`<span class="mk${d%5===0?' m':''}" style="left:${pc(d)}%"></span>`);
+  const segs=[],wins=[];
+  st.cycles.forEach(c=>{
+    const tw=pc(Math.min(c.tAvg,DAYS-c.start)),hw=pc(Math.max(0,Math.min(c.hAvg,DAYS-c.hStart)));
+    const day=x=>Math.round(x)+1;
+    const tTip=`Cycle ${c.c} temperate: ${fmt(c.tAvg)} days from about day ${day(c.start)}`;
+    const hTip=`Cycle ${c.c} dry season: ${fmt(c.hAvg)} days from about day ${day(c.hStart)}`
+      +(c.dr.mass?`, ${Math.round(c.dr.mass*100)}% drought ${rangeTxt(c.dr)} days (${occTxt(c.dr,'drought')})`:'')
+      +(c.bd.mass?`, ${Math.round(c.bd.mass*100)}% badtide ${rangeTxt(c.bd)} days (${occTxt(c.bd,'badtide')})`:'');
+    segs.push(`<span class="seg t" role="img" style="left:${pc(c.start)}%;width:${tw}%" title="${tTip}" aria-label="${tTip}">${tw*DAYS/100>8?`<em>Cycle #${c.c}</em>`:tw*DAYS/100>3.2?`<em>#${c.c}</em>`:''}</span>`);
+    if(c.hAvg>0&&c.hStart<DAYS)segs.push(`<span class="seg" role="img" style="left:${pc(c.hStart)}%;width:${hw}%" title="${hTip}" aria-label="${hTip}"><span class="${!c.dr.mass?'b':!c.bd.mass?'d':'m'}"></span></span>`);
+    if(c.hStartLo<DAYS&&c.hAvg>0)wins.push(`<span class="win h" style="left:${pc(c.hStartLo)}%;width:${Math.max(.3,pc(Math.min(DAYS,c.hStartHi)-c.hStartLo))}%"></span>`);
+    if(c.endLo<DAYS)wins.push(`<span class="win t" style="left:${pc(c.endLo)}%;width:${Math.max(.3,pc(Math.min(DAYS,c.endHi)-c.endLo))}%"></span>`);
+  });
+  $('track').innerHTML=`<div class="ruler">${ticks.join('')}</div><div class="band" style="left:0;right:0">${segs.join('')}</div><div class="range">${wins.join('')}<span class="rangelb">Possible start windows: dry season (orange), next temperate (green)</span></div>`;
+}
+
+function refresh(){
+  const e=cur(),ro=!!e.stock,errs=errors(draft);
+  const eff=effective(draft),st=stats(eff),base=stats(effective({dOn:true,bOn:true,spec:STOCK[1].spec}));
+  $('title').textContent=e.name;
+  $('roNote').textContent=ro?(dirty()?'Edited original: Save as to keep it':'Original difficulty'):dirty()?'Unsaved changes':'Saved';
+  $('bSave').textContent=ro?'Save as…':'Save';
+  $('bRen').hidden=ro;
+  $('title').classList.toggle('editable',!ro);
+  $('bSave').disabled=!dirty()||errs.length>0;$('bRevert').disabled=!dirty();
+  $('bDel').disabled=ro;
+  $('bStart').disabled=errs.length>0;
+  $('errs').hidden=!errs.length;$('errs').textContent=errs.join(' · ');
+  document.querySelectorAll('#form input[type=number]').forEach(i=>{
+    const v=draft.spec[i.dataset.k];i.classList.toggle('bad',!!i.dataset.sub&&v.Min>v.Max&&!i.closest('.off'))});
+  lastEff=eff;
+  renderStats(st,base);renderTimeline(st);renderWeatherViz(eff,st);list();
+}
+
+// length charts under the Droughts and Badtides columns: one column per drought / badtide of the game (the ramp counts these, not cycles)
+function renderWeatherViz(s,st){
+  if(!$('wv0'))return;
+  const M=st.model,H=M.horizon;
+  const D=s.DroughtDuration,B=s.BadtideDuration,dN=s.DroughtDurationHandicapCycles,bN=s.BadtideDurationHandicapCycles,bS=s.CyclesBeforeRandomizingBadtide;
+  const dM=s.DroughtDurationHandicapMultiplier,bM=s.BadtideDurationHandicapMultiplier,p=s.ChanceForBadtide;
+  const dOn=D.Max>0&&(p<1||bS>0),bOn=B.Max>0&&p>0;
+  const N=Math.min(16,Math.max(8,dN+2,bN+2));
+  const yMax=Math.max(1,dOn?D.Max:0,bOn?B.Max:0);
+  const h=v=>v/yMax*100;
+  const ks=[...Array(N)].map((_,i)=>i+1);
+  const chart=(id,on,full,N0,note)=>{
+    const name=id===1?'drought':'badtide';
+    const head=id===2?`<h4>Length of each badtide, by earliest game cycle</h4>`:`<h4>Length of each ${name}: 1st, 2nd, 3rd…</h4>`;
+    if(!on)return `${head}<p>${id===1?(D.Max>0?'Every dry season is a badtide, so there are no droughts.':'Droughts are switched off.'):'Badtides are switched off.'}</p>`;
+    const cols=ks.map(k=>{const L=M.lenK(id,k),w=M.when(id,k),rare=w.mass<.1;
+      const tip=`${ord(k)} ${name}: ${rangeTxt(L)} days, ${whenTxt(w,H)}`;
+      return `<span class="cy${N0>0&&k-1<N0?' ramp':''}${rare?' rare':''}" title="${tip}"><span class="bar base ${id===1?'d':'b'}" style="bottom:0;height:${h(L.min)}%"></span><span class="bar rng ${id===1?'d':'b'}" style="bottom:${h(L.min)}%;height:max(3px,${h(L.max-L.min)}%)"></span></span>`}).join('');
+    return `${head}
+      <div class="plot"><div class="area"><span class="full" style="bottom:${h(full.Max)}%"><i>${full.Min}–${full.Max} d</i></span>${cols}</div></div>
+      <div class="xs">${ks.map(k=>`<span>${id===2?bS+k:k}</span>`).join('')}</div>`};
+  // ramp note: the k-th one is Lerp(early,1,(k-1)/N), full from the (N+1)-th
+  const ramp=(id,m,n,full,others)=>{
+    const name=id===1?'drought':'badtide';
+    if(!(n>0&&m<1))return `Every ${name} is the full ${full.Min}–${full.Max} days.`;
+    if(id===1&&p>=1&&bS<n+1)return `The 1st drought is ${pct(m)} of full length (${rangeTxt(M.lenK(1,1))} d). Only the ${bS} drought${bS===1?'':'s'} before badtides start ever happen, so droughts never reach the full ${full.Min}–${full.Max} days.`;
+    const L1=M.lenK(id,1);
+    return `The 1st ${name} is ${pct(m)} of full length (${rangeTxt(L1)} d)${id===2?', however late it comes':''}. Each ${name} steps up until the ${ord(n+1)} is the full ${full.Min}–${full.Max} days: ${whenTxt(M.when(id,n+1),H)}.${others?` Only ${name}s count, so ${others} push this later.`:''}`;
+  };
+  $('wv0').innerHTML=chart(1,dOn,D,dN,ramp(1,dM,dN,D,bOn?'badtides':''));
+  const share=st.share,first=st.firstChance;
+  const gate=bS>0?`None before cycle ${bS+1}. `:'';
+  // real chance per cycle after the first possible one (the streak rule moves it around the set chance)
+  const later=M.cyc.slice(bS+1,bS+21).map(c=>Math.round(c.p*100));
+  const lo=Math.min(...later),hi=Math.max(...later),shifted=later.length&&(lo!==Math.round(p*100)||hi!==Math.round(p*100));
+  const chance=p>=1?(bS>0?'Every dry season from then on is a badtide. ':'Every dry season is a badtide. ')
+    :`${bS>0?`Cycle ${bS+1}: ${pct(first)} chance${Math.abs(first-p)>.005?` (after ${bS} droughts in a row)`:''}. `:''}`
+     +(shifted?`${bS>0?'Then':'From cycle 2,'} ${lo}–${hi}% per dry season, set to ${pct(p)} but shifted by the run before it (see Tip); about ${pct(share)} in the long run. `
+     :`${pct(p)} of dry seasons${bS>0?' after that':''}. `);
+  $('wv1').innerHTML=chart(2,bOn,B,bN,gate+chance+ramp(2,bM,bN,B,dOn&&p<1?'droughts':''));
+}
+
+function select(id){
+  const go=()=>{tIn.hidden=true;tIn.classList.remove('bad');$('title').hidden=false;sel=id;startDraft();form();refresh()};
+  if(id!==sel&&dirty())ask('Unsaved changes',`Discard your changes to “${esc(cur().name)}”?`,'Discard',go);else go();
+}
+
+// dialogs
+const dlg=$('dlg'),df=$('dlgForm');
+function ask(t,msg,ok,fn,danger){
+  df.innerHTML=`<h3>${t}</h3><p>${msg}</p><div class="btns"><button value="no">Cancel</button><button value="ok" class="${danger?'danger':'primary'}">${ok}</button></div>`;
+  dlg.onclose=()=>{if(dlg.returnValue==='ok')fn()};dlg.showModal();
+}
+function askName(t,init,fn){
+  df.innerHTML=`<h3>${t}</h3><label for="nm">Name</label><input type="text" id="nm" maxlength="40" value="${esc(init)}" autocomplete="off"><p class="err" id="nmErr"></p><div class="btns"><button value="no" formnovalidate>Cancel</button><button value="ok" class="primary" id="nmOk">OK</button></div>`;
+  const inp=$('nm'),er=$('nmErr');
+  const bad=()=>{const v=inp.value.trim();if(!v)return 'Give it a name.';
+    if(all().some(e=>e.name.toLowerCase()===v.toLowerCase()&&!(t==='Rename'&&e.id===sel)))return 'That name is taken.';return ''};
+  const upd=()=>{er.textContent=bad();$('nmOk').disabled=!!er.textContent};
+  inp.oninput=upd;upd();
+  dlg.onclose=()=>{if(dlg.returnValue==='ok'&&!bad())fn(inp.value.trim())};
+  dlg.showModal();inp.select();
+}
+function uniq(base){let n=base,i=2;while(all().some(e=>e.name.toLowerCase()===n.toLowerCase()))n=`${base} ${i++}`;return n.slice(0,40)}
+
+$('bNew').onclick=()=>askName('New difficulty',uniq('Copy of '+cur().name),name=>{
+  const e={id:'c'+Date.now(),name,schema:1,dOn:draft.dOn,bOn:draft.bOn,spec:clone(draft.spec)};
+  customs.push(e);persist();sel=e.id;startDraft();form();refresh();toast(`Created “${name}”.`)});
+// rename in place: click the name or the pencil, Enter or click away saves, Escape cancels
+const tIn=$('titleIn');
+function nameErr(v){if(!v)return 'Give it a name.';
+  if(all().some(e=>e.id!==sel&&e.name.toLowerCase()===v.toLowerCase()))return 'That name is taken.';return ''}
+function editName(){if(cur().stock)return;tIn.value=cur().name;$('title').hidden=$('bRen').hidden=true;tIn.hidden=false;tIn.focus();tIn.select()}
+function endName(save){
+  if(tIn.hidden)return;
+  const v=tIn.value.trim(),er=nameErr(v);
+  if(save&&er){$('errs').hidden=false;$('errs').textContent=er;tIn.focus();return}
+  tIn.hidden=true;tIn.classList.remove('bad');$('title').hidden=false;
+  if(save&&v!==cur().name){cur().name=v;persist();toast(`Renamed to “${v}”.`)}
+  refresh();
+}
+$('bRen').onclick=editName;
+$('title').onclick=editName;
+tIn.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();endName(true)}if(ev.key==='Escape'){ev.preventDefault();endName(false)}};
+tIn.onblur=()=>{if(!nameErr(tIn.value.trim()))endName(true)};
+tIn.oninput=()=>{const er=nameErr(tIn.value.trim());$('errs').hidden=!er;$('errs').textContent=er;tIn.classList.toggle('bad',!!er)};
+$('bDel').onclick=()=>ask('Delete difficulty',`Delete “${esc(cur().name)}”? This removes its file and can’t be undone.`,'Delete',()=>{
+  const n=cur().name;customs=customs.filter(e=>e.id!==sel);persist();
+  if(star===sel){star=null;try{localStorage.removeItem(STAR_KEY)}catch(x){}}
+  sel=star||'normal';startDraft();form();refresh();toast(`Deleted “${n}”.`)},true);
+$('bSave').onclick=()=>{const e=cur();
+  if(e.stock)return askName('Save as',uniq(e.name+' (custom)'),name=>{
+    const n={id:'c'+Date.now(),name,schema:1,dOn:draft.dOn,bOn:draft.bOn,spec:clone(draft.spec)};
+    customs.push(n);persist();sel=n.id;startDraft();form();refresh();toast(`Saved as “${name}”. ${e.name} is unchanged.`)});
+  e.dOn=draft.dOn;e.bOn=draft.bOn;e.spec=clone(draft.spec);persist();refresh();toast('Saved.')};
+$('bRevert').onclick=()=>{startDraft();form();refresh()};
+$('bIO').onclick=()=>{
+  const e=cur(),json=JSON.stringify({schema:1,name:e.name,droughtEnabled:draft.dOn,badtideEnabled:draft.bOn,GameModeSpec:effective(draft)},null,2);
+  df.innerHTML=`<h3>Import / export</h3><label for="io">This difficulty as JSON. Paste another one here to import it.</label><textarea id="io">${esc(json)}</textarea><p class="err" id="ioErr"></p><div class="btns"><button type="button" id="ioCopy">Copy</button><button value="no">Close</button><button type="button" id="ioImp" class="primary">Import pasted</button></div>`;
+  $('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);toast('Copied.')}catch(x){$('io').select();toast('Select and copy by hand.')}};
+  $('ioImp').onclick=()=>{try{const o=JSON.parse($('io').value),s=o.GameModeSpec;
+      if(!s||typeof s.StartingAdults!=='number'||!s.TemperateWeatherDuration)throw 0;
+      const base=clone(STOCK[1].spec);FIELDS.forEach(f=>{if(s[f.k]!=null)base[f.k]=s[f.k]});
+      const n={id:'c'+Date.now(),name:uniq(String(o.name||'Imported').slice(0,40)),schema:1,dOn:o.droughtEnabled!==false,bOn:o.badtideEnabled!==false,spec:base};
+      customs.push(n);persist();dlg.close();sel=n.id;startDraft();form();refresh();toast(`Imported “${n.name}”.`)}
+    catch(x){$('ioErr').textContent='That is not a difficulty export.'}};
+  dlg.onclose=null;dlg.showModal();
+};
+$('bStart').onclick=()=>toast(`Would call StartNewGame with “${cur().name}”${dirty()?' (unsaved edits)':''}, tutorial ${$('tut').checked?'on':'off'}.`);
+$('bBack').onclick=()=>toast('Would go back to map selection.');
+
+let drag=null,justDragged=false;
+document.querySelector('.side').addEventListener('click',ev=>{
+  if(justDragged){justDragged=false;return}
+  const sb=ev.target.closest('.star');
+  if(sb){const id=sb.dataset.star;star=star===id?null:id;
+    try{star?localStorage.setItem(STAR_KEY,star):localStorage.removeItem(STAR_KEY)}catch(x){}
+    list();toast(star?`“${find(star).name}” will be selected when this screen opens.`:'No starred difficulty: the screen opens on Normal.');return}
+  const b=ev.target.closest('.item');if(b)select(b.dataset.id)});
+
+// reorder customs: drag a row (or its grip) with mouse, pen or touch; Alt+Up/Down from the keyboard
+function moveCustom(id,to){
+  const from=customs.findIndex(e=>e.id===id);if(from<0)return;
+  const [e]=customs.splice(from,1);customs.splice(Math.max(0,Math.min(customs.length,to)),0,e);
+  persist();list();
+}
+function dropIndex(y){
+  const rows=[...$('custom').querySelectorAll('.crow')];
+  rows.forEach(r=>r.classList.remove('before','after'));
+  let i=rows.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.top+b.height/2});
+  if(i<0)i=rows.length;
+  if(i<rows.length)rows[i].classList.add('before');else rows[rows.length-1]?.classList.add('after');
+  return i;
+}
+const cl=$('custom');
+cl.addEventListener('pointerdown',ev=>{
+  const row=ev.target.closest('.crow');if(!row||ev.button>0)return;
+  drag={id:row.dataset.id,row,y:ev.clientY,on:false,pid:ev.pointerId,grip:!!ev.target.closest('.grip')};
+  if(drag.grip)ev.preventDefault();
+});
+cl.addEventListener('pointermove',ev=>{
+  if(!drag||ev.pointerId!==drag.pid)return;
+  if(!drag.on){
+    if(Math.abs(ev.clientY-drag.y)<6)return;
+    drag.on=true;drag.row.classList.add('dragging');
+    try{cl.setPointerCapture(ev.pointerId)}catch(x){}
+  }
+  drag.to=dropIndex(ev.clientY);
+});
+const endDrag=commit=>ev=>{
+  if(!drag||ev.pointerId!==drag.pid)return;
+  const d=drag;drag=null;
+  cl.querySelectorAll('.crow').forEach(r=>r.classList.remove('before','after','dragging'));
+  if(!d.on)return;
+  justDragged=true;setTimeout(()=>justDragged=false,0);
+  if(commit&&d.to!=null){
+    const from=customs.findIndex(e=>e.id===d.id);
+    moveCustom(d.id,d.to>from?d.to-1:d.to);
+  }
+};
+cl.addEventListener('pointerup',endDrag(true));
+cl.addEventListener('pointercancel',endDrag(false));
+cl.addEventListener('keydown',ev=>{
+  const b=ev.target.closest('.item');if(!b||!ev.altKey||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;
+  ev.preventDefault();
+  const i=customs.findIndex(e=>e.id===b.dataset.id);
+  moveCustom(b.dataset.id,i+(ev.key==='ArrowUp'?-1:1));
+  cl.querySelector(`.item[data-id="${b.dataset.id}"]`)?.focus();
+});
+$('form').addEventListener('input',ev=>{
+  const i=ev.target;
+  if(i.dataset.sw){draft[i.dataset.sw]=i.checked;form();refresh();return}
+  if(!i.dataset.k)return;
+  const f=FIELDS.find(x=>x.k===i.dataset.k);
+  let v=parseInt(i.value,10);if(isNaN(v))return;
+  const pct=f.t==='pct'||f.t==='prange';
+  const val=pct?v/100:v;
+  if(i.dataset.sub)draft.spec[f.k][i.dataset.sub]=val;else draft.spec[f.k]=val;
+  refresh();
+});
+$('form').addEventListener('change',ev=>{
+  const i=ev.target;if(!i.dataset.k)return;
+  let v=parseInt(i.value,10);const lo=i.min===''?0:+i.min,hi=i.max===''?2147483647:+i.max;
+  if(isNaN(v))v=lo;v=Math.min(hi,Math.max(lo,v));i.value=v;
+  i.dispatchEvent(new Event('input',{bubbles:true}));
+});
+const sc=$('scroller');
+const step=dir=>sc.scrollBy({left:dir*sc.clientWidth/2});
+$('tlPrev').onclick=()=>step(-1);$('tlNext').onclick=()=>step(1);
+sc.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'){step(1);ev.preventDefault()}if(ev.key==='ArrowLeft'){step(-1);ev.preventDefault()}});
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+
+if(star&&find(star))sel=star;else star=null;
+startDraft();form();refresh();
+}
+</script>
+</body>
+</html>
