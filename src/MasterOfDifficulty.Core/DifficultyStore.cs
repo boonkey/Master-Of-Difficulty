@@ -19,7 +19,8 @@ public sealed class DifficultyStore
     private readonly Action<string> _log;
     private List<CustomDifficulty> _customs = new();
     private bool _indexDamaged;
-    // The index exists but could not be read (locked, no access). It is left alone until a read works.
+    // Set when Load could not read the index or list the folder. The index is then never written,
+    // so an index we did not read cannot be replaced; the next Load clears it if it succeeds.
     private bool _indexUnreadable;
 
     public DifficultyStore(string folder, Action<string> log)
@@ -44,7 +45,14 @@ public sealed class DifficultyStore
         var order = new List<string>();
         string? starred = null;
 
-        if (Directory.Exists(_folder) && TryList(out var files))
+        var files = new List<string>();
+        var exists = Directory.Exists(_folder);
+        if (exists && !TryList(out files))
+        {
+            _indexUnreadable = true;
+            exists = false;
+        }
+        if (exists)
         {
             foreach (var path in files)
             {
@@ -302,6 +310,10 @@ public sealed class DifficultyStore
 
     private void WriteIndex(IReadOnlyList<CustomDifficulty> customs, string? starred)
     {
+        if (_indexUnreadable)
+        {
+            throw new IOException($"{IndexFile} was not read when the folder was loaded, so the order was not saved.");
+        }
         var text = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
         using (var w = new JsonTextWriter(text) { Formatting = Formatting.Indented })
         {
@@ -321,17 +333,6 @@ public sealed class DifficultyStore
         }
 
         Directory.CreateDirectory(_folder);
-        if (_indexUnreadable)
-        {
-            // Never replace an index we could not read, unless a later read of it works.
-            var status = ReadIndex(new List<string>(), out _);
-            if (status == IndexStatus.Unreadable)
-            {
-                throw new IOException($"{IndexFile} cannot be read right now, so it was not changed.");
-            }
-            _indexUnreadable = false;
-            _indexDamaged = status == IndexStatus.Damaged;
-        }
         if (_indexDamaged)
         {
             KeepDamagedIndexAside();

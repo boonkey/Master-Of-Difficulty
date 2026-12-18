@@ -347,8 +347,9 @@ public sealed class DifficultyStoreTests : IDisposable
         var s = NewStore();
         s.Save(Custom("a", "Old"));
         var bytes = File.ReadAllBytes(FileOf("a"));
-        // Readable, but cannot be replaced while it is open without delete sharing.
-        using (var hold = new FileStream(FileOf("a"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        // Open for reading and writing by others, but without delete sharing: an in-place write would
+        // succeed and change the bytes, while replacing the file fails.
+        using (var hold = new FileStream(FileOf("a"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
         {
             AssertFileError(() => s.Save(Custom("a", "New", Presets.Hard)));
         }
@@ -375,7 +376,7 @@ public sealed class DifficultyStoreTests : IDisposable
     }
 
     [Fact]
-    public void IndexThatCannotBeReadIsNotTreatedAsDamagedOrOverwritten()
+    public void IndexThatCannotBeReadIsNeverWrittenUntilTheNextLoadReadsIt()
     {
         var s = NewStore();
         s.Save(Custom("a", "Zed"));
@@ -389,20 +390,28 @@ public sealed class DifficultyStoreTests : IDisposable
         using (var hold = new FileStream(index, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             r.Load();
-            Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
-            AssertFileError(() => r.SetStar("a"));
-            Assert.Null(r.StarredId);
         }
+        // The lock is gone, but this store never read the index, so it must not write one.
+        Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
+        r.Save(Custom("c", "Mid"));
+        Assert.True(File.Exists(FileOf("c")));
+        AssertFileError(() => r.Move("a", 1));
+        AssertFileError(() => r.SetStar("a"));
+        Assert.Equal(new[] { "b", "a", "c" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Null(r.StarredId);
+        r.Delete("c");
+        Assert.False(File.Exists(FileOf("c")));
+        r.Save(Custom("c", "Mid"));
         Assert.Equal(bytes, File.ReadAllBytes(index));
         Assert.False(File.Exists(Path.Combine(Folder, "_index.damaged.json")));
+        Assert.Contains(_log, l => l.StartsWith("[MasterOfDifficulty] ") && l.Contains("_index.json"));
 
-        // Once the index can be read again, writing works. The order on screen (name order) is what gets saved.
-        r.SetStar("a");
-        Assert.Equal("a", r.StarredId);
-        Assert.False(File.Exists(Path.Combine(Folder, "_index.damaged.json")));
         var again = NewStore();
         again.Load();
-        Assert.Equal(new[] { "b", "a" }, again.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal(new[] { "a", "b", "c" }, again.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal("b", again.StarredId);
+        // A store that read the index may write it again.
+        again.SetStar("a");
         Assert.Equal("a", again.StarredId);
     }
 }
