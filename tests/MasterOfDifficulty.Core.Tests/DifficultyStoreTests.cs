@@ -1,0 +1,305 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Xunit;
+
+namespace MasterOfDifficulty.Core.Tests;
+
+public sealed class DifficultyStoreTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "mod-store-" + Guid.NewGuid().ToString("N"));
+    private readonly List<string> _log = new();
+
+    private string Folder => Path.Combine(_root, "MasterOfDifficulty");
+
+    private DifficultyStore NewStore() => new(Folder, _log.Add);
+
+    private static CustomDifficulty Custom(string id, string name, GameModeValues? v = null) =>
+        new(id, name, new Difficulty(true, true, v ?? Presets.Normal));
+
+    private static void AssertFileError(Action action)
+    {
+        var e = Record.Exception(action);
+        Assert.True(e is IOException or UnauthorizedAccessException, "Expected a file error but got " + (e?.ToString() ?? "nothing"));
+    }
+
+    private string FileOf(string id) => Path.Combine(Folder, id + ".json");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_root))
+        {
+            foreach (var f in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories))
+            {
+                File.SetAttributes(f, FileAttributes.Normal);
+            }
+            Directory.Delete(_root, true);
+        }
+    }
+
+    [Fact]
+    public void MissingFolderIsEmptyAndSaveCreatesIt()
+    {
+        var s = NewStore();
+        s.Load();
+        Assert.Empty(s.Customs);
+        Assert.Null(s.StarredId);
+        Assert.Equal(0, s.UnreadableFiles);
+        Assert.False(Directory.Exists(Folder));
+        s.Save(Custom("a", "A"));
+        Assert.True(File.Exists(FileOf("a")));
+        Assert.Empty(Directory.GetFiles(Folder, "*.tmp"));
+    }
+
+    [Fact]
+    public void CreateRenameMoveStarDeleteSurviveReload()
+    {
+        var s = NewStore();
+        s.Load();
+        s.Save(Custom("a", "Alpha"));
+        s.Save(Custom("b", "Beta"));
+        s.Save(Custom("c", "Gamma"));
+        s.Save(Custom("b", "Beta renamed", Presets.Hard));
+        s.Move("c", 0);
+        s.SetStar("b");
+        s.Save(Custom("d", "Delta"));
+        s.Delete("a");
+
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "c", "b", "d" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal("Beta renamed", r.Customs[1].Name);
+        Assert.Equal(Presets.Hard, r.Customs[1].Difficulty.Values);
+        Assert.Equal("b", r.StarredId);
+        Assert.False(File.Exists(FileOf("a")));
+        Assert.Equal(s.Customs, r.Customs);
+    }
+
+    [Fact]
+    public void MoveClampsIndex()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        s.Save(Custom("b", "B"));
+        s.Move("a", 99);
+        Assert.Equal(new[] { "b", "a" }, s.Customs.Select(c => c.Id).ToArray());
+        s.Move("a", -5);
+        Assert.Equal(new[] { "a", "b" }, s.Customs.Select(c => c.Id).ToArray());
+    }
+
+    [Fact]
+    public void CustomsMissingFromIndexComeAfterListedInNameOrder()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Zed"));
+        s.Save(Custom("b", "Mid"));
+        File.WriteAllText(FileOf("c"), DifficultyJson.ToFile(Custom("c", "beta")));
+        File.WriteAllText(FileOf("d"), DifficultyJson.ToFile(Custom("d", "Alpha")));
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "a", "b", "d", "c" }, r.Customs.Select(c => c.Id).ToArray());
+    }
+
+    [Fact]
+    public void StarOnAPresetIsKeptAndSetStarOnlyWritesIndex()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        var before = File.ReadAllBytes(FileOf("a"));
+        s.SetStar("hard");
+        s.SetStar("hard");
+        var r = NewStore();
+        r.Load();
+        Assert.Equal("hard", r.StarredId);
+        Assert.Equal(before, File.ReadAllBytes(FileOf("a")));
+        s.SetStar(null);
+        r.Load();
+        Assert.Null(r.StarredId);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{ broken")]
+    [InlineData("{\"schema\":1,\"name\":\"X\",\"droughtEnabled\":true,\"badtideEnabled\":true,\"GameModeSpec\":{\"StartingAdults\":9}}")]
+    [InlineData("{\"schema\":2,\"name\":\"X\",\"droughtEnabled\":true,\"badtideEnabled\":true,\"GameModeSpec\":{}}")]
+    public void BadFileIsSkippedCountedAndUntouched(string content)
+    {
+        var s = NewStore();
+        s.Save(Custom("good", "Good"));
+        var bad = FileOf("bad");
+        File.WriteAllText(bad, content);
+        var bytes = File.ReadAllBytes(bad);
+        var stamp = File.GetLastWriteTimeUtc(bad);
+
+        var r = NewStore();
+        r.Load();
+        r.Save(Custom("other", "Other"));
+        r.SetStar("good");
+        r.Move("other", 0);
+        r.Delete("other");
+
+        Assert.Equal(1, r.UnreadableFiles);
+        Assert.Equal(new[] { "good" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal(bytes, File.ReadAllBytes(bad));
+        Assert.Equal(stamp, File.GetLastWriteTimeUtc(bad));
+        Assert.Contains(_log, l => l.StartsWith("[MasterOfDifficulty] ") && l.Contains("bad.json"));
+    }
+
+    [Fact]
+    public void UnknownExtraFieldIsIgnored()
+    {
+        Directory.CreateDirectory(Folder);
+        var json = DifficultyJson.ToFile(Custom("x", "X")).Replace("\"schema\": 1,", "\"schema\": 1, \"future\": {\"a\": [1]},");
+        File.WriteAllText(FileOf("x"), json);
+        var s = NewStore();
+        s.Load();
+        Assert.Equal(0, s.UnreadableFiles);
+        Assert.Single(s.Customs);
+    }
+
+    [Fact]
+    public void BrokenIndexFallsBackToNameOrderAndIsKeptAside()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Zed"));
+        s.Save(Custom("b", "Abe"));
+        var index = Path.Combine(Folder, "_index.json");
+        File.WriteAllText(index, "{ not json");
+
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal("{ not json", File.ReadAllText(index));
+
+        r.SetStar("a");
+        Assert.Equal("{ not json", File.ReadAllText(Path.Combine(Folder, "_index.damaged.json")));
+        var again = NewStore();
+        again.Load();
+        Assert.Equal("a", again.StarredId);
+        Assert.Equal(new[] { "b", "a" }, again.Customs.Select(c => c.Id).ToArray());
+    }
+
+    [Fact]
+    public void DeletingStarredClearsStar()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        s.SetStar("a");
+        s.Delete("a");
+        Assert.Null(s.StarredId);
+        var r = NewStore();
+        r.Load();
+        Assert.Null(r.StarredId);
+        Assert.Empty(r.Customs);
+    }
+
+    [Fact]
+    public void DuplicateNamesOnDiskGetNumberedInMemory()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(FileOf("a"), DifficultyJson.ToFile(Custom("a", "Same")));
+        File.WriteAllText(FileOf("b"), DifficultyJson.ToFile(Custom("b", "same")));
+        var s = NewStore();
+        s.Load();
+        Assert.Equal(new[] { "Same", "same 2" }, s.Customs.Select(c => c.Name).ToArray());
+        Assert.Contains("\"same\"", File.ReadAllText(FileOf("b")));
+    }
+
+    [Fact]
+    public void FailedSaveThrowsAndKeepsOldFileAndMemory()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Old"));
+        var bytes = File.ReadAllBytes(FileOf("a"));
+        File.SetAttributes(FileOf("a"), FileAttributes.ReadOnly);
+
+        AssertFileError(() => s.Save(Custom("a", "New", Presets.Hard)));
+        Assert.Equal(bytes, File.ReadAllBytes(FileOf("a")));
+        Assert.Equal("Old", s.Customs[0].Name);
+        Assert.Empty(Directory.GetFiles(Folder, "*.tmp"));
+    }
+
+    [Fact]
+    public void FailedDeleteThrowsAndKeepsMemory()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        File.SetAttributes(FileOf("a"), FileAttributes.ReadOnly);
+        Assert.ThrowsAny<Exception>(() => s.Delete("a"));
+        Assert.Single(s.Customs);
+        Assert.True(File.Exists(FileOf("a")));
+    }
+
+    [Fact]
+    public void FailedIndexWriteAfterDeleteIsLoggedNotThrown()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        s.Save(Custom("b", "B"));
+        File.SetAttributes(Path.Combine(Folder, "_index.json"), FileAttributes.ReadOnly);
+        s.Delete("a");
+        Assert.False(File.Exists(FileOf("a")));
+        Assert.Single(s.Customs);
+        Assert.Contains(_log, l => l.StartsWith("[MasterOfDifficulty] "));
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "b" }, r.Customs.Select(c => c.Id).ToArray());
+    }
+
+    [Fact]
+    public void FailedMoveThrowsAndKeepsOrder()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        s.Save(Custom("b", "B"));
+        File.SetAttributes(Path.Combine(Folder, "_index.json"), FileAttributes.ReadOnly);
+        AssertFileError(() => s.Move("b", 0));
+        AssertFileError(() => s.SetStar("a"));
+        Assert.Equal(new[] { "a", "b" }, s.Customs.Select(c => c.Id).ToArray());
+        Assert.Null(s.StarredId);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("..")]
+    [InlineData("a/b")]
+    [InlineData("a\\b")]
+    [InlineData("..\\x")]
+    [InlineData("C:\\x")]
+    [InlineData("a:b")]
+    [InlineData("_index")]
+    [InlineData("a.")]
+    public void BadIdsAreRejected(string id)
+    {
+        var s = NewStore();
+        Assert.Throws<ArgumentException>(() => s.Save(Custom(id, "X")));
+        Assert.Throws<ArgumentException>(() => s.Delete(id));
+        Assert.False(Directory.Exists(Folder));
+    }
+
+    [Fact]
+    public void LeftoverTempFilesAreNotDifficulties()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        File.WriteAllText(Path.Combine(Folder, "_tmp-1.tmp"), DifficultyJson.ToFile(Custom("t", "T")));
+        File.WriteAllText(Path.Combine(Folder, "_tmp-2.json"), DifficultyJson.ToFile(Custom("t", "T")));
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(0, r.UnreadableFiles);
+        Assert.Single(r.Customs);
+    }
+
+    [Fact]
+    public void SavingOverAnUnreadableFileIsRefused()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(FileOf("x"), "{ broken");
+        var s = NewStore();
+        s.Load();
+        Assert.Throws<IOException>(() => s.Save(Custom("x", "X")));
+        Assert.Equal("{ broken", File.ReadAllText(FileOf("x")));
+    }
+}
