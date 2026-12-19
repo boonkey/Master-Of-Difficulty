@@ -192,7 +192,7 @@ internal sealed class SidePanel
     }
 
     private void ShowDeleteColor() =>
-        _delete.style.color = _editor.CanDelete ? Tints.ErrorInk : StyleKeyword.Null;
+        _delete.style.color = _editor.CanDelete ? Ui.ErrorInk : StyleKeyword.Null;
 
     private string Signature()
     {
@@ -255,7 +255,7 @@ internal sealed class SidePanel
         item.style.borderTopColor = item.style.borderBottomColor = item.style.borderLeftColor = item.style.borderRightColor =
             selected ? Ui.Frame : Color.clear;
         Round(item, 4);
-        item.style.backgroundColor = selected ? Tints.Green : Color.clear;
+        item.style.backgroundColor = selected ? Ui.Green : Color.clear;
         if (!selected)
         {
             item.RegisterCallback(ModLog.On<PointerEnterEvent>("Row hover", _ => item.style.backgroundColor = Ui.Panel2));

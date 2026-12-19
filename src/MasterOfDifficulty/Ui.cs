@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace MasterOfDifficulty;
 
-// Colours from the mockup's :root, and the small element helpers every part of the screen uses.
+// The mockup's colours, and the small element helpers every part of the screen uses.
+// No number may reach a style as NaN, infinity or out of range: percentages go through PercentLength.
 internal static class Ui
 {
     public static readonly Color Bg = Hex(0x05, 0x1a, 0x19);
@@ -18,6 +20,11 @@ internal static class Ui
     public static readonly Color Drought = Hex(0xe0, 0x8f, 0x2e);
     public static readonly Color Badtide = Hex(0xc8, 0x37, 0x2d);
     public static readonly Color Water = Hex(0x55, 0xb0, 0xe6);
+    public static readonly Color Green = Hex(0x1f, 0x78, 0x5f);
+    public static readonly Color ErrorInk = Hex(0xff, 0x8f, 0x78);
+    public static readonly Color Dark = Hex(0x1a, 0x14, 0x08);
+
+    private static Texture2D? _mixTexture;
 
     // The mockup's 135 degree stripe of drought and badtide, 4 pixels each. Repeats seamlessly.
     // Unity's == null is also true for a texture it has destroyed (a scene change), which is then made again.
@@ -32,7 +39,6 @@ internal static class Ui
             return _mixTexture;
         }
     }
-    private static Texture2D? _mixTexture;
 
     public static Label Label(string name, string text, int size, Color? color = null)
     {
@@ -52,7 +58,73 @@ internal static class Ui
         return row;
     }
 
-    private static Color Hex(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f, 1f);
+    public static Color Hex(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f, 1f);
+
+    public static double ClampPercent(double value) => double.IsNaN(value) ? 0 : Math.Min(100, Math.Max(0, value));
+
+    public static StyleLength PercentLength(double value) => new(Length.Percent((float)ClampPercent(value)));
+
+    public static Color Alpha(Color color, float alpha) => new(color.r, color.g, color.b, alpha);
+
+    // A label that never interprets rich text: it can show a name the player typed.
+    public static Label PlainText(string name, string text, int size, Color? color = null)
+    {
+        var label = Label(name, text, size, color);
+        label.enableRichText = false;
+        return label;
+    }
+
+    // Sets the corners too: without a radius they become square.
+    public static void Border(VisualElement e, Color color, float width, float radius = 0)
+    {
+        BorderColor(e, color);
+        e.style.borderTopWidth = e.style.borderRightWidth = e.style.borderBottomWidth = e.style.borderLeftWidth = width;
+        Corners(e, radius);
+    }
+
+    public static void BorderColor(VisualElement e, Color color) =>
+        e.style.borderTopColor = e.style.borderRightColor = e.style.borderBottomColor = e.style.borderLeftColor = color;
+
+    public static void Corners(VisualElement e, float radius) =>
+        e.style.borderTopLeftRadius = e.style.borderTopRightRadius =
+            e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
+
+    public static void Padding(VisualElement e, float vertical, float horizontal)
+    {
+        e.style.paddingTop = e.style.paddingBottom = vertical;
+        e.style.paddingLeft = e.style.paddingRight = horizontal;
+    }
+
+    public static void Show(VisualElement e, bool visible) => e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+
+    public static VisualElement Swatch(string name, float size, Color color)
+    {
+        var square = Box(name);
+        square.style.width = square.style.height = size;
+        square.style.flexShrink = 0;
+        Corners(square, 2);
+        square.style.backgroundColor = color;
+        return square;
+    }
+
+    // The colour of a dry season: orange for droughts only, red for badtides only, 8x8 stripes of both for a mix.
+    public static void PaintDry(VisualElement e, bool drought, bool badtide)
+    {
+        if (drought && badtide)
+        {
+            e.style.backgroundColor = Color.clear;
+            e.style.backgroundImage = new StyleBackground(MixTexture);
+            e.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.Repeat);
+            e.style.backgroundSize = new BackgroundSize(8, 8);
+            return;
+        }
+        e.style.backgroundImage = StyleKeyword.None;
+        e.style.backgroundColor = badtide ? Badtide : Drought;
+    }
+
+    // Same, from the share of badtides among the dry seasons (the thresholds HazardMix uses).
+    public static void PaintDry(VisualElement e, double badtideShare) =>
+        PaintDry(e, badtideShare < 1 - 1e-9, badtideShare > 1e-9);
 
     private static Texture2D CreateMixTexture()
     {

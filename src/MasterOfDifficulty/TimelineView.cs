@@ -16,7 +16,7 @@ internal sealed class TimelineView
     // The mockup's track is 300% of the scroller; the main column is about 950 units, so about 910 inside the frame.
     private const float DefaultViewportWidth = 910;
     private const float FallbackStep = 450;
-    private static readonly Color BlockLabelColor = Vis.Dark;
+    private static readonly Color BlockLabelColor = Ui.Dark;
 
     private readonly ITooltipRegistrar _tooltips;
     private readonly ScrollView _scroller;
@@ -33,8 +33,8 @@ internal sealed class TimelineView
     {
         _tooltips = t;
         Root.style.backgroundColor = Ui.Panel;
-        Vis.Border(Root, Ui.Plaque, 4, 2);
-        Vis.Padding(Root, 14, 14);
+        Ui.Border(Root, Ui.Plaque, 4, 2);
+        Ui.Padding(Root, 14, 14);
 
         Root.Add(BuildTop(i, onTip, onHelp));
 
@@ -49,7 +49,7 @@ internal sealed class TimelineView
         _scroller.mouseWheelScrollSize = 0;
         _scroller.nestedInteractionKind = ScrollView.NestedInteractionKind.Default;
         _scroller.style.backgroundColor = Ui.Panel2;
-        Vis.Border(_scroller, Ui.Frame, 2, 4);
+        Ui.Border(_scroller, Ui.Frame, 2, 4);
         _scroller.contentContainer.style.flexShrink = 0;
         _scroller.contentContainer.style.flexGrow = 0;
 
@@ -70,7 +70,7 @@ internal sealed class TimelineView
         _range.style.top = 100;
         _range.style.height = 44;
         _range.style.left = _range.style.right = 0;
-        var rangeLabel = Vis.Text("TimelineRangeLabel",
+        var rangeLabel = Ui.PlainText("TimelineRangeLabel",
             "Possible start windows: dry season (orange), next temperate (green)", 11, Ui.Mute);
         rangeLabel.style.position = Position.Absolute;
         rangeLabel.style.left = 6;
@@ -126,7 +126,7 @@ internal sealed class TimelineView
                 var hazard = Take(_hazard, hazardUsed++, _band, false);
                 Place(hazard.Element, c.HazardStart, Math.Min(c.Cycle.HazardAvg, Days - c.HazardStart));
                 hazard.Cycle = c;
-                Vis.PaintDry(hazard.Element, c.Cycle.Drought.Mass > 0, c.Cycle.Badtide.Mass > 0);
+                Ui.PaintDry(hazard.Element, c.Cycle.Drought.Mass > 0, c.Cycle.Badtide.Mass > 0);
             }
 
             if (c.Cycle.HazardAvg > 0 && c.HazardStartLo < Days)
@@ -142,11 +142,11 @@ internal sealed class TimelineView
         }
         for (var index = temperateUsed; index < _temperate.Count; index++)
         {
-            Vis.Show(_temperate[index].Element, false);
+            Ui.Show(_temperate[index].Element, false);
         }
         for (var index = hazardUsed; index < _hazard.Count; index++)
         {
-            Vis.Show(_hazard[index].Element, false);
+            Ui.Show(_hazard[index].Element, false);
         }
         HideFrom(_hazardWindows, hazardWindowsUsed);
         HideFrom(_temperateWindows, temperateWindowsUsed);
@@ -161,7 +161,7 @@ internal sealed class TimelineView
         top.style.alignItems = Align.Center;
         top.style.marginBottom = 10;
 
-        var title = Vis.Text("TimelineTitle", "Expected weather, first 300 days", 17);
+        var title = Ui.PlainText("TimelineTitle", "Expected weather, first 300 days", 17);
         title.style.flexGrow = 1;
         title.style.marginRight = 16;
         top.Add(title);
@@ -178,7 +178,7 @@ internal sealed class TimelineView
         // The bulb is 15 wide from 9 on; the text is centred in what is left of it.
         tip.style.width = 66;
         tip.style.height = 32;
-        Vis.Padding(tip, 0, 0);
+        Ui.Padding(tip, 0, 0);
         tip.style.paddingLeft = 22;
         tip.style.marginRight = 8;
         var bulb = Icons.Bulb();
@@ -194,7 +194,7 @@ internal sealed class TimelineView
         help.style.minWidth = 0;
         help.style.width = 32;
         help.style.height = 32;
-        Vis.Padding(help, 0, 0);
+        Ui.Padding(help, 0, 0);
         _tooltips.Register(help, "How to read the timeline");
         top.Add(help);
         return top;
@@ -205,10 +205,10 @@ internal sealed class TimelineView
         var item = Ui.Row("TimelineLegend" + text);
         item.style.alignItems = Align.Center;
         item.style.marginRight = 12;
-        var square = Vis.Swatch("TimelineLegendSquare" + text, 12, color);
+        var square = Ui.Swatch("TimelineLegendSquare" + text, 12, color);
         square.style.marginRight = 4;
         item.Add(square);
-        item.Add(Vis.Text("TimelineLegendText" + text, text, 13, Ui.Mute));
+        item.Add(Ui.PlainText("TimelineLegendText" + text, text, 13, Ui.Mute));
         legend.Add(item);
     }
 
@@ -235,16 +235,16 @@ internal sealed class TimelineView
         ruler.style.height = 22;
         ruler.style.borderBottomWidth = 1;
         ruler.style.borderBottomColor = Ui.Line;
-        var tick = Vis.Alpha(Color.white, 0.8f);
+        var tick = Ui.Alpha(Color.white, 0.8f);
         for (var day = 0; day <= Days; day++)
         {
             VisualElement element;
             if (day % 10 == 0)
             {
-                var label = Vis.Text("TimelineTick" + day, day == 0 ? "Day 1" : day.ToString(CultureInfo.InvariantCulture), 11,
+                var label = Ui.PlainText("TimelineTick" + day, day == 0 ? "Day 1" : day.ToString(CultureInfo.InvariantCulture), 11,
                     day == 100 ? Ui.Gold : Color.white);
                 label.style.top = 0;
-                label.style.height = Vis.Pct(100);
+                label.style.height = Ui.PercentLength(100);
                 label.style.whiteSpace = WhiteSpace.NoWrap;
                 label.style.paddingLeft = 4;
                 label.style.paddingTop = 2;
@@ -259,10 +259,10 @@ internal sealed class TimelineView
                 element.style.bottom = 0;
                 element.style.height = day % 5 == 0 ? 9 : 4;
                 element.style.borderLeftWidth = 1;
-                element.style.borderLeftColor = Vis.Alpha(Color.white, day % 5 == 0 ? 0.6f : 0.25f);
+                element.style.borderLeftColor = Ui.Alpha(Color.white, day % 5 == 0 ? 0.6f : 0.25f);
             }
             element.style.position = Position.Absolute;
-            element.style.left = Vis.Pct(day * 100.0 / Days);
+            element.style.left = Ui.PercentLength(day * 100.0 / Days);
             element.pickingMode = PickingMode.Ignore;
             ruler.Add(element);
         }
@@ -274,14 +274,14 @@ internal sealed class TimelineView
     {
         if (index < pool.Count)
         {
-            Vis.Show(pool[index].Element, true);
+            Ui.Show(pool[index].Element, true);
             return pool[index];
         }
         var kind = temperate ? "Temperate" : "Dry";
-        var label = Vis.Text("Timeline" + kind + "Block" + index, "", 11, BlockLabelColor);
+        var label = Ui.PlainText("Timeline" + kind + "Block" + index, "", 11, BlockLabelColor);
         label.style.position = Position.Absolute;
         label.style.top = 0;
-        label.style.height = Vis.Pct(100);
+        label.style.height = Ui.PercentLength(100);
         label.style.whiteSpace = WhiteSpace.NoWrap;
         label.style.overflow = Overflow.Hidden;
         label.style.unityTextAlign = TextAnchor.UpperLeft;
@@ -309,14 +309,14 @@ internal sealed class TimelineView
     {
         if (index < pool.Count)
         {
-            Vis.Show(pool[index], true);
+            Ui.Show(pool[index], true);
             return pool[index];
         }
         var window = Ui.Box("TimelineWindow" + kind + index);
         window.style.position = Position.Absolute;
         window.style.top = top;
         window.style.height = 6;
-        window.style.backgroundColor = Vis.Alpha(color, 0.6f);
+        window.style.backgroundColor = Ui.Alpha(color, 0.6f);
         window.style.borderTopLeftRadius = window.style.borderTopRightRadius =
             window.style.borderBottomLeftRadius = window.style.borderBottomRightRadius = 3;
         window.pickingMode = PickingMode.Ignore;
@@ -327,21 +327,21 @@ internal sealed class TimelineView
 
     private static void Place(VisualElement element, double start, double length)
     {
-        element.style.left = Vis.Pct(start / Days * 100);
-        element.style.width = Vis.Pct(length / Days * 100);
+        element.style.left = Ui.PercentLength(start / Days * 100);
+        element.style.width = Ui.PercentLength(length / Days * 100);
     }
 
     private static void PlaceWindow(VisualElement window, double lo, double hi)
     {
-        window.style.left = Vis.Pct(lo / Days * 100);
-        window.style.width = Vis.Pct(Math.Max(0.3, (Math.Min(Days, hi) - lo) / Days * 100));
+        window.style.left = Ui.PercentLength(lo / Days * 100);
+        window.style.width = Ui.PercentLength(Math.Max(0.3, (Math.Min(Days, hi) - lo) / Days * 100));
     }
 
     private static void HideFrom(List<VisualElement> pool, int used)
     {
         for (var index = used; index < pool.Count; index++)
         {
-            Vis.Show(pool[index], false);
+            Ui.Show(pool[index], false);
         }
     }
 

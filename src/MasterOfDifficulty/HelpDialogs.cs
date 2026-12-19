@@ -82,11 +82,11 @@ internal sealed class HelpDialogs
         var table = Ui.Box("HelpTable");
         table.style.marginTop = 8;
         table.style.backgroundColor = Ui.Panel;
-        Vis.Border(table, Ui.Frame, 2, 4);
+        Ui.Border(table, Ui.Frame, 2, 4);
 
         var header = Row("HelpTableHeader", "Cycle", "Temperate from", "Days", "Dry season from (range)", "Avg days",
             Cell("HelpTableHeaderHazards", "Drought / badtide", 0, false));
-        header.style.backgroundColor = new Color(0x62 / 255f, 0x53 / 255f, 0x42 / 255f, 1f);
+        header.style.backgroundColor = Ui.Hex(0x62, 0x53, 0x42);
         foreach (var cell in header.Children().OfType<Label>())
         {
             cell.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -99,7 +99,7 @@ internal sealed class HelpDialogs
             var r = rows[i];
             var row = Row("HelpTableRow" + i, r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, HazardLines("HelpTableRow" + i, r.Hazards));
             row.style.borderBottomWidth = 1;
-            row.style.borderBottomColor = Vis.Alpha(Color.white, 0.08f);
+            row.style.borderBottomColor = Ui.Alpha(Color.white, 0.08f);
             if (r.DryDays.Length == 0)
             {
                 ((Label)row.ElementAt(3)).style.unityTextAlign = TextAnchor.UpperLeft;
@@ -134,7 +134,7 @@ internal sealed class HelpDialogs
         for (var i = 0; i < hazards.Count; i++)
         {
             var line = Ui.Row(name + "Hazard" + i);
-            var square = Vis.Swatch(name + "HazardSquare" + i, 12, hazards[i].Hazard == Hazard.Drought ? Ui.Drought : Ui.Badtide);
+            var square = Ui.Swatch(name + "HazardSquare" + i, 12, hazards[i].Hazard == Hazard.Drought ? Ui.Drought : Ui.Badtide);
             square.style.marginTop = 10;
             square.style.marginLeft = 8;
             line.Add(square);
@@ -149,7 +149,7 @@ internal sealed class HelpDialogs
 
     private static Label Cell(string name, string text, float width, bool right)
     {
-        var cell = Vis.Text(name, text, 13);
+        var cell = Ui.PlainText(name, text, 13);
         if (width > 0)
         {
             cell.style.width = width;
@@ -157,13 +157,13 @@ internal sealed class HelpDialogs
         }
         cell.style.whiteSpace = WhiteSpace.Normal;
         cell.style.unityTextAlign = right ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
-        Vis.Padding(cell, 6, 8);
+        Ui.Padding(cell, 6, 8);
         return cell;
     }
 
     private static void Heading(VisualElement parent, string text)
     {
-        var heading = Vis.Text("HelpHeading" + parent.childCount, text, TextSize, Ui.Gold);
+        var heading = Ui.PlainText("HelpHeading" + parent.childCount, text, TextSize, Ui.Gold);
         heading.style.marginTop = 14;
         heading.style.marginBottom = 4;
         parent.Add(heading);
@@ -171,7 +171,7 @@ internal sealed class HelpDialogs
 
     private static void Paragraph(VisualElement parent, string name, string text)
     {
-        var paragraph = Vis.Text(name, text, TextSize);
+        var paragraph = Ui.PlainText(name, text, TextSize);
         paragraph.style.marginBottom = 8;
         parent.Add(paragraph);
     }
@@ -195,7 +195,7 @@ internal sealed class HelpDialogs
 
         if (parts.Length == 1 && parts[0] is string only)
         {
-            var text = Vis.Text("HelpBulletText" + parent.childCount, only, TextSize);
+            var text = Ui.PlainText("HelpBulletText" + parent.childCount, only, TextSize);
             text.style.flexShrink = 1;
             text.style.flexGrow = 1;
             item.Add(text);
@@ -216,7 +216,7 @@ internal sealed class HelpDialogs
                 {
                     foreach (var word in words.Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
                     {
-                        var label = Vis.Text("HelpWord" + index + "_" + n++, word, TextSize);
+                        var label = Ui.PlainText("HelpWord" + index + "_" + n++, word, TextSize);
                         label.style.marginRight = 4;
                         if (pending is not null)
                         {
@@ -235,10 +235,10 @@ internal sealed class HelpDialogs
                 }
                 else
                 {
-                    var swatch = Vis.Swatch("HelpSwatch" + index + "_" + n++, 12, part is Color color ? color : Ui.Drought);
+                    var swatch = Ui.Swatch("HelpSwatch" + index + "_" + n++, 12, part is Color color ? color : Ui.Drought);
                     if (part == MixMarker)
                     {
-                        Vis.PaintDry(swatch, true, true);
+                        Ui.PaintDry(swatch, true, true);
                     }
                     swatch.style.marginTop = 4;
                     swatch.style.marginRight = 4;

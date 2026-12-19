@@ -3,74 +3,8 @@ using MasterOfDifficulty.Core;
 using Timberborn.TooltipSystem;
 using UnityEngine;
 using UnityEngine.UIElements;
-using UiLength = UnityEngine.UIElements.Length;
 
 namespace MasterOfDifficulty;
-
-// Small helpers the four view files share. No value may reach a style as NaN, infinity or out of range.
-internal static class Vis
-{
-    public static readonly Color Dark = new(0x1a / 255f, 0x14 / 255f, 0x08 / 255f, 1f);
-
-    public static double Percent(double value) => double.IsNaN(value) ? 0 : Math.Min(100, Math.Max(0, value));
-
-    public static StyleLength Pct(double value) => new(UiLength.Percent((float)Percent(value)));
-
-    public static Color Alpha(Color color, float alpha) => new(color.r, color.g, color.b, alpha);
-
-    // A label that never interprets rich text: it can show a name the player typed.
-    public static Label Text(string name, string text, int size, Color? color = null)
-    {
-        var label = Ui.Label(name, text, size, color);
-        label.enableRichText = false;
-        return label;
-    }
-
-    public static void Border(VisualElement e, Color color, float width, float radius = 0)
-    {
-        e.style.borderTopColor = e.style.borderRightColor = e.style.borderBottomColor = e.style.borderLeftColor = color;
-        e.style.borderTopWidth = e.style.borderRightWidth = e.style.borderBottomWidth = e.style.borderLeftWidth = width;
-        e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
-    }
-
-    public static void Padding(VisualElement e, float vertical, float horizontal)
-    {
-        e.style.paddingTop = e.style.paddingBottom = vertical;
-        e.style.paddingLeft = e.style.paddingRight = horizontal;
-    }
-
-    public static void Show(VisualElement e, bool visible) => e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-
-    public static VisualElement Swatch(string name, float size, Color color)
-    {
-        var square = Ui.Box(name);
-        square.style.width = square.style.height = size;
-        square.style.flexShrink = 0;
-        square.style.borderTopLeftRadius = square.style.borderTopRightRadius =
-            square.style.borderBottomLeftRadius = square.style.borderBottomRightRadius = 2;
-        square.style.backgroundColor = color;
-        return square;
-    }
-
-    // The colour of a dry season: orange for droughts only, red for badtides only, 8x8 stripes of both for a mix.
-    public static void PaintDry(VisualElement e, bool drought, bool badtide)
-    {
-        if (drought && badtide)
-        {
-            e.style.backgroundColor = Color.clear;
-            e.style.backgroundImage = new StyleBackground(Ui.MixTexture);
-            e.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.Repeat);
-            e.style.backgroundSize = new BackgroundSize(8, 8);
-            return;
-        }
-        e.style.backgroundImage = StyleKeyword.None;
-        e.style.backgroundColor = badtide ? Ui.Badtide : Ui.Drought;
-    }
-
-    // Same, from the share of badtides among the dry seasons (the thresholds HazardMix uses).
-    public static void PaintDry(VisualElement e, double badtideShare) =>
-        PaintDry(e, badtideShare < 1 - 1e-9, badtideShare > 1e-9);
-}
 
 // The four tiles above the timeline. Built once; Refresh only changes texts, widths and colours.
 internal sealed class StatTiles
@@ -78,7 +12,7 @@ internal sealed class StatTiles
     private const int MaxMarks = 12;
     private const float GaugeInnerHeight = 64;
     private const float MarkHeight = 12;
-    private static readonly Color GaugeBackground = new(0x1b / 255f, 0x26 / 255f, 0x30 / 255f, 1f);
+    private static readonly Color GaugeBackground = Ui.Hex(0x1b, 0x26, 0x30);
 
     private readonly VisualElement _gaugeFill;
     private readonly Label[] _marks = new Label[MaxMarks];
@@ -113,7 +47,7 @@ internal sealed class StatTiles
         gauge.style.marginRight = 12;
         gauge.style.backgroundColor = GaugeBackground;
         gauge.style.overflow = Overflow.Hidden;
-        Vis.Border(gauge, Ui.Frame, 2);
+        Ui.Border(gauge, Ui.Frame, 2);
         gauge.style.borderTopWidth = 0;
         gauge.style.borderTopLeftRadius = gauge.style.borderTopRightRadius = 0;
         gauge.style.borderBottomLeftRadius = gauge.style.borderBottomRightRadius = 8;
@@ -124,14 +58,14 @@ internal sealed class StatTiles
         gauge.Add(_gaugeFill);
         for (var i = 0; i < MaxMarks; i++)
         {
-            var mark = Vis.Text("DepthGaugeMark" + i, "", 10);
+            var mark = Ui.PlainText("DepthGaugeMark" + i, "", 10);
             mark.style.position = Position.Absolute;
             mark.style.left = mark.style.right = 0;
             mark.style.paddingLeft = 3;
             mark.style.paddingTop = mark.style.paddingBottom = 0;
             mark.style.marginTop = mark.style.marginBottom = 0;
             mark.style.borderTopWidth = 1;
-            mark.style.borderTopColor = Vis.Alpha(Color.white, 0.33f);
+            mark.style.borderTopColor = Ui.Alpha(Color.white, 0.33f);
             mark.pickingMode = PickingMode.Ignore;
             // A huge number is cut off at the glass, not wrapped over the marks below it.
             mark.style.whiteSpace = WhiteSpace.NoWrap;
@@ -144,10 +78,10 @@ internal sealed class StatTiles
         var text = Ui.Box("DepthText");
         text.style.flexGrow = 1;
         text.style.flexShrink = 1;
-        text.Add(Vis.Text("DepthLabel", "Water depth to outlast dry spells for a 3×3 pool", 12, Ui.Mute));
+        text.Add(Ui.PlainText("DepthLabel", "Water depth to outlast dry spells for a 3×3 pool", 12, Ui.Mute));
         (_depthValue, _depthUnit) = AddValue(text, "DepthValue");
-        _depthSub = Vis.Text("DepthSub", "", 12, Ui.Mute);
-        _depthCompare = Vis.Text("DepthCompare", "", 12, Ui.Mute);
+        _depthSub = Ui.PlainText("DepthSub", "", 12, Ui.Mute);
+        _depthCompare = Ui.PlainText("DepthCompare", "", 12, Ui.Mute);
         _depthCompare.style.marginTop = 2;
         text.Add(_depthSub);
         text.Add(_depthCompare);
@@ -160,10 +94,10 @@ internal sealed class StatTiles
         row.Add(_later.Root);
 
         var safe = Tile("SafeDaysTile", 170, 1);
-        safe.Add(Vis.Text("SafeDaysLabel", "Minimum days until badtides", 12, Ui.Mute));
+        safe.Add(Ui.PlainText("SafeDaysLabel", "Minimum days until badtides", 12, Ui.Mute));
         (_safeValue, _safeUnit) = AddValue(safe, "SafeDaysValue");
-        _safeSub = Vis.Text("SafeDaysSub", "", 12, Ui.Mute);
-        _safeCompare = Vis.Text("SafeDaysCompare", "", 12, Ui.Mute);
+        _safeSub = Ui.PlainText("SafeDaysSub", "", 12, Ui.Mute);
+        _safeCompare = Ui.PlainText("SafeDaysCompare", "", 12, Ui.Mute);
         _safeCompare.style.marginTop = 2;
         safe.Add(_safeSub);
         safe.Add(_safeCompare);
@@ -176,7 +110,7 @@ internal sealed class StatTiles
     {
         // The gauge scale is the depth in blocks (at least 1); the fill is the exact water needed on that scale.
         var scale = Math.Max(s.Depth, 1);
-        _gaugeFill.style.height = Vis.Pct(s.Depth > 0 ? s.WaterNeeded / scale * 100 : 0);
+        _gaugeFill.style.height = Ui.PercentLength(s.Depth > 0 ? s.WaterNeeded / scale * 100 : 0);
         var shown = scale <= MaxMarks ? (int)scale : MaxMarks;
         // From the top down: a number is labelled only when it is at least a text height below the last one shown.
         var lastY = float.NegativeInfinity;
@@ -198,7 +132,7 @@ internal sealed class StatTiles
                     mark.style.top = y;
                 }
             }
-            Vis.Show(mark, visible);
+            Ui.Show(mark, visible);
         }
 
         SetValue(_depthValue, _depthUnit, WeatherTexts.Number(s.Depth), s.Depth == 1 ? "block" : "blocks");
@@ -218,7 +152,7 @@ internal sealed class StatTiles
         SetValue(_safeValue, _safeUnit, safeNumber, safeUnit);
         var detail = WeatherTexts.SafeDaysDetail(s);
         _safeSub.text = detail;
-        Vis.Show(_safeSub, detail.Length > 0);
+        Ui.Show(_safeSub, detail.Length > 0);
         _safeCompare.text = WeatherTexts.SafeDaysCompared(s, baseline, baselineName);
     }
 
@@ -233,8 +167,8 @@ internal sealed class StatTiles
         tile.style.marginBottom = 12;
         tile.style.backgroundColor = Ui.Panel2;
         tile.style.overflow = Overflow.Hidden;
-        Vis.Border(tile, Ui.Frame, 2, 4);
-        Vis.Padding(tile, 8, 12);
+        Ui.Border(tile, Ui.Frame, 2, 4);
+        Ui.Padding(tile, 8, 12);
         return tile;
     }
 
@@ -242,9 +176,9 @@ internal sealed class StatTiles
     {
         var row = Ui.Row(name + "Row");
         row.style.alignItems = Align.FlexEnd;
-        var value = Vis.Text(name, "", 22);
+        var value = Ui.PlainText(name, "", 22);
         value.style.flexShrink = 1;
-        var unit = Vis.Text(name + "Unit", "", 13, Ui.Mute);
+        var unit = Ui.PlainText(name + "Unit", "", 13, Ui.Mute);
         unit.style.marginLeft = 4;
         unit.style.marginBottom = 3;
         unit.style.flexShrink = 0;
@@ -258,7 +192,7 @@ internal sealed class StatTiles
     {
         value.text = number;
         unit.text = unitText;
-        Vis.Show(unit, unitText.Length > 0);
+        Ui.Show(unit, unitText.Length > 0);
     }
 
     // One cycle as a proportional wet / dry bar with two keys under it.
@@ -279,7 +213,7 @@ internal sealed class StatTiles
         public CycleTile(string name, ITooltipRegistrar tooltips, Func<string>? tileTip)
         {
             Root = Tile(name, 170, 1);
-            _title = Vis.Text(name + "Title", "", 12, Ui.Mute);
+            _title = Ui.PlainText(name + "Title", "", 12, Ui.Mute);
             Root.Add(_title);
             (_value, _valueUnit) = AddValue(Root, name + "Value");
 
@@ -292,10 +226,10 @@ internal sealed class StatTiles
             bar.style.borderTopLeftRadius = bar.style.borderTopRightRadius =
                 bar.style.borderBottomLeftRadius = bar.style.borderBottomRightRadius = 4;
             _wetFill = Ui.Box(name + "BarWet");
-            _wetFill.style.height = Vis.Pct(100);
+            _wetFill.style.height = Ui.PercentLength(100);
             _wetFill.style.backgroundColor = Ui.Temperate;
             _dryFill = Ui.Box(name + "BarDry");
-            _dryFill.style.height = Vis.Pct(100);
+            _dryFill.style.height = Ui.PercentLength(100);
             bar.Add(_wetFill);
             bar.Add(_dryFill);
             Root.Add(bar);
@@ -305,9 +239,9 @@ internal sealed class StatTiles
             var wetKey = Ui.Row(name + "WetKey");
             wetKey.style.alignItems = Align.Center;
             wetKey.style.marginRight = 12;
-            var wetSquare = Vis.Swatch(name + "WetSquare", 10, Ui.Temperate);
+            var wetSquare = Ui.Swatch(name + "WetSquare", 10, Ui.Temperate);
             wetSquare.style.marginRight = 5;
-            _wetKeyText = Vis.Text(name + "WetKeyText", "", 13);
+            _wetKeyText = Ui.PlainText(name + "WetKeyText", "", 13);
             _wetKeyText.style.unityFontStyleAndWeight = FontStyle.Bold;
             wetKey.Add(wetSquare);
             wetKey.Add(_wetKeyText);
@@ -315,16 +249,16 @@ internal sealed class StatTiles
 
             _dryKey = Ui.Row(name + "DryKey");
             _dryKey.style.alignItems = Align.Center;
-            _drySquare = Vis.Swatch(name + "DrySquare", 10, Ui.Drought);
+            _drySquare = Ui.Swatch(name + "DrySquare", 10, Ui.Drought);
             _drySquare.style.marginRight = 5;
-            _dryKeyText = Vis.Text(name + "DryKeyText", "", 13);
+            _dryKeyText = Ui.PlainText(name + "DryKeyText", "", 13);
             _dryKeyText.style.unityFontStyleAndWeight = FontStyle.Bold;
             _dryKey.Add(_drySquare);
             _dryKey.Add(_dryKeyText);
             keys.Add(_dryKey);
             Root.Add(keys);
 
-            _compare = Vis.Text(name + "Compare", "", 12, Ui.Mute);
+            _compare = Ui.PlainText(name + "Compare", "", 12, Ui.Mute);
             _compare.style.marginTop = 2;
             Root.Add(_compare);
 
@@ -348,13 +282,13 @@ internal sealed class StatTiles
             _title.text = title;
             _value.text = WeatherTexts.Number(wet + dry);
             _valueUnit.text = "days";
-            _wetFill.style.width = Vis.Pct(wet / total * 100);
+            _wetFill.style.width = Ui.PercentLength(wet / total * 100);
             var hasDry = dry > 0;
-            Vis.Show(_dryFill, hasDry);
-            Vis.Show(_dryKey, hasDry);
-            _dryFill.style.width = Vis.Pct(dry / total * 100);
-            Vis.PaintDry(_dryFill, badtideShare);
-            Vis.PaintDry(_drySquare, badtideShare);
+            Ui.Show(_dryFill, hasDry);
+            Ui.Show(_dryKey, hasDry);
+            _dryFill.style.width = Ui.PercentLength(dry / total * 100);
+            Ui.PaintDry(_dryFill, badtideShare);
+            Ui.PaintDry(_drySquare, badtideShare);
             _wetKeyText.text = WeatherTexts.Number(wet) + " wet";
             _dryKeyText.text = WeatherTexts.Number(dry) + " dry";
             _dryTip = hasDry ? "Dry season: " + WeatherTexts.HazardMix(badtideShare) : "";

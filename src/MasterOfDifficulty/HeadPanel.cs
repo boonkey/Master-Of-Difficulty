@@ -108,7 +108,7 @@ internal sealed class HeadPanel
         _save.style.marginLeft = 8;
         row.Add(_save);
 
-        _errors = Ui.Label("DifficultyErrors", "", 13, Tints.ErrorInk);
+        _errors = Ui.Label("DifficultyErrors", "", 13, Ui.ErrorInk);
         _errors.enableRichText = false;
         _errors.style.marginTop = 8;
         Root.Add(_errors);

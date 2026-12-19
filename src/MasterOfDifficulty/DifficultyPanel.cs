@@ -320,7 +320,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         _toast = Ui.Label("Toast", "", 14);
         _toast.enableRichText = false;
         _toast.pickingMode = PickingMode.Ignore;
-        _toast.style.backgroundColor = new Color(0x36 / 255f, 0x21 / 255f, 0x21 / 255f, 1f);
+        _toast.style.backgroundColor = Ui.Hex(0x36, 0x21, 0x21);
         _toast.style.maxWidth = new StyleLength(UiLength.Percent(92));
         _toast.style.paddingTop = _toast.style.paddingBottom = 10;
         _toast.style.paddingLeft = _toast.style.paddingRight = 16;

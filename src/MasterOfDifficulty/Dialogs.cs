@@ -7,13 +7,6 @@ using UnityEngine.UIElements;
 
 namespace MasterOfDifficulty;
 
-// Colours of the mockup that Ui.cs does not have.
-internal static class Tints
-{
-    public static readonly Color Green = new(0x1f / 255f, 0x78 / 255f, 0x5f / 255f, 1f);
-    public static readonly Color ErrorInk = new(1f, 0x8f / 255f, 0x78 / 255f, 1f);
-}
-
 // Dialogs on the game's Core/DialogBox template, pushed on the panel stack like the game's own DialogBox and InputBox.
 internal sealed class Dialogs
 {
@@ -60,7 +53,7 @@ internal sealed class Dialogs
         field.maxLength = Names.MaxLength;
         field.SetValueWithoutNotify(initial);
         field.style.marginBottom = 4;
-        var errorLine = Line("NameError", Tints.ErrorInk);
+        var errorLine = Line("NameError", Ui.ErrorInk);
         var label = Ui.Label("NameLabel", "Name", 13, Ui.Mute);
         label.style.marginBottom = 4;
         label.style.alignSelf = Align.FlexStart;
@@ -120,7 +113,7 @@ internal sealed class Dialogs
         inner.style.unityTextAlign = TextAnchor.UpperLeft;
         inner.style.fontSize = 13;
         field.SetValueWithoutNotify(json);
-        var line = Line("ImportExportStatus", Tints.ErrorInk);
+        var line = Line("ImportExportStatus", Ui.ErrorInk);
         parts.Content.Add(field);
         parts.Content.Add(line);
         field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Import text typed", _ => line.text = ""));
@@ -156,7 +149,7 @@ internal sealed class Dialogs
                 dialog.Cancel();
                 return;
             }
-            line.style.color = Tints.ErrorInk;
+            line.style.color = Ui.ErrorInk;
             line.text = result == ImportResult.NotSaved ? NotSaved : NotAnExport;
         }
         parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Import pasted", _ =>

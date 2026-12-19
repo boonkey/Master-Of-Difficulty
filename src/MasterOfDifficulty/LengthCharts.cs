@@ -50,8 +50,8 @@ internal sealed class LengthCharts
         private const float ColumnWidth = 20;
         private const float DigitWidth = 5.5f;
         private static readonly Color RampTint = new(1f, 1f, 1f, 0.04f);
-        private static readonly Color DroughtRange = new(0xff / 255f, 0xcf / 255f, 0x7a / 255f, 1f);
-        private static readonly Color BadtideRange = new(0xff / 255f, 0x7a / 255f, 0x68 / 255f, 1f);
+        private static readonly Color DroughtRange = Ui.Hex(0xff, 0xcf, 0x7a);
+        private static readonly Color BadtideRange = Ui.Hex(0xff, 0x7a, 0x68);
 
         private readonly Hazard _hazard;
         private readonly string _kind;
@@ -73,15 +73,15 @@ internal sealed class LengthCharts
             Root.style.marginTop = 10;
             Root.style.marginBottom = 4;
             Root.style.backgroundColor = Ui.Panel2;
-            Vis.Border(Root, Ui.Frame, 2, 4);
-            Vis.Padding(Root, 8, 10);
+            Ui.Border(Root, Ui.Frame, 2, 4);
+            Ui.Padding(Root, 8, 10);
 
-            var heading = Vis.Text(name + "Heading", WeatherTexts.ChartHeading(hazard), 12, Ui.Mute);
+            var heading = Ui.PlainText(name + "Heading", WeatherTexts.ChartHeading(hazard), 12, Ui.Mute);
             heading.style.unityFontStyleAndWeight = FontStyle.Bold;
             heading.style.marginBottom = 4;
             Root.Add(heading);
 
-            _off = Vis.Text(name + "Off", "", 12, Ui.Mute);
+            _off = Ui.PlainText(name + "Off", "", 12, Ui.Mute);
             _off.style.marginTop = 6;
             Root.Add(_off);
 
@@ -99,9 +99,9 @@ internal sealed class LengthCharts
             _fullLine.style.position = Position.Absolute;
             _fullLine.style.left = _fullLine.style.right = 0;
             _fullLine.style.borderTopWidth = 1;
-            _fullLine.style.borderTopColor = Vis.Alpha(Color.white, 0.33f);
+            _fullLine.style.borderTopColor = Ui.Alpha(Color.white, 0.33f);
             _fullLine.pickingMode = PickingMode.Ignore;
-            _fullLabel = Vis.Text(name + "FullLabel", "", 10, Ui.Mute);
+            _fullLabel = Ui.PlainText(name + "FullLabel", "", 10, Ui.Mute);
             _fullLabel.style.position = Position.Absolute;
             _fullLabel.style.right = 0;
             _fullLabel.style.bottom = 2;
@@ -123,7 +123,7 @@ internal sealed class LengthCharts
                 tooltips.Register(column.Root, () => ModLog.GuardText("Length chart tooltip",
                     () => _stats is null || !column.Shown ? "" : WeatherTexts.LengthTip(_hazard, k, _stats)));
 
-                var label = Vis.Text(name + "AxisLabel" + (i + 1), "", 10, Ui.Mute);
+                var label = Ui.PlainText(name + "AxisLabel" + (i + 1), "", 10, Ui.Mute);
                 label.style.flexGrow = 1;
                 label.style.flexBasis = 0;
                 label.style.marginRight = 3;
@@ -143,16 +143,16 @@ internal sealed class LengthCharts
             int rampCycles, int firstIndex)
         {
             _stats = s;
-            Vis.Show(_off, off is not null);
-            Vis.Show(_plot, off is null);
-            Vis.Show(_axis, off is null);
+            Ui.Show(_off, off is not null);
+            Ui.Show(_plot, off is null);
+            Ui.Show(_axis, off is null);
             if (off is not null)
             {
                 _off.text = off;
                 return;
             }
 
-            _fullLine.style.bottom = Vis.Pct(fullMax / top * 100);
+            _fullLine.style.bottom = Ui.PercentLength(fullMax / top * 100);
             _fullLabel.text = WeatherTexts.Number(fullMin) + "–" + WeatherTexts.Number(fullMax) + " d";
 
             var longest = (firstIndex + (long)bars).ToString(CultureInfo.InvariantCulture).Length;
@@ -162,8 +162,8 @@ internal sealed class LengthCharts
                 var column = _columns[i];
                 var shown = i < bars;
                 column.Shown = shown;
-                Vis.Show(column.Root, shown);
-                Vis.Show(_axisLabels[i], shown);
+                Ui.Show(column.Root, shown);
+                Ui.Show(_axisLabels[i], shown);
                 if (!shown)
                 {
                     continue;
@@ -206,13 +206,13 @@ internal sealed class LengthCharts
             public void Update(double minimumPercent, double rangePercent, bool ramp, bool rare)
             {
                 Root.style.backgroundColor = ramp ? RampTint : Color.clear;
-                _minimum.style.height = Vis.Pct(minimumPercent);
-                _range.style.bottom = Vis.Pct(minimumPercent);
+                _minimum.style.height = Ui.PercentLength(minimumPercent);
+                _range.style.bottom = Ui.PercentLength(minimumPercent);
                 // At least 3 units high, so a range of 1 day stays visible next to a 30-day scale.
-                var rangeUnits = Vis.Percent(rangePercent) / 100 * AreaHeight;
+                var rangeUnits = Ui.ClampPercent(rangePercent) / 100 * AreaHeight;
                 _range.style.height = rangeUnits < MinRangeHeight
                     ? new StyleLength(MinRangeHeight)
-                    : Vis.Pct(rangePercent);
+                    : Ui.PercentLength(rangePercent);
                 _minimum.style.opacity = _range.style.opacity = rare ? 0.35f : 1f;
             }
 
@@ -220,8 +220,8 @@ internal sealed class LengthCharts
             {
                 var part = Ui.Box(name);
                 part.style.position = Position.Absolute;
-                part.style.left = Vis.Pct(18);
-                part.style.right = Vis.Pct(18);
+                part.style.left = Ui.PercentLength(18);
+                part.style.right = Ui.PercentLength(18);
                 part.style.backgroundColor = color;
                 part.pickingMode = PickingMode.Ignore;
                 return part;
