@@ -52,7 +52,7 @@ Customs are JSON files in the game's user-data area (not inside the mod folder, 
 Start builds the same `NewGameConfiguration` the vanilla screen builds (`FactionId`, `MapFileReference`, `GameMode`, settlement name `""`), via `GameSceneLoader.StartNewGame`. Validation reuses the vanilla rules.
 
 ### 6. Tech - confirmed
-Bindito-configured mod in `[Context("MainMenu")]`, UI built with the game's UI Toolkit. The Harmony mod is a required dependency (accepted 2026-12-18). See HANDOFF.md for how the panel gets swapped (still to be proven).
+Bindito-configured mod in `[Context("MainMenu")]`, UI built with the game's UI Toolkit. The Harmony mod is a required dependency (accepted 2026-12-18). See HANDOFF.md for how the panel gets swapped (proven in the game 2026-12-18).
 
 ## Constraints
 - Game 1.1.2.9 (Unity 6000.5), targeting `netstandard2.1`.
