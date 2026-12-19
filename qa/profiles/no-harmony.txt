@@ -1,3 +1,0 @@
-# What a player without Harmony sees.
-@mod
-MasterOfDifficulty.QaDriver

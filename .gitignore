@@ -1,7 +1,16 @@
-﻿bin/
+bin/
 obj/
 .vs/
 *.user
 *.suo
+*.log
 .reference/
-qa/runs/
+# local-only: test driver, scratch files, notes and the Workshop draft
+qa/
+spikes/
+.claude/
+docs/*
+!docs/VERSIONING.md
+!docs/json-versions.md
+!docs/GAME-CHECKS.md
+!docs/mockup/

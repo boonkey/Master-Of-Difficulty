@@ -1,7 +1,0 @@
-{
-  "project": "src/MasterOfDifficulty/MasterOfDifficulty.csproj",
-  "manifest": "src/MasterOfDifficulty/manifest.json",
-  "dll": ["src/MasterOfDifficulty/bin/dist/version-1.1/Scripts/MasterOfDifficulty.dll", "src/MasterOfDifficulty/bin/dist/version-1.1/Scripts/MasterOfDifficulty.Core.dll"],
-  "folder": "Master Of Difficulty",
-  "logPrefix": "[MasterOfDifficulty]"
-}

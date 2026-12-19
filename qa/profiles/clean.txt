@@ -1,4 +1,0 @@
-# Default: only what our mod needs. Ids of mods to switch on; everything else is switched off.
-Harmony
-@mod
-MasterOfDifficulty.QaDriver

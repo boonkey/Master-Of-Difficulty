@@ -1,3 +1,0 @@
-# The game without our mod, for comparison.
-Harmony
-MasterOfDifficulty.QaDriver
