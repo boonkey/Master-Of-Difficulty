@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "name": "Hardish too Hard",
+  "droughtEnabled": true,
+  "badtideEnabled": true,
+  "GameModeSpec": {
+    "StartingAdults": 9,
+    "AdultAgeProgress": {
+      "Min": 0.1,
+      "Max": 0.7
+    },
+    "StartingChildren": 4,
+    "ChildAgeProgress": {
+      "Min": 0.1,
+      "Max": 0.8
+    },
+    "FoodConsumption": 1,
+    "WaterConsumption": 1,
+    "StartingFood": 90,
+    "StartingWater": 0,
+    "TemperateWeatherDuration": {
+      "Min": 10,
+      "Max": 15
+    },
+    "DroughtDuration": {
+      "Min": 15,
+      "Max": 30
+    },
+    "DroughtDurationHandicapMultiplier": 0.2,
+    "DroughtDurationHandicapCycles": 12,
+    "CyclesBeforeRandomizingBadtide": 5,
+    "ChanceForBadtide": 0.5,
+    "BadtideDuration": {
+      "Min": 15,
+      "Max": 30
+    },
+    "BadtideDurationHandicapMultiplier": 0.2,
+    "BadtideDurationHandicapCycles": 10,
+    "InjuryChance": 1,
+    "DemolishableRecoveryRate": 0.75
+  }
+}

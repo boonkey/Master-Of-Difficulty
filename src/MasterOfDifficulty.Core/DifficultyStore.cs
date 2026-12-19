@@ -248,7 +248,7 @@ public sealed class DifficultyStore
             var root = JObject.Parse(File.ReadAllText(path, Encoding.UTF8));
             var parsedOrder = new List<string>();
             string? parsedStar = null;
-            var good = root["schema"] is JValue { Type: JTokenType.Integer } s && Equals(s.Value, 1L);
+            var good = DifficultyJson.IsCurrentSchema(root["schema"]);
             if (good && root["order"] is JArray arr)
             {
                 foreach (var item in arr)

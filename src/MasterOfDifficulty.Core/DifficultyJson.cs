@@ -13,7 +13,13 @@ public sealed record CustomDifficulty(string Id, string Name, Difficulty Difficu
 // mistyped or non-finite value is reported by name instead of being silently defaulted.
 public static class DifficultyJson
 {
+    // Version of every JSON this mod writes (difficulty files, _index.json, exports).
+    // Bumping it needs a row in docs/json-versions.md and a new frozen sample in tests/golden.
     public const int Schema = 1;
+
+    // True only for an integer "schema" equal to the current one (not 1.0, not a string).
+    public static bool IsCurrentSchema(JToken? t) =>
+        t is JValue { Type: JTokenType.Integer } v && Equals(v.Value, (long)Schema);
 
     // Values are the effective ones: a switched-off hazard is written as zeros.
     public static string Export(string name, Difficulty d) =>
@@ -62,7 +68,7 @@ public static class DifficultyJson
             problem = "not a JSON object";
             return false;
         }
-        if (!(root["schema"] is JValue { Type: JTokenType.Integer } schema) || !Equals(schema.Value, 1L))
+        if (!IsCurrentSchema(root["schema"]))
         {
             problem = "unknown or missing schema";
             return false;
