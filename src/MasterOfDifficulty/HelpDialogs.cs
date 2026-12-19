@@ -20,13 +20,16 @@ internal sealed class HelpDialogs
     private const float DryFromWidth = 190;
     private const float DryDaysWidth = 75;
 
+    // Marks the striped swatch in the part lists.
+    private static readonly object MixMarker = new();
+
     private readonly Dialogs _dialogs;
     private readonly StockInputs _inputs;
 
-    public HelpDialogs(Dialogs d, StockInputs i)
+    public HelpDialogs(Dialogs dialogs, StockInputs inputs)
     {
-        _dialogs = d;
-        _inputs = i;
+        _dialogs = dialogs;
+        _inputs = inputs;
     }
 
     public void ShowHelp(WeatherStats s)
@@ -73,9 +76,6 @@ internal sealed class HelpDialogs
         scroll.style.maxHeight = ContentMaxHeight;
         return scroll;
     }
-
-    // Marks the striped swatch in the part lists.
-    private static readonly object MixMarker = new();
 
     private static VisualElement BuildTable(WeatherStats s)
     {

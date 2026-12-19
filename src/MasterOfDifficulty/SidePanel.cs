@@ -60,11 +60,11 @@ internal sealed class SidePanel
         public int To { get; set; }
     }
 
-    public SidePanel(DifficultyEditor e, StockInputs i, Dialogs d, ITooltipRegistrar t, int unreadableFiles)
+    public SidePanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, ITooltipRegistrar tooltips, int unreadableFiles)
     {
-        _editor = e;
-        _dialogs = d;
-        _tooltips = t;
+        _editor = editor;
+        _dialogs = dialogs;
+        _tooltips = tooltips;
 
         Root = Ui.Box("SidePanel");
         Root.style.flexGrow = 1;
@@ -79,7 +79,7 @@ internal sealed class SidePanel
         Ui.Border(frame, Ui.Plaque, 4);
         Root.Add(frame);
 
-        _scroll = i.Scroll("SideScroll");
+        _scroll = inputs.Scroll("SideScroll");
         _scroll.style.flexGrow = 1;
         _scroll.style.flexShrink = 1;
         _scroll.style.minHeight = 0;
@@ -145,16 +145,16 @@ internal sealed class SidePanel
         actions.style.flexShrink = 0;
         actions.style.marginTop = 12;
         var pair = Ui.Row("SideActionsPair");
-        var newCopy = ActionButton(i, "NewCopyButton", "New copy", NewCopy);
+        var newCopy = ActionButton(inputs, "NewCopyButton", "New copy", NewCopy);
         newCopy.style.marginRight = 6;
-        _delete = ActionButton(i, "DeleteButton", "Delete", Delete);
+        _delete = ActionButton(inputs, "DeleteButton", "Delete", Delete);
         // The danger colour of the mockup, only while Delete works; the game's hover turns the text black, so hand it back while hovered.
         _delete.RegisterCallback(ModLog.On<PointerEnterEvent>("Delete hover", _ => _delete.style.color = StyleKeyword.Null));
         _delete.RegisterCallback(ModLog.On<PointerLeaveEvent>("Delete leave", _ => ShowDeleteColor()));
         pair.Add(newCopy);
         pair.Add(_delete);
         actions.Add(pair);
-        var io = ActionButton(i, "ImportExportButton", "Import / export", ImportExport);
+        var io = ActionButton(inputs, "ImportExportButton", "Import / export", ImportExport);
         // It sits in a column, where the zero basis of the paired buttons would be its height.
         io.style.flexGrow = 0;
         io.style.flexShrink = 0;

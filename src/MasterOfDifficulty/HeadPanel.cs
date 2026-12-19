@@ -34,10 +34,10 @@ internal sealed class HeadPanel
     // Set on FocusIn and cleared on FocusOut of the inner text element (the composite field is never the focused one).
     private bool _hasFocus;
 
-    public HeadPanel(DifficultyEditor e, StockInputs i, Dialogs d, InputService input, ITooltipRegistrar tooltips)
+    public HeadPanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, InputService input, ITooltipRegistrar tooltips)
     {
-        _editor = e;
-        _dialogs = d;
+        _editor = editor;
+        _dialogs = dialogs;
         _input = input;
 
         Root = Ui.Box("HeadPanel");
@@ -81,7 +81,7 @@ internal sealed class HeadPanel
         tooltips.Register(_pencil, "Rename");
         nameBox.Add(_pencil);
 
-        _renameInput = i.Text("RenameInput");
+        _renameInput = inputs.Text("RenameInput");
         _renameInput.maxLength = Names.MaxLength;
         _renameInput.style.width = 420;
         _renameInput.style.maxWidth = new StyleLength(UiLength.Percent(100));
@@ -98,10 +98,10 @@ internal sealed class HeadPanel
         _note.style.marginRight = 10;
         row.Add(_note);
 
-        _revert = i.Button("RevertButton", "Revert", Revert, "menu-button", "menu-button--medium");
+        _revert = inputs.Button("RevertButton", "Revert", Revert, "menu-button", "menu-button--medium");
         SmallButton(_revert);
         row.Add(_revert);
-        _save = i.Button("SaveButton", "Save", Save, "menu-button", "menu-button--medium");
+        _save = inputs.Button("SaveButton", "Save", Save, "menu-button", "menu-button--medium");
         SmallButton(_save);
         _save.style.marginLeft = 8;
         row.Add(_save);

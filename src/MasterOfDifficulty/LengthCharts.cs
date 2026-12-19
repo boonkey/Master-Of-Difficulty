@@ -14,10 +14,10 @@ internal sealed class LengthCharts
     private readonly Chart _drought;
     private readonly Chart _badtide;
 
-    public LengthCharts(VisualElement droughtSlot, VisualElement badtideSlot, ITooltipRegistrar t)
+    public LengthCharts(VisualElement droughtSlot, VisualElement badtideSlot, ITooltipRegistrar tooltips)
     {
-        _drought = new Chart(Hazard.Drought, t);
-        _badtide = new Chart(Hazard.Badtide, t);
+        _drought = new Chart(Hazard.Drought, tooltips);
+        _badtide = new Chart(Hazard.Badtide, tooltips);
         droughtSlot.Add(_drought.Root);
         badtideSlot.Add(_badtide.Root);
     }

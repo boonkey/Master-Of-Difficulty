@@ -29,16 +29,16 @@ internal sealed class TimelineView
     private readonly List<VisualElement> _temperateWindows = new();
     private WeatherStats? _last;
 
-    public TimelineView(StockInputs i, ITooltipRegistrar t, Action onTip, Action onHelp)
+    public TimelineView(StockInputs inputs, ITooltipRegistrar tooltips, Action onTip, Action onHelp)
     {
-        _tooltips = t;
+        _tooltips = tooltips;
         Root.style.backgroundColor = Ui.Panel;
         Ui.Border(Root, Ui.Plaque, 4, 2);
         Ui.Padding(Root, 14, 14);
 
-        Root.Add(BuildTop(i, onTip, onHelp));
+        Root.Add(BuildTop(inputs, onTip, onHelp));
 
-        _scroller = i.Scroll("TimelineScroller");
+        _scroller = inputs.Scroll("TimelineScroller");
         _scroller.mode = ScrollViewMode.Horizontal;
         _scroller.verticalScrollerVisibility = ScrollerVisibility.Hidden;
         _scroller.horizontalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
@@ -87,7 +87,7 @@ internal sealed class TimelineView
         // Trickle down so the scroll view's own key handling cannot take the arrows first.
         _scroller.RegisterCallback(ModLog.On<KeyDownEvent>("Key in the timeline", OnKeyDown), TrickleDown.TrickleDown);
 
-        Root.Add(BuildNav(i));
+        Root.Add(BuildNav(inputs));
     }
 
     public VisualElement Root { get; } = new() { name = "TimelineView" };
@@ -152,7 +152,7 @@ internal sealed class TimelineView
         _last = s;
     }
 
-    private VisualElement BuildTop(StockInputs i, Action onTip, Action onHelp)
+    private VisualElement BuildTop(StockInputs inputs, Action onTip, Action onHelp)
     {
         var top = Ui.Row("TimelineTop");
         top.style.flexWrap = Wrap.Wrap;
@@ -171,7 +171,7 @@ internal sealed class TimelineView
         AddLegend(legend, "Badtide", Ui.Badtide);
         top.Add(legend);
 
-        var tip = i.Button("TimelineTipButton", "Tip", onTip, "wide-menu-button");
+        var tip = inputs.Button("TimelineTipButton", "Tip", onTip, "wide-menu-button");
         tip.style.minWidth = 0;
         // The bulb is 15 wide from 9 on; the text is centred in what is left of it.
         tip.style.width = 66;
@@ -188,7 +188,7 @@ internal sealed class TimelineView
         _tooltips.Register(tip, "How the game breaks up weather streaks");
         top.Add(tip);
 
-        var help = i.Button("TimelineHelpButton", "?", onHelp, "wide-menu-button");
+        var help = inputs.Button("TimelineHelpButton", "?", onHelp, "wide-menu-button");
         help.style.minWidth = 0;
         help.style.width = 32;
         help.style.height = 32;
@@ -210,16 +210,16 @@ internal sealed class TimelineView
         legend.Add(item);
     }
 
-    private VisualElement BuildNav(StockInputs i)
+    private VisualElement BuildNav(StockInputs inputs)
     {
         var nav = Ui.Row("TimelineNav");
         nav.style.justifyContent = Justify.FlexEnd;
         nav.style.marginTop = 8;
         // Plain text: the game's font may lack the arrow glyphs.
-        var prev = i.Button("TimelinePrevButton", "< 50 days", () => Step(-1), "wide-menu-button");
+        var prev = inputs.Button("TimelinePrevButton", "< 50 days", () => Step(-1), "wide-menu-button");
         prev.style.marginRight = 8;
         nav.Add(prev);
-        nav.Add(i.Button("TimelineNextButton", "50 days >", () => Step(1), "wide-menu-button"));
+        nav.Add(inputs.Button("TimelineNextButton", "50 days >", () => Step(1), "wide-menu-button"));
         return nav;
     }
 

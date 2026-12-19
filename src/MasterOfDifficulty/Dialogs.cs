@@ -36,7 +36,7 @@ internal sealed class Dialogs
         parts.Confirm.text = ok;
         parts.Cancel.text = "Cancel";
         parts.Info.ToggleDisplayStyle(false);
-        var dialog = new Dialog(_stack, parts.Root, () => true, onOk, null);
+        var dialog = new Dialog(_stack, parts.Root, () => true, onOk);
         parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
         parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
         _stack.PushDialog(dialog);
@@ -74,7 +74,7 @@ internal sealed class Dialogs
         field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Name typed", _ => Update()));
         Update();
 
-        var dialog = new Dialog(_stack, parts.Root, () => current == null, () => onOk(field.value), null);
+        var dialog = new Dialog(_stack, parts.Root, () => current == null, () => onOk(field.value));
         parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
         parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
         // Enter in the box confirms when the name is fine and otherwise keeps the dialog (and the box) open.
@@ -128,7 +128,7 @@ internal sealed class Dialogs
         parts.Buttons.Add(parts.Confirm);
 
         // Enter must not confirm here: in the box it adds a line, elsewhere it does nothing.
-        var dialog = new Dialog(_stack, parts.Root, () => false, () => { }, null);
+        var dialog = new Dialog(_stack, parts.Root, () => false, () => { });
         parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
         parts.Info.RegisterCallback(ModLog.On<ClickEvent>("Copy export", _ =>
         {
@@ -182,7 +182,7 @@ internal sealed class Dialogs
         parts.Confirm.text = "Close";
         parts.Cancel.ToggleDisplayStyle(false);
         parts.Info.ToggleDisplayStyle(false);
-        var dialog = new Dialog(_stack, parts.Root, () => true, () => { }, null);
+        var dialog = new Dialog(_stack, parts.Root, () => true, () => { });
         parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
         _stack.PushDialog(dialog);
     }
@@ -250,15 +250,13 @@ internal sealed class Dialogs
         private readonly VisualElement _root;
         private readonly Func<bool> _canConfirm;
         private readonly Action _onConfirm;
-        private readonly Action? _onCancel;
 
-        public Dialog(PanelStack stack, VisualElement root, Func<bool> canConfirm, Action onConfirm, Action? onCancel)
+        public Dialog(PanelStack stack, VisualElement root, Func<bool> canConfirm, Action onConfirm)
         {
             _stack = stack;
             _root = root;
             _canConfirm = canConfirm;
             _onConfirm = onConfirm;
-            _onCancel = onCancel;
         }
 
         public bool IsClosed { get; private set; }
@@ -280,26 +278,15 @@ internal sealed class Dialogs
             return true;
         }
 
-        public void Cancel()
-        {
-            if (Close())
-            {
-                if (_onCancel != null)
-                {
-                    ModLog.Guard("Dialog cancel action", _onCancel);
-                }
-            }
-        }
+        public void Cancel() => Close();
 
-        private bool Close()
+        private void Close()
         {
-            if (IsClosed)
+            if (!IsClosed)
             {
-                return false;
+                IsClosed = true;
+                _stack.Pop(this);
             }
-            IsClosed = true;
-            _stack.Pop(this);
-            return true;
         }
     }
 }

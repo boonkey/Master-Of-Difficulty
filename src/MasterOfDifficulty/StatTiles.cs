@@ -28,7 +28,7 @@ internal sealed class StatTiles
     private readonly Label _safeCompare;
     private string _settledTip = "";
 
-    public StatTiles(ITooltipRegistrar t)
+    public StatTiles(ITooltipRegistrar tooltips)
     {
         var row = Ui.Row("StatTilesRow");
         row.style.flexWrap = Wrap.Wrap;
@@ -88,8 +88,8 @@ internal sealed class StatTiles
         depth.Add(text);
         row.Add(depth);
 
-        _first = new CycleTile("FirstCycleTile", t, null);
-        _later = new CycleTile("LaterCyclesTile", t, () => _settledTip);
+        _first = new CycleTile("FirstCycleTile", tooltips, null);
+        _later = new CycleTile("LaterCyclesTile", tooltips, () => _settledTip);
         row.Add(_first.Root);
         row.Add(_later.Root);
 

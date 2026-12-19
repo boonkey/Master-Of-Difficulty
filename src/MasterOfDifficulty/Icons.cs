@@ -8,6 +8,26 @@ namespace MasterOfDifficulty;
 // in each icon's own view units (24x24, or 10x16 for the grip) and are mapped to the element.
 internal static class Icons
 {
+    // The star path "m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"
+    // from docs/mockup/index.html, worked out to absolute points (relative moves added up):
+    // (12,2.8) (14.8,8.6) (21.2,9.5) (16.6,14) (17.7,20.4) (12,17.4) (6.3,20.4) (7.4,14) (2.8,9.5) (9.2,8.6)
+    private static readonly Vector2[] StarPoints =
+    {
+        new(12f, 2.8f), new(14.8f, 8.6f), new(21.2f, 9.5f), new(16.6f, 14f), new(17.7f, 20.4f),
+        new(12f, 17.4f), new(6.3f, 20.4f), new(7.4f, 14f), new(2.8f, 9.5f), new(9.2f, 8.6f),
+    };
+
+    // Six filled dots, radius 1.5, at x 2.5 and 7.5 and y 3, 8 and 13.
+    private static readonly float[] GripColumns = { 2.5f, 7.5f };
+    private static readonly float[] GripRows = { 3f, 8f, 13f };
+
+    // Set by Icon just before its draw code runs (UI thread only): the element rectangle and the
+    // scale from view units to pixels on each axis, and the one scale used for lengths.
+    private static Rect _box;
+    private static float _scaleX;
+    private static float _scaleY;
+    private static float _unit;
+
     public static VisualElement Star(bool filled) =>
         new Icon("Star", 24, 24, 18, 18, (p, c) => DrawStar(p, c, filled));
 
@@ -20,25 +40,9 @@ internal static class Icons
     public static VisualElement Bulb() =>
         new Icon("Bulb", 24, 24, 15, 15, (p, _) => DrawBulb(p));
 
-    // Set by Icon just before its draw code runs (UI thread only): the element rectangle and the
-    // scale from view units to pixels on each axis, and the one scale used for lengths.
-    private static Rect _box;
-    private static float _scaleX;
-    private static float _scaleY;
-    private static float _unit;
-
     private static Vector2 At(float x, float y) => new(x * _scaleX + _box.x, y * _scaleY + _box.y);
 
     private static float Len(float viewLength) => viewLength * _unit;
-
-    // The star path "m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"
-    // from docs/mockup/index.html, worked out to absolute points (relative moves added up):
-    // (12,2.8) (14.8,8.6) (21.2,9.5) (16.6,14) (17.7,20.4) (12,17.4) (6.3,20.4) (7.4,14) (2.8,9.5) (9.2,8.6)
-    private static readonly Vector2[] StarPoints =
-    {
-        new(12f, 2.8f), new(14.8f, 8.6f), new(21.2f, 9.5f), new(16.6f, 14f), new(17.7f, 20.4f),
-        new(12f, 17.4f), new(6.3f, 20.4f), new(7.4f, 14f), new(2.8f, 9.5f), new(9.2f, 8.6f),
-    };
 
     private static void DrawStar(Painter2D p, Color color, bool filled)
     {
@@ -81,10 +85,6 @@ internal static class Icons
         p.ClosePath();
         p.Stroke();
     }
-
-    // Six filled dots, radius 1.5, at x 2.5 and 7.5 and y 3, 8 and 13.
-    private static readonly float[] GripColumns = { 2.5f, 7.5f };
-    private static readonly float[] GripRows = { 3f, 8f, 13f };
 
     private static void DrawGrip(Painter2D p)
     {
