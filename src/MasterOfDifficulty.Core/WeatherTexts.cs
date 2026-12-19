@@ -15,9 +15,6 @@ public static class WeatherTexts
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-    // JavaScript's Math.round: halves go up.
-    private static double Round(double x) => Math.Floor(x + 0.5);
-
     // A whole or decimal number in plain digits: no exponent, no group separators (JavaScript below 1e21).
     private static string Plain(double d)
     {
@@ -48,9 +45,9 @@ public static class WeatherTexts
     }
 
     // A day count rounded to one decimal; whole numbers have no ".0".
-    public static string Number(double n) => Plain(Round(n * 10) / 10);
+    public static string Number(double n) => Plain(WeatherMath.Round(n * 10) / 10);
 
-    public static string Percent(double share) => Plain(Round(share * 100)) + "%";
+    public static string Percent(double share) => Plain(WeatherMath.Round(share * 100)) + "%";
 
     public static string Ordinal(int n)
     {
@@ -93,15 +90,16 @@ public static class WeatherTexts
     {
         if (badtideShare >= 1 - 1e-9) return "badtide";
         if (badtideShare <= 1e-9) return "drought";
-        return $"{Plain(Round((1 - badtideShare) * 100))}% drought, {Plain(Round(badtideShare * 100))}% badtide";
+        return $"{Plain(WeatherMath.Round((1 - badtideShare) * 100))}% drought, {Plain(WeatherMath.Round(badtideShare * 100))}% badtide";
     }
 
     // "15 wet | 2.6 dry", or "15 wet" when there is no dry season.
     public static string CycleSplit(double wet, double dry) =>
         Number(wet) + " wet" + (dry > 0 ? " | " + Number(dry) + " dry" : "");
 
-    // "77 days" or "Never".
-    public static string SafeDaysValue(WeatherStats s) => s.SafeMin is { } days ? Plain(days) + " days" : "Never";
+    // ("77", "days"), or ("Never", "") when badtides never happen.
+    public static (string Number, string Unit) SafeDaysValue(WeatherStats s) =>
+        s.SafeMin is { } days ? (Plain(days), "days") : ("Never", "");
 
     public static string CycleCompared(double wet, double dry, double baseWet, double baseDry, string baselineName)
     {
@@ -129,7 +127,7 @@ public static class WeatherTexts
         return baselineName + ": " + (b.SafeMin is { } days ? Plain(days) + " days" : "never");
     }
 
-    private static string Day(double x) => Plain(Round(x) + 1);
+    private static string Day(double x) => Plain(WeatherMath.Round(x) + 1);
 
     public static string TemperateTip(TimelineCycle c) =>
         $"Cycle {c.Cycle.Number.ToString(Inv)} temperate: {Number(c.Cycle.TemperateAvg)} days from about day {Day(c.Start)}";

@@ -13,7 +13,6 @@ namespace MasterOfDifficulty;
 // The name line above the figures: name (renamed in place), state, Revert, Save, and the errors under them.
 internal sealed class HeadPanel
 {
-    private const int NameLimit = 40;
     private const float IconSize = 18;
 
     private readonly DifficultyEditor _editor;
@@ -85,7 +84,7 @@ internal sealed class HeadPanel
         nameBox.Add(_pencil);
 
         _renameInput = i.Text("RenameInput");
-        _renameInput.maxLength = NameLimit;
+        _renameInput.maxLength = Names.MaxLength;
         _renameInput.style.width = 420;
         _renameInput.style.maxWidth = new StyleLength(UiLength.Percent(100));
         _renameInput.style.marginBottom = 0;

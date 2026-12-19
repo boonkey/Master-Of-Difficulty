@@ -18,7 +18,6 @@ internal static class Tints
 internal sealed class Dialogs
 {
     private const string Template = "Core/DialogBox";
-    private const int NameLimit = 40;
     private const float WideWidth = 900;
     private const string NotAnExport = "That is not a difficulty export.";
     private const string NotSaved = "Could not save the imported difficulty.";
@@ -58,7 +57,7 @@ internal sealed class Dialogs
     {
         var parts = Load(title, null);
         var field = _inputs.Text("NameInput");
-        field.maxLength = NameLimit;
+        field.maxLength = Names.MaxLength;
         field.SetValueWithoutNotify(initial);
         field.style.marginBottom = 4;
         var errorLine = Line("NameError", Tints.ErrorInk);

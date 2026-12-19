@@ -94,7 +94,8 @@ public class WeatherTextsTests
     {
         var (_, stats) = Load(index);
         var tile = Tile(Modes.Value[index], "badtides");
-        Assert.Equal(tile.GetProperty("value").GetString(), WeatherTexts.SafeDaysValue(stats));
+        var (number, unit) = WeatherTexts.SafeDaysValue(stats);
+        Assert.Equal(tile.GetProperty("value").GetString(), unit.Length == 0 ? number : number + " " + unit);
         Assert.Equal(Str(tile.GetProperty("detail")) ?? "", WeatherTexts.SafeDaysDetail(stats));
         Assert.Equal(tile.GetProperty("comparison").GetString(), WeatherTexts.SafeDaysCompared(stats, Base, Normal));
     }
@@ -185,8 +186,8 @@ public class WeatherTextsTests
     {
         Assert.Equal("15 wet | 2.6 dry", WeatherTexts.CycleSplit(15, 2.6));
         Assert.Equal("15 wet", WeatherTexts.CycleSplit(15, 0));
-        Assert.Equal("77 days", WeatherTexts.SafeDaysValue(Base));
-        Assert.Equal("Never", WeatherTexts.SafeDaysValue(WeatherStats.For(NoBadtides)));
+        Assert.Equal(("77", "days"), WeatherTexts.SafeDaysValue(Base));
+        Assert.Equal(("Never", ""), WeatherTexts.SafeDaysValue(WeatherStats.For(NoBadtides)));
     }
 
     private static readonly GameModeValues NoBadtides = Presets.Normal with

@@ -247,8 +247,8 @@ internal static class WeatherMath
     // Math.fround
     internal static double F(double x) => (float)x;
 
-    // Math.Round(x, AwayFromZero) for x >= 0
-    private static double Round(double x) => Math.Floor(x + 0.5);
+    // Halves go up, as JavaScript's Math.round does; for x >= 0 that is also Math.Round(x, AwayFromZero)
+    internal static double Round(double x) => Math.Floor(x + 0.5);
 
     // Share of full length for the k-th hazard: Lerp(early, 1, (k-1)/cycles), full from the (cycles+1)-th.
     internal static double HandicapMultiplier(double k, float multiplier, int cycles)

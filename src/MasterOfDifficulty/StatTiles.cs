@@ -214,17 +214,8 @@ internal sealed class StatTiles
             WeatherTexts.CycleCompared(s.SettledTemperateAvg, s.SettledHazardAvg,
                 baseline.SettledTemperateAvg, baseline.SettledHazardAvg, baselineName));
 
-        // "77 days" is shown as a number with a small unit, "Never" as it is.
-        var safe = WeatherTexts.SafeDaysValue(s);
-        const string DaysSuffix = " days";
-        if (safe.EndsWith(DaysSuffix, StringComparison.Ordinal))
-        {
-            SetValue(_safeValue, _safeUnit, safe.Substring(0, safe.Length - DaysSuffix.Length), "days");
-        }
-        else
-        {
-            SetValue(_safeValue, _safeUnit, safe, "");
-        }
+        var (safeNumber, safeUnit) = WeatherTexts.SafeDaysValue(s);
+        SetValue(_safeValue, _safeUnit, safeNumber, safeUnit);
         var detail = WeatherTexts.SafeDaysDetail(s);
         _safeSub.text = detail;
         Vis.Show(_safeSub, detail.Length > 0);
