@@ -189,8 +189,7 @@ internal sealed class HelpDialogs
         dot.style.marginLeft = 6;
         dot.style.marginRight = 10;
         dot.style.backgroundColor = Color.white;
-        dot.style.borderTopLeftRadius = dot.style.borderTopRightRadius =
-            dot.style.borderBottomLeftRadius = dot.style.borderBottomRightRadius = 2;
+        Ui.Corners(dot, 2);
         item.Add(dot);
 
         if (parts.Length == 1 && parts[0] is string only)

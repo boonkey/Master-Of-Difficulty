@@ -224,20 +224,18 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         var header = Ui.Row("Header");
         header.style.flexShrink = 0;
         header.style.alignItems = Align.Center;
-        header.style.paddingTop = header.style.paddingBottom = 12;
-        header.style.paddingLeft = header.style.paddingRight = 20;
+        Ui.Padding(header, 12, 20);
         header.style.backgroundColor = Ui.Panel;
-        SetBorder(header, Ui.Plaque, bottom: 4);
+        header.style.borderBottomWidth = 4;
+        header.style.borderBottomColor = Ui.Plaque;
 
         var plaque = Ui.Box("HeaderPlaque");
         plaque.style.backgroundColor = Ui.Plaque;
-        plaque.style.paddingTop = plaque.style.paddingBottom = 6;
-        plaque.style.paddingLeft = plaque.style.paddingRight = 28;
+        Ui.Padding(plaque, 6, 28);
         plaque.Add(Ui.Label("HeaderTitle", "Choose difficulty", 18));
         header.Add(plaque);
 
-        _crumb = Ui.Label("HeaderCrumb", "", 14, Ui.Mute);
-        _crumb.enableRichText = false;
+        _crumb = Ui.PlainText("HeaderCrumb", "", 14, Ui.Mute);
         _crumb.style.marginLeft = StyleKeyword.Auto;
         header.Add(_crumb);
         return header;
@@ -253,7 +251,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         body.style.flexGrow = 1;
         body.style.flexShrink = 1;
         body.style.minHeight = 0;
-        body.style.paddingTop = body.style.paddingBottom = body.style.paddingLeft = body.style.paddingRight = 16;
+        Ui.Padding(body, 16, 16);
 
         var sideColumn = Ui.Box("SideColumn");
         sideColumn.style.width = 280;
@@ -279,10 +277,10 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         var footer = Ui.Row("Footer");
         footer.style.flexShrink = 0;
         footer.style.alignItems = Align.Center;
-        footer.style.paddingTop = footer.style.paddingBottom = 12;
-        footer.style.paddingLeft = footer.style.paddingRight = 20;
+        Ui.Padding(footer, 12, 20);
         footer.style.backgroundColor = Ui.Panel;
-        SetBorder(footer, Ui.Plaque, top: 4);
+        footer.style.borderTopWidth = 4;
+        footer.style.borderTopColor = Ui.Plaque;
 
         footer.Add(inputs.Button("BackButton", _loc.T(CommonLocKeys.NavigationBackKey), OnUICancelled,
             "menu-button", "menu-button--medium"));
@@ -317,14 +315,12 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         _toastHolder.style.alignItems = Align.Center;
         _toastHolder.ToggleDisplayStyle(false);
 
-        _toast = Ui.Label("Toast", "", 14);
-        _toast.enableRichText = false;
+        _toast = Ui.PlainText("Toast", "", 14);
         _toast.pickingMode = PickingMode.Ignore;
         _toast.style.backgroundColor = Ui.Hex(0x36, 0x21, 0x21);
         _toast.style.maxWidth = new StyleLength(UiLength.Percent(92));
-        _toast.style.paddingTop = _toast.style.paddingBottom = 10;
-        _toast.style.paddingLeft = _toast.style.paddingRight = 16;
-        SetBorder(_toast, Ui.Frame, top: 2, bottom: 2, left: 2, right: 2);
+        Ui.Padding(_toast, 10, 16);
+        Ui.Border(_toast, Ui.Frame, 2);
         _toastHolder.Add(_toast);
         return _toastHolder;
     }
@@ -418,14 +414,5 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
             : GameModeMapper.ToSpec(values);
         ModLog.Info($"Starting a new game with {Editor.Selected.Name}{(presetId == null ? " (edited or custom)" : "")}.");
         _gameSceneLoader.StartNewGame(new NewGameConfiguration(_faction.Id, _map.MapFileReference, gameMode, string.Empty));
-    }
-
-    private static void SetBorder(VisualElement e, Color color, float top = 0, float bottom = 0, float left = 0, float right = 0)
-    {
-        e.style.borderTopWidth = top;
-        e.style.borderBottomWidth = bottom;
-        e.style.borderLeftWidth = left;
-        e.style.borderRightWidth = right;
-        e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = color;
     }
 }

@@ -97,16 +97,12 @@ internal sealed class SettingsForm
         frame.style.paddingRight = 14;
         frame.style.paddingBottom = 14;
         frame.style.backgroundColor = Ui.Panel;
-        SetBorder(frame, 4, Ui.Plaque);
-        SetRadius(frame, 2);
+        Ui.Border(frame, Ui.Plaque, 4, 2);
 
         var plaque = Ui.Box("GroupTitle_" + group);
         plaque.style.alignSelf = Align.Center;
         plaque.style.backgroundColor = Ui.Plaque;
-        plaque.style.paddingTop = 5;
-        plaque.style.paddingBottom = 5;
-        plaque.style.paddingLeft = 24;
-        plaque.style.paddingRight = 24;
+        Ui.Padding(plaque, 5, 24);
         plaque.style.marginBottom = 8;
         plaque.Add(Ui.Label("GroupTitleText_" + group, group.ToString(), 16));
         frame.Add(plaque);
@@ -280,26 +276,6 @@ internal sealed class SettingsForm
             }
             field.SetValueWithoutNotify(def.Get(_editor.Draft.Values));
         }));
-    }
-
-    private static void SetBorder(VisualElement element, float width, Color color)
-    {
-        element.style.borderTopWidth = width;
-        element.style.borderBottomWidth = width;
-        element.style.borderLeftWidth = width;
-        element.style.borderRightWidth = width;
-        element.style.borderTopColor = color;
-        element.style.borderBottomColor = color;
-        element.style.borderLeftColor = color;
-        element.style.borderRightColor = color;
-    }
-
-    private static void SetRadius(VisualElement element, float radius)
-    {
-        element.style.borderTopLeftRadius = radius;
-        element.style.borderTopRightRadius = radius;
-        element.style.borderBottomLeftRadius = radius;
-        element.style.borderBottomRightRadius = radius;
     }
 
     private sealed class Box

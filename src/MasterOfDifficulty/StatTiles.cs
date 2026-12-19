@@ -223,8 +223,7 @@ internal sealed class StatTiles
             bar.style.marginBottom = 4;
             bar.style.backgroundColor = Ui.Bg;
             bar.style.overflow = Overflow.Hidden;
-            bar.style.borderTopLeftRadius = bar.style.borderTopRightRadius =
-                bar.style.borderBottomLeftRadius = bar.style.borderBottomRightRadius = 4;
+            Ui.Corners(bar, 4);
             _wetFill = Ui.Box(name + "BarWet");
             _wetFill.style.height = Ui.PercentLength(100);
             _wetFill.style.backgroundColor = Ui.Temperate;

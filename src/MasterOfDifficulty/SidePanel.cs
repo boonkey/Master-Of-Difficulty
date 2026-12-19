@@ -75,9 +75,8 @@ internal sealed class SidePanel
         frame.style.flexShrink = 1;
         frame.style.minHeight = 0;
         frame.style.backgroundColor = Ui.Panel;
-        frame.style.paddingTop = frame.style.paddingBottom = frame.style.paddingLeft = frame.style.paddingRight = 8;
-        frame.style.borderTopWidth = frame.style.borderBottomWidth = frame.style.borderLeftWidth = frame.style.borderRightWidth = 4;
-        frame.style.borderTopColor = frame.style.borderBottomColor = frame.style.borderLeftColor = frame.style.borderRightColor = Ui.Plaque;
+        Ui.Padding(frame, 8, 8);
+        Ui.Border(frame, Ui.Plaque, 4);
         Root.Add(frame);
 
         _scroll = i.Scroll("SideScroll");
@@ -117,7 +116,7 @@ internal sealed class SidePanel
         _scroll.Add(_customList);
 
         _empty = Ui.Label("CustomEmpty", EmptyText, 13, Ui.Mute);
-        _empty.style.paddingTop = _empty.style.paddingBottom = _empty.style.paddingLeft = _empty.style.paddingRight = 4;
+        Ui.Padding(_empty, 4, 4);
         _scroll.Add(_empty);
         _hint = Ui.Label("CustomHint", HintText, 12, Ui.Mute);
         _hint.style.marginTop = 6;
@@ -249,12 +248,8 @@ internal sealed class SidePanel
         item.style.flexShrink = 1;
         item.style.minWidth = 0;
         item.style.alignItems = Align.Center;
-        item.style.paddingTop = item.style.paddingBottom = 7;
-        item.style.paddingLeft = item.style.paddingRight = 10;
-        item.style.borderTopWidth = item.style.borderBottomWidth = item.style.borderLeftWidth = item.style.borderRightWidth = 2;
-        item.style.borderTopColor = item.style.borderBottomColor = item.style.borderLeftColor = item.style.borderRightColor =
-            selected ? Ui.Frame : Color.clear;
-        Round(item, 4);
+        Ui.Padding(item, 7, 10);
+        Ui.Border(item, selected ? Ui.Frame : Color.clear, 2, 4);
         item.style.backgroundColor = selected ? Ui.Green : Color.clear;
         if (!selected)
         {
@@ -263,8 +258,7 @@ internal sealed class SidePanel
         }
         item.RegisterCallback(ModLog.On<ClickEvent>("Click on a row", _ => OnItemClicked(entry.Id)));
 
-        var name = Ui.Label("Name_" + entry.Id, entry.Name, 14);
-        name.enableRichText = false;
+        var name = Ui.PlainText("Name_" + entry.Id, entry.Name, 14);
         name.style.flexGrow = 1;
         name.style.flexShrink = 1;
         name.style.minWidth = 0;
@@ -280,9 +274,7 @@ internal sealed class SidePanel
             tag.style.marginLeft = 8;
             tag.style.flexShrink = 0;
             tag.style.paddingLeft = tag.style.paddingRight = 5;
-            tag.style.borderTopWidth = tag.style.borderBottomWidth = tag.style.borderLeftWidth = tag.style.borderRightWidth = 1;
-            tag.style.borderTopColor = tag.style.borderBottomColor = tag.style.borderLeftColor = tag.style.borderRightColor = Ui.Line;
-            Round(tag, 4);
+            Ui.Border(tag, Ui.Line, 1, 4);
             tag.pickingMode = PickingMode.Ignore;
             item.Add(tag);
         }
@@ -293,7 +285,7 @@ internal sealed class SidePanel
             dot.style.flexShrink = 0;
             dot.style.marginLeft = 8;
             dot.style.backgroundColor = Ui.Gold;
-            Round(dot, 4);
+            Ui.Corners(dot, 4);
             _tooltips.Register(dot, "Unsaved changes");
             item.Add(dot);
         }
@@ -612,11 +604,5 @@ internal sealed class SidePanel
         button.style.flexGrow = 1;
         button.style.flexBasis = 0;
         return button;
-    }
-
-    private static void Round(VisualElement e, float radius)
-    {
-        e.style.borderTopLeftRadius = e.style.borderTopRightRadius = radius;
-        e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
     }
 }

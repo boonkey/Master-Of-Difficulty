@@ -82,10 +82,8 @@ internal sealed class TimelineView
 
         _scroller.RegisterCallback(ModLog.On<GeometryChangedEvent>("Timeline resized", _ => FitTrack()));
         _scroller.RegisterCallback(ModLog.On<PointerDownEvent>("Click on the timeline", _ => _scroller.Focus()));
-        _scroller.RegisterCallback(ModLog.On<FocusInEvent>("Timeline focus in", _ => _scroller.style.borderTopColor = _scroller.style.borderRightColor =
-            _scroller.style.borderBottomColor = _scroller.style.borderLeftColor = Ui.Gold));
-        _scroller.RegisterCallback(ModLog.On<FocusOutEvent>("Timeline focus out", _ => _scroller.style.borderTopColor = _scroller.style.borderRightColor =
-            _scroller.style.borderBottomColor = _scroller.style.borderLeftColor = Ui.Frame));
+        _scroller.RegisterCallback(ModLog.On<FocusInEvent>("Timeline focus in", _ => Ui.BorderColor(_scroller, Ui.Gold)));
+        _scroller.RegisterCallback(ModLog.On<FocusOutEvent>("Timeline focus out", _ => Ui.BorderColor(_scroller, Ui.Frame)));
         // Trickle down so the scroll view's own key handling cannot take the arrows first.
         _scroller.RegisterCallback(ModLog.On<KeyDownEvent>("Key in the timeline", OnKeyDown), TrickleDown.TrickleDown);
 
@@ -317,8 +315,7 @@ internal sealed class TimelineView
         window.style.top = top;
         window.style.height = 6;
         window.style.backgroundColor = Ui.Alpha(color, 0.6f);
-        window.style.borderTopLeftRadius = window.style.borderTopRightRadius =
-            window.style.borderBottomLeftRadius = window.style.borderBottomRightRadius = 3;
+        Ui.Corners(window, 3);
         window.pickingMode = PickingMode.Ignore;
         pool.Add(window);
         _range.Add(window);

@@ -42,9 +42,8 @@ internal sealed class HeadPanel
 
         Root = Ui.Box("HeadPanel");
         Root.style.backgroundColor = Ui.Panel;
-        Root.style.paddingTop = Root.style.paddingBottom = Root.style.paddingLeft = Root.style.paddingRight = 14;
-        Root.style.borderTopWidth = Root.style.borderBottomWidth = Root.style.borderLeftWidth = Root.style.borderRightWidth = 4;
-        Root.style.borderTopColor = Root.style.borderBottomColor = Root.style.borderLeftColor = Root.style.borderRightColor = Ui.Plaque;
+        Ui.Padding(Root, 14, 14);
+        Ui.Border(Root, Ui.Plaque, 4);
 
         var row = Ui.Row("HeadRow");
         row.style.alignItems = Align.Center;
@@ -58,8 +57,7 @@ internal sealed class HeadPanel
         nameBox.style.marginRight = 10;
         row.Add(nameBox);
 
-        _title = Ui.Label("DifficultyName", "", 22);
-        _title.enableRichText = false;
+        _title = Ui.PlainText("DifficultyName", "", 22);
         _title.style.whiteSpace = WhiteSpace.NoWrap;
         _title.style.overflow = Overflow.Hidden;
         _title.style.textOverflow = TextOverflow.Ellipsis;
@@ -108,8 +106,7 @@ internal sealed class HeadPanel
         _save.style.marginLeft = 8;
         row.Add(_save);
 
-        _errors = Ui.Label("DifficultyErrors", "", 13, Ui.ErrorInk);
-        _errors.enableRichText = false;
+        _errors = Ui.PlainText("DifficultyErrors", "", 13, Ui.ErrorInk);
         _errors.style.marginTop = 8;
         Root.Add(_errors);
     }

@@ -211,8 +211,7 @@ internal sealed class Dialogs
         {
             button.focusable = false;
         }
-        var titleLabel = Ui.Label("DialogTitle", title, 18);
-        titleLabel.enableRichText = false;
+        var titleLabel = Ui.PlainText("DialogTitle", title, 18);
         titleLabel.style.marginBottom = 10;
         titleLabel.style.alignSelf = Align.FlexStart;
         parts.Content.Insert(0, titleLabel);
@@ -233,8 +232,7 @@ internal sealed class Dialogs
 
     private static Label Line(string name, Color color)
     {
-        var line = Ui.Label(name, "", 13, color);
-        line.enableRichText = false;
+        var line = Ui.PlainText(name, "", 13, color);
         line.style.minHeight = 20;
         line.style.marginBottom = 12;
         return line;
