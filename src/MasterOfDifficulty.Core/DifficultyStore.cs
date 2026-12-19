@@ -67,13 +67,13 @@ public sealed class DifficultyStore
                     else
                     {
                         unreadable++;
-                        _log($"[MasterOfDifficulty] Skipped {Path.GetFileName(path)}: {problem}");
+                        _log($"Skipped {Path.GetFileName(path)}: {problem}");
                     }
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                catch (Exception e) when (FileErrors.IsFileError(e))
                 {
                     unreadable++;
-                    _log($"[MasterOfDifficulty] Skipped {Path.GetFileName(path)}: {e.Message}");
+                    _log($"Skipped {Path.GetFileName(path)}: {e.Message}");
                 }
             }
             var status = ReadIndex(order, out starred);
@@ -194,9 +194,9 @@ public sealed class DifficultyStore
                 .ToList();
             return true;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (FileErrors.IsFileError(e))
         {
-            _log($"[MasterOfDifficulty] Could not list {_folder}: {e.Message}");
+            _log($"Could not list {_folder}: {e.Message}");
             files = new List<string>();
             return false;
         }
@@ -282,15 +282,15 @@ public sealed class DifficultyStore
                 starred = parsedStar;
                 return IndexStatus.Good;
             }
-            _log($"[MasterOfDifficulty] {IndexFile} is not in the expected format; using name order.");
+            _log($"{IndexFile} is not in the expected format; using name order.");
         }
         catch (JsonException e)
         {
-            _log($"[MasterOfDifficulty] {IndexFile} could not be parsed ({e.Message}); using name order.");
+            _log($"{IndexFile} could not be parsed ({e.Message}); using name order.");
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (FileErrors.IsFileError(e))
         {
-            _log($"[MasterOfDifficulty] {IndexFile} could not be opened ({e.Message}); leaving it alone.");
+            _log($"{IndexFile} could not be opened ({e.Message}); leaving it alone.");
             return IndexStatus.Unreadable;
         }
         return IndexStatus.Damaged;
@@ -302,9 +302,9 @@ public sealed class DifficultyStore
         {
             WriteIndex(customs, starred);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (FileErrors.IsFileError(e))
         {
-            _log($"[MasterOfDifficulty] Could not update the {what}: {e.Message}");
+            _log($"Could not update the {what}: {e.Message}");
         }
     }
 
@@ -351,7 +351,7 @@ public sealed class DifficultyStore
                 target = Path.Combine(_folder, $"_index.damaged{n}.json");
             }
             File.Move(path, target);
-            _log($"[MasterOfDifficulty] Kept the unreadable index as {Path.GetFileName(target)}.");
+            _log($"Kept the unreadable index as {Path.GetFileName(target)}.");
         }
         _indexDamaged = false;
     }
@@ -383,9 +383,9 @@ public sealed class DifficultyStore
             {
                 File.Delete(temp);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (Exception e) when (FileErrors.IsFileError(e))
             {
-                _log($"[MasterOfDifficulty] Could not remove the temporary file {Path.GetFileName(temp)}.");
+                _log($"Could not remove the temporary file {Path.GetFileName(temp)}.");
             }
             throw;
         }

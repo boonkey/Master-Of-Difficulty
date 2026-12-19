@@ -7,14 +7,14 @@ namespace MasterOfDifficulty;
 
 internal static class ModLog
 {
-    public const string Prefix = "[MasterOfDifficulty] ";
+    private const string Prefix = "[MasterOfDifficulty] ";
 
     // What has been reported with once: true, so a getter or drawing callback that fails on every frame logs one line.
     private static readonly HashSet<string> Reported = new();
 
-    public static void Info(string message) => Debug.Log(WithPrefix(message));
+    public static void Info(string message) => Debug.Log(Prefix + message);
 
-    public static void Error(string message) => Debug.LogError(WithPrefix(message));
+    public static void Error(string message) => Debug.LogError(Prefix + message);
 
     // Any exception that escapes a click, a scheduled item, a tooltip or a drawing callback stops the scene and shows
     // the crash screen, so everything the game calls into goes through here and a failure is only logged.
@@ -58,8 +58,4 @@ internal static class ModLog
         }
         Error(what + " failed: " + e);
     }
-
-    // The store's own messages already carry the prefix; every line gets it exactly once.
-    private static string WithPrefix(string message) =>
-        message.StartsWith(Prefix, StringComparison.Ordinal) ? message : Prefix + message;
 }

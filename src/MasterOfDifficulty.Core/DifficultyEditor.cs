@@ -106,7 +106,7 @@ public sealed class DifficultyEditor
         }
         var entry = Selected;
         var saved = Draft;
-        return TryStore(SaveFailed, () => _store.Save(new CustomDifficulty(entry.Id, entry.Name, saved)), "Saved.");
+        return TryStore(() => _store.Save(new CustomDifficulty(entry.Id, entry.Name, saved)), "Saved.");
     }
 
     public bool SaveAs(string name) =>
@@ -128,7 +128,7 @@ public sealed class DifficultyEditor
         {
             return true;
         }
-        return TryStore(SaveFailed, () => _store.Save(new CustomDifficulty(entry.Id, clean, entry.Saved)), $"Renamed to “{clean}”.");
+        return TryStore(() => _store.Save(new CustomDifficulty(entry.Id, clean, entry.Saved)), $"Renamed to “{clean}”.");
     }
 
     public bool Delete()
@@ -138,13 +138,8 @@ public sealed class DifficultyEditor
             return false;
         }
         var entry = Selected;
-        try
+        if (!TryWrite(ChangeFailed, () => _store.Delete(entry.Id)))
         {
-            _store.Delete(entry.Id);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Notified?.Invoke(ChangeFailed);
             return false;
         }
         RefreshCustoms();
@@ -165,7 +160,7 @@ public sealed class DifficultyEditor
         }
         var unique = Names.Unique(name, AllNames());
         var custom = new CustomDifficulty(NewId(), unique, difficulty);
-        return TryStore(SaveFailed, () => _store.Save(custom), $"Imported “{unique}”.", custom.Id)
+        return TryStore(() => _store.Save(custom), $"Imported “{unique}”.", custom.Id)
             ? ImportResult.Imported
             : ImportResult.NotSaved;
     }
@@ -175,13 +170,8 @@ public sealed class DifficultyEditor
     public void Move(string id, int toIndex)
     {
         var before = _customs.Select(c => c.Id).ToList();
-        try
+        if (!TryWrite(ChangeFailed, () => _store.Move(id, toIndex)))
         {
-            _store.Move(id, toIndex);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Notified?.Invoke(ChangeFailed);
             return;
         }
         RefreshCustoms();
@@ -195,13 +185,8 @@ public sealed class DifficultyEditor
     {
         var entry = Find(id) ?? throw new ArgumentException("Unknown difficulty: " + id, nameof(id));
         var next = StarredId == id ? null : id;
-        try
+        if (!TryWrite(ChangeFailed, () => _store.SetStar(next)))
         {
-            _store.SetStar(next);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Notified?.Invoke(ChangeFailed);
             return;
         }
         Done(next != null
@@ -244,19 +229,29 @@ public sealed class DifficultyEditor
         }
         var custom = new CustomDifficulty(NewId(), Names.Clean(name), Draft);
         var message = toast(custom.Name);
-        return TryStore(SaveFailed, () => _store.Save(custom), message, custom.Id);
+        return TryStore(() => _store.Save(custom), message, custom.Id);
     }
 
-    // Runs a store write. On success refreshes, selects selectId (or keeps the selection), and announces.
-    private bool TryStore(string failure, Action write, string message, string? selectId = null)
+    // Runs a store write; a disk failure is announced and gives false.
+    private bool TryWrite(string failure, Action write)
     {
         try
         {
             write();
+            return true;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (FileErrors.IsFileError(e))
         {
             Notified?.Invoke(failure);
+            return false;
+        }
+    }
+
+    // Saves a difficulty. On success refreshes, selects selectId (or keeps the selection), and announces.
+    private bool TryStore(Action write, string message, string? selectId = null)
+    {
+        if (!TryWrite(SaveFailed, write))
+        {
             return false;
         }
         RefreshCustoms();
