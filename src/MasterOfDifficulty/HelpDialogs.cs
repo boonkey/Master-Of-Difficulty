@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using MasterOfDifficulty.Core;
 using UnityEngine;
@@ -83,7 +84,8 @@ internal sealed class HelpDialogs
         table.style.backgroundColor = Ui.Panel;
         Vis.Border(table, Ui.Frame, 2, 4);
 
-        var header = Row("HelpTableHeader", "Cycle", "Temperate from", "Days", "Dry season from (range)", "Avg days", "Drought / badtide", false);
+        var header = Row("HelpTableHeader", "Cycle", "Temperate from", "Days", "Dry season from (range)", "Avg days",
+            Cell("HelpTableHeaderHazards", "Drought / badtide", 0, false));
         header.style.backgroundColor = new Color(0x62 / 255f, 0x53 / 255f, 0x42 / 255f, 1f);
         foreach (var cell in header.Children().OfType<Label>())
         {
@@ -95,7 +97,7 @@ internal sealed class HelpDialogs
         for (var i = 0; i < rows.Count; i++)
         {
             var r = rows[i];
-            var row = Row("HelpTableRow" + i, r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, r.Hazards, true);
+            var row = Row("HelpTableRow" + i, r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, HazardLines("HelpTableRow" + i, r.Hazards));
             row.style.borderBottomWidth = 1;
             row.style.borderBottomColor = Vis.Alpha(Color.white, 0.08f);
             if (r.DryDays.Length == 0)
@@ -110,7 +112,7 @@ internal sealed class HelpDialogs
     // Six cells: the first five have fixed widths (the middle four right-aligned); the last takes the rest.
     // Text wraps inside its cell.
     private static VisualElement Row(string name, string cycle, string from, string days, string dryFrom, string dryDays,
-        string hazards, bool colored)
+        VisualElement last)
     {
         var row = Ui.Row(name);
         row.Add(Cell(name + "Cycle", cycle, CycleWidth, false));
@@ -118,39 +120,31 @@ internal sealed class HelpDialogs
         row.Add(Cell(name + "Days", days, DaysWidth, true));
         row.Add(Cell(name + "DryFrom", dryFrom, DryFromWidth, true));
         row.Add(Cell(name + "DryDays", dryDays, DryDaysWidth, true));
-        VisualElement last;
-        if (colored)
-        {
-            // One line per hazard, a colour square in front: the hazards are separated by two non-breaking spaces.
-            last = Ui.Box(name + "Hazards");
-            var parts = hazards.Split(new[] { "\u00a0\u00a0" }, System.StringSplitOptions.RemoveEmptyEntries);
-            for (var i = 0; i < parts.Length; i++)
-            {
-                var line = Ui.Row(name + "Hazard" + i);
-                var color = parts[i].EndsWith("drought)", System.StringComparison.Ordinal) ? Ui.Drought : parts[i].EndsWith("badtide)", System.StringComparison.Ordinal) ? Ui.Badtide : (Color?)null;
-                if (color is { } c)
-                {
-                    var square = Vis.Swatch(name + "HazardSquare" + i, 12, c);
-                    square.style.marginTop = 10;
-                    square.style.marginLeft = 8;
-                    line.Add(square);
-                }
-                var text = Cell(name + "HazardText" + i, parts[i], 0, false);
-                text.style.flexShrink = 1;
-                text.style.paddingLeft = 4;
-                line.Add(text);
-                last.Add(line);
-            }
-        }
-        else
-        {
-            last = Cell(name + "Hazards", hazards, 0, false);
-        }
         last.style.flexGrow = 1;
         last.style.flexShrink = 1;
         last.style.flexBasis = 0;
         row.Add(last);
         return row;
+    }
+
+    // One line per hazard, a colour square in front.
+    private static VisualElement HazardLines(string name, IReadOnlyList<HazardText> hazards)
+    {
+        var lines = Ui.Box(name + "Hazards");
+        for (var i = 0; i < hazards.Count; i++)
+        {
+            var line = Ui.Row(name + "Hazard" + i);
+            var square = Vis.Swatch(name + "HazardSquare" + i, 12, hazards[i].Hazard == Hazard.Drought ? Ui.Drought : Ui.Badtide);
+            square.style.marginTop = 10;
+            square.style.marginLeft = 8;
+            line.Add(square);
+            var text = Cell(name + "HazardText" + i, hazards[i].Text, 0, false);
+            text.style.flexShrink = 1;
+            text.style.paddingLeft = 4;
+            line.Add(text);
+            lines.Add(line);
+        }
+        return lines;
     }
 
     private static Label Cell(string name, string text, float width, bool right)

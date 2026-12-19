@@ -149,17 +149,12 @@ public class WeatherTextsTests
         var (_, stats) = Load(index);
         var expected = Modes.Value[index].GetProperty("helpRows").EnumerateArray()
             .Select(r => r.EnumerateArray().Select(e => e.GetString()!).ToArray()).ToList();
-        var actual = WeatherTexts.HelpRows(stats).Select(r => r.DryDays == "" && r.Hazards == ""
+        var actual = WeatherTexts.HelpRows(stats).Select(r => r.DryDays == "" && r.Hazards.Count == 0
             ? new[] { r.Cycle, r.From, r.Days, r.DryFrom }
-            : new[] { r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, r.Hazards }).ToList();
+            : new[] { r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, string.Join(" ", r.Hazards.Select(h => h.Text)) }).ToList();
         Assert.Equal(expected.Count, actual.Count);
         for (int i = 0; i < expected.Count; i++)
         {
-            if (actual[i].Length == 6)
-            {
-                // The golden text has runs of whitespace (the two non-breaking spaces) collapsed.
-                actual[i][5] = System.Text.RegularExpressions.Regex.Replace(actual[i][5], @"\s+", " ");
-            }
             Assert.Equal(expected[i], actual[i]);
         }
     }
@@ -175,10 +170,12 @@ public class WeatherTextsTests
     }
 
     [Fact]
-    public void HelpRowKeepsTwoNonBreakingSpacesBetweenTheHazards()
+    public void HelpRowListsTheDroughtBeforeTheBadtide()
     {
-        var row = WeatherTexts.HelpRows(Load(0).Stats).First(r => r.Hazards.Contains("badtide)") && r.Hazards.Contains("drought)"));
-        Assert.Contains("drought)\u00a0\u00a0", row.Hazards);
+        var row = WeatherTexts.HelpRows(Load(0).Stats).First(r => r.Hazards.Count == 2);
+        Assert.Equal(new[] { Hazard.Drought, Hazard.Badtide }, row.Hazards.Select(h => h.Hazard));
+        Assert.EndsWith("drought)", row.Hazards[0].Text);
+        Assert.EndsWith("badtide)", row.Hazards[1].Text);
     }
 
     [Fact]
@@ -263,7 +260,7 @@ public class WeatherTextsTests
         var row = WeatherTexts.HelpRows(stats)[0];
         Assert.Equal("No dry season this cycle", row.DryFrom);
         Assert.Equal("", row.DryDays);
-        Assert.Equal("", row.Hazards);
+        Assert.Empty(row.Hazards);
     }
 
     [Theory]

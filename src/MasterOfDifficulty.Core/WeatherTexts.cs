@@ -5,9 +5,12 @@ using System.Linq;
 
 namespace MasterOfDifficulty.Core;
 
+// What a dry season can be, as the "Reading the timeline" table shows it: "60% · 4–8 d (2nd–3rd drought)".
+public sealed record HazardText(Hazard Hazard, string Text);
+
 // One row of the "Reading the timeline" table. A cycle without a dry season has the sentence in DryFrom
 // and empty DryDays and Hazards.
-public sealed record HelpRow(string Cycle, string From, string Days, string DryFrom, string DryDays, string Hazards);
+public sealed record HelpRow(string Cycle, string From, string Days, string DryFrom, string DryDays, IReadOnlyList<HazardText> Hazards);
 
 // Every generated sentence the screen shows about weather and water, as in the mockup (plain text, no markup).
 // Numbers use the invariant culture and print as plain digits like JavaScript does.
@@ -259,19 +262,22 @@ public static class WeatherTexts
         string number = cycle.Number.ToString(Inv), from = Day(c.Start), days = Number(cycle.TemperateAvg);
         if (cycle.HazardAvg == 0)
         {
-            return new HelpRow(number, from, days, "No dry season this cycle", "", "");
+            return new HelpRow(number, from, days, "No dry season this cycle", "", Array.Empty<HazardText>());
         }
-        var hazards = new[]
-        {
-            HazardCell(cycle.Drought, "drought"),
-            HazardCell(cycle.Badtide, "badtide"),
-        };
+        var hazards = new List<HazardText>();
+        AddHazard(hazards, Hazard.Drought, cycle.Drought);
+        AddHazard(hazards, Hazard.Badtide, cycle.Badtide);
         return new HelpRow(number, from, days,
             $"{Day(c.HazardStart)} ({Day(c.HazardStartLo)}–{Day(c.HazardStartHi)})",
             Number(cycle.HazardAvg),
-            string.Join("\u00a0\u00a0", hazards.Where(h => h.Length > 0)));
+            hazards);
     }
 
-    private static string HazardCell(HazardShare share, string name) =>
-        share.Mass > 0 ? $"{Percent(share.Mass)} · {Range(Span(share))} d ({Occurrences(share, name)})" : "";
+    private static void AddHazard(List<HazardText> hazards, Hazard hazard, HazardShare share)
+    {
+        if (share.Mass > 0)
+        {
+            hazards.Add(new HazardText(hazard, $"{Percent(share.Mass)} · {Range(Span(share))} d ({Occurrences(share, Name(hazard))})"));
+        }
+    }
 }
