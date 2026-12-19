@@ -25,6 +25,7 @@ public sealed class WeatherModel
 {
     private const int CycleLimit = 200;
     private const int OccurrenceLimit = 64;
+    private static readonly double[] Quantiles = { 0.01, 0.1, 0.5, 0.9, 0.99 };
 
     private readonly GameModeValues _v;
     private readonly Dictionary<int, Length>[] _lengths = { new(), new() };
@@ -33,6 +34,9 @@ public sealed class WeatherModel
         new List<(int, double)>?[OccurrenceLimit + 1],
         new List<(int, double)>?[OccurrenceLimit + 1],
     };
+
+    // Where a hazard sits in the per-hazard arrays.
+    private static int IndexOf(Hazard h) => h == Hazard.Drought ? 0 : 1;
 
     public WeatherModel(GameModeValues v)
     {
@@ -51,7 +55,7 @@ public sealed class WeatherModel
     // Length of the k-th drought or badtide of the game (k starts at 1). The early-length ramp counts each hazard on its own.
     public Length LengthOf(Hazard h, int k)
     {
-        var cache = _lengths[(int)h - 1];
+        var cache = _lengths[IndexOf(h)];
         if (!cache.TryGetValue(k, out var length))
         {
             length = h == Hazard.Drought
@@ -73,7 +77,7 @@ public sealed class WeatherModel
         {
             return new Occurrence(0, null, null, null);
         }
-        var list = _occurrences[(int)h - 1][k];
+        var list = _occurrences[IndexOf(h)][k];
         double mass = 0;
         int? lo = null, med = null, hi = null;
         if (list != null)
@@ -89,9 +93,10 @@ public sealed class WeatherModel
         return new Occurrence(mass, lo, med, hi);
     }
 
+    // One way the game can have gone so far: badtides seen, the last hazard (null before the first) and its run, and the probability.
     private sealed class State
     {
-        public State(int badtides, int hazard, int run, double p)
+        public State(int badtides, Hazard? hazard, int run, double p)
         {
             Badtides = badtides;
             Hazard = hazard;
@@ -100,7 +105,7 @@ public sealed class WeatherModel
         }
 
         public int Badtides { get; }
-        public int Hazard { get; }
+        public Hazard? Hazard { get; }
         public int Run { get; }
         public double P { get; set; }
     }
@@ -114,7 +119,7 @@ public sealed class WeatherModel
             (int)Math.Min(OccurrenceLimit, Math.Max(16L, (long)v.DroughtDurationHandicapCycles + 1)),
             (int)Math.Min(OccurrenceLimit, Math.Max(16L, (long)v.BadtideDurationHandicapCycles + 1)),
         };
-        var states = new Dictionary<long, State> { [0] = new State(0, 0, 0, 1) };
+        var states = new Dictionary<long, State> { [0] = new State(0, null, 0, 1) };
         double days = 0;
         int c = 0;
         while (c < CycleLimit)
@@ -131,14 +136,14 @@ public sealed class WeatherModel
                 {
                     double p = x.P * (1 - ch);
                     Add(drought, c - x.Badtides, p);
-                    Put(next, x.Badtides, 1, x.Hazard == 1 ? x.Run + 1 : 1, p);
+                    Put(next, x.Badtides, Hazard.Drought, x.Hazard == Hazard.Drought ? x.Run + 1 : 1, p);
                 }
                 if (ch > 0)
                 {
                     double p = x.P * ch;
                     badtideChance += p;
                     Add(badtide, x.Badtides + 1, p);
-                    Put(next, x.Badtides + 1, 2, x.Hazard == 2 ? x.Run + 1 : 1, p);
+                    Put(next, x.Badtides + 1, Hazard.Badtide, x.Hazard == Hazard.Badtide ? x.Run + 1 : 1, p);
                 }
             }
             states = new Dictionary<long, State>();
@@ -146,8 +151,8 @@ public sealed class WeatherModel
             {
                 if (entry.Value.P > 1e-10) states[entry.Key] = entry.Value;
             }
-            Record(0, drought, c);
-            Record(1, badtide, c);
+            Record(Hazard.Drought, drought, c);
+            Record(Hazard.Badtide, badtide, c);
             var dr = Summary(Hazard.Drought, drought);
             var bd = Summary(Hazard.Badtide, badtide);
             double hazardAvg = (dr.Mass > 0 ? dr.Mass * dr.Avg : 0) + (bd.Mass > 0 ? bd.Mass * bd.Avg : 0);
@@ -158,15 +163,15 @@ public sealed class WeatherModel
                 continue;
             }
             // Stop once each hazard that still happens has reached the occurrences the charts and notes need.
-            if (Done(0, dr.Mass) && Done(1, bd.Mass))
+            if (Done(Hazard.Drought, dr.Mass) && Done(Hazard.Badtide, bd.Mass))
             {
                 break;
             }
         }
 
-        bool Done(int index, double mass)
+        bool Done(Hazard hazard, double mass)
         {
-            var list = _occurrences[index][want[index]];
+            var list = _occurrences[IndexOf(hazard)][want[IndexOf(hazard)]];
             if (list != null)
             {
                 double total = 0;
@@ -180,9 +185,9 @@ public sealed class WeatherModel
     private static void Add(Dictionary<int, double> map, int key, double p) =>
         map[key] = (map.TryGetValue(key, out var existing) ? existing : 0) + p;
 
-    private static void Put(Dictionary<long, State> map, int badtides, int hazard, int run, double p)
+    private static void Put(Dictionary<long, State> map, int badtides, Hazard hazard, int run, double p)
     {
-        long key = ((long)badtides * 3 + hazard) * 1024 + run;
+        long key = ((long)badtides * 3 + (int)hazard) * 1024 + run;
         if (map.TryGetValue(key, out var existing))
         {
             existing.P += p;
@@ -193,18 +198,16 @@ public sealed class WeatherModel
         }
     }
 
-    private void Record(int index, Dictionary<int, double> map, int cycle)
+    private void Record(Hazard hazard, Dictionary<int, double> map, int cycle)
     {
         foreach (var (k, p) in map)
         {
             if (k <= OccurrenceLimit)
             {
-                (_occurrences[index][k] ??= new List<(int, double)>()).Add((cycle, p));
+                (_occurrences[IndexOf(hazard)][k] ??= new List<(int, double)>()).Add((cycle, p));
             }
         }
     }
-
-    private static readonly double[] Quantiles = { 0.01, 0.1, 0.5, 0.9, 0.99 };
 
     private HazardShare Summary(Hazard hazard, Dictionary<int, double> map)
     {
@@ -281,9 +284,9 @@ internal static class WeatherMath
     }
 
     // HazardousWeatherRandomizer: chance that cycle c is a badtide, given the run so far
-    // (hazard 0 none yet, 1 drought, 2 badtide; run = how many of that hazard in a row).
+    // (hazard = the last one, null before the first; run = how many of that hazard in a row).
     // The cycle is a double so a gate of int.MaxValue can be passed a larger cycle number.
-    internal static double BadtideChance(GameModeValues s, double cycle, int hazard, int run)
+    internal static double BadtideChance(GameModeValues s, double cycle, Hazard? hazard, int run)
     {
         if (cycle <= s.CyclesBeforeRandomizingBadtide)
         {
@@ -294,7 +297,7 @@ internal static class WeatherMath
         {
             return baseChance;
         }
-        bool bad = hazard == 2;
+        bool bad = hazard == Hazard.Badtide;
         double n = bad ? baseChance : F(1 - baseChance);
         double q = F(Math.Pow(n, run + 1.0));
         if (q < Low) n = 0;
@@ -331,17 +334,17 @@ internal static class WeatherMath
         double p = s.ChanceForBadtide;
         if (p <= 0) return 0;
         if (p >= 1) return 1;
-        double d = ExpectedRun(s, 1), b = ExpectedRun(s, 2);
+        double d = ExpectedRun(s, Hazard.Drought), b = ExpectedRun(s, Hazard.Badtide);
         return b / (d + b);
 
-        static double ExpectedRun(GameModeValues s, int hazard)
+        static double ExpectedRun(GameModeValues s, Hazard hazard)
         {
             double e = 0, pr = 1;
             for (int k = 1; k < 1_000_000 && pr > 1e-12; k++)
             {
                 e += pr;
                 double ch = BadtideChance(s, double.PositiveInfinity, hazard, k);
-                pr *= hazard == 2 ? ch : 1 - ch;
+                pr *= hazard == Hazard.Badtide ? ch : 1 - ch;
             }
             return e;
         }

@@ -70,7 +70,7 @@ public sealed class WeatherStats
         long? firstBadtide = badtideCan ? gate + 1L : null;
         FirstBadtideCycle = firstBadtide;
         FirstBadtideChance = firstBadtide.HasValue
-            ? WeatherMath.BadtideChance(s, firstBadtide.Value, gate > 0 ? 1 : 0, gate)
+            ? WeatherMath.BadtideChance(s, firstBadtide.Value, gate > 0 ? Hazard.Drought : null, gate)
             : 0;
         FirstBadtideLength = model.LengthOf(Hazard.Badtide, 1);
         SafeMin = SafeDays(s, firstBadtide);
