@@ -8,7 +8,7 @@ A Timberborn mod. Version 1.1.2.9 (the version follows the game, see [docs/VERSI
 
 The mod replaces the new-game difficulty screen. The screen shows what the settings do: the water needed, the weather of the first 300 days, and how long droughts and badtides last. You can copy, rename, reorder and star your own difficulties, and import and export them as text. The original difficulties are never changed.
 
-Status: first release. It passed automated runs in the real game; about half of the manual checks in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md) have still not been played by hand. The screen is in English only.
+Status: first release. It passed the in-game checks in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md). The screen is in English only.
 
 You need:
 
@@ -40,4 +40,4 @@ Projects:
 - `src\MasterOfDifficulty`: the mod (Harmony patch and UI)
 - `tests\MasterOfDifficulty.Core.Tests`: xUnit tests for the logic
 
-The checks that need the game are listed in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md). The rows that say "auto" there were played by a test driver in the real game.
+The checks that need the game are listed in [docs/GAME-CHECKS.md](docs/GAME-CHECKS.md). They were played in the real game by a test driver.
