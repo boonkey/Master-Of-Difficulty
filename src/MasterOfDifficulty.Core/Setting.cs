@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace MasterOfDifficulty.Core;
 
@@ -37,6 +38,9 @@ public abstract class Setting
     internal abstract GameModeValues Clamp(GameModeValues values);
 
     internal abstract void Write(JsonWriter writer, GameModeValues values);
+
+    // The same values with this one as the spec has it.
+    internal abstract GameModeValues Read(SpecReader reader, JObject spec, GameModeValues values);
 }
 
 internal sealed class Setting<T> : Setting
@@ -62,4 +66,7 @@ internal sealed class Setting<T> : Setting
         writer.WritePropertyName(Name);
         _kind.Write(writer, _get(values));
     }
+
+    internal override GameModeValues Read(SpecReader reader, JObject spec, GameModeValues values) =>
+        _with(values, _kind.Read(reader, spec[Name], Name, _get(values)));
 }

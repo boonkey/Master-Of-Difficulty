@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Numerics;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -44,9 +44,8 @@ public static class DifficultyJson
         {
             return false;
         }
-        var reader = new SpecReader(fallback);
-        var values = reader.Read(spec);
-        if (reader.Problem != null)
+        var values = ReadValues(spec, fallback, out var problem);
+        if (problem.Length > 0)
         {
             return false;
         }
@@ -55,7 +54,7 @@ public static class DifficultyJson
         d = new Difficulty(
             !(root["droughtEnabled"] is JValue { Type: JTokenType.Boolean } dv) || (bool)dv.Value!,
             !(root["badtideEnabled"] is JValue { Type: JTokenType.Boolean } bv) || (bool)bv.Value!,
-            DifficultyRules.Clamp(values));
+            values);
         return true;
     }
 
@@ -89,15 +88,13 @@ public static class DifficultyJson
             problem = "missing GameModeSpec";
             return false;
         }
-        var reader = new SpecReader(null);
-        var values = reader.Read(spec);
-        if (reader.Problem != null)
+        var values = ReadValues(spec, null, out problem);
+        if (problem.Length > 0)
         {
-            problem = reader.Problem;
             return false;
         }
         c = new CustomDifficulty(id, Names.Clean((string?)n.Value),
-            new Difficulty((bool)dv.Value!, (bool)bv.Value!, DifficultyRules.Clamp(values)));
+            new Difficulty((bool)dv.Value!, (bool)bv.Value!, values));
         return true;
     }
 
@@ -164,143 +161,13 @@ public static class DifficultyJson
         return text.ToString();
     }
 
-    // Reads the 19 settings. With a fallback, a missing setting takes the fallback's value;
-    // without one it is a problem. A present setting of the wrong type is always a problem.
-    // Only the first problem is kept.
-    private sealed class SpecReader
+    // The settings of a GameModeSpec, pulled into their limits, and the first problem or "". A missing setting comes
+    // from fallback; without one it is a problem.
+    private static GameModeValues ReadValues(JObject spec, GameModeValues? fallback, out string problem)
     {
-        private readonly GameModeValues? _fallback;
-
-        public SpecReader(GameModeValues? fallback) => _fallback = fallback;
-
-        public string? Problem { get; private set; }
-
-        public GameModeValues Read(JObject s)
-        {
-            var f = _fallback ?? new GameModeValues();
-            return new GameModeValues
-            {
-                StartingAdults = Int(s, "StartingAdults", f.StartingAdults),
-                AdultAgeProgress = FloatPair(s, "AdultAgeProgress", f.AdultAgeProgress),
-                StartingChildren = Int(s, "StartingChildren", f.StartingChildren),
-                ChildAgeProgress = FloatPair(s, "ChildAgeProgress", f.ChildAgeProgress),
-                FoodConsumption = Float(s, "FoodConsumption", f.FoodConsumption),
-                WaterConsumption = Float(s, "WaterConsumption", f.WaterConsumption),
-                StartingFood = Int(s, "StartingFood", f.StartingFood),
-                StartingWater = Int(s, "StartingWater", f.StartingWater),
-                TemperateWeatherDuration = IntPair(s, "TemperateWeatherDuration", f.TemperateWeatherDuration),
-                DroughtDuration = IntPair(s, "DroughtDuration", f.DroughtDuration),
-                DroughtDurationHandicapMultiplier = Float(s, "DroughtDurationHandicapMultiplier", f.DroughtDurationHandicapMultiplier),
-                DroughtDurationHandicapCycles = Int(s, "DroughtDurationHandicapCycles", f.DroughtDurationHandicapCycles),
-                CyclesBeforeRandomizingBadtide = Int(s, "CyclesBeforeRandomizingBadtide", f.CyclesBeforeRandomizingBadtide),
-                ChanceForBadtide = Float(s, "ChanceForBadtide", f.ChanceForBadtide),
-                BadtideDuration = IntPair(s, "BadtideDuration", f.BadtideDuration),
-                BadtideDurationHandicapMultiplier = Float(s, "BadtideDurationHandicapMultiplier", f.BadtideDurationHandicapMultiplier),
-                BadtideDurationHandicapCycles = Int(s, "BadtideDurationHandicapCycles", f.BadtideDurationHandicapCycles),
-                InjuryChance = Float(s, "InjuryChance", f.InjuryChance),
-                DemolishableRecoveryRate = Float(s, "DemolishableRecoveryRate", f.DemolishableRecoveryRate),
-            };
-        }
-
-        private Range<int> IntPair(JObject parent, string key, Range<int> fallback)
-        {
-            var o = Object(parent, key);
-            return o == null ? fallback : new Range<int>(Int(o, "Min", fallback.Min, key), Int(o, "Max", fallback.Max, key));
-        }
-
-        private Range<float> FloatPair(JObject parent, string key, Range<float> fallback)
-        {
-            var o = Object(parent, key);
-            return o == null ? fallback : new Range<float>(Float(o, "Min", fallback.Min, key), Float(o, "Max", fallback.Max, key));
-        }
-
-        // Null when absent (a problem too, if there is no fallback) or not an object.
-        private JObject? Object(JObject parent, string key)
-        {
-            var t = parent[key];
-            if (t == null)
-            {
-                Missing(key);
-                return null;
-            }
-            if (t is JObject o)
-            {
-                return o;
-            }
-            Fail($"{key} is not an object");
-            return null;
-        }
-
-        private int Int(JObject parent, string key, int fallback, string? owner = null)
-        {
-            var label = owner == null ? key : owner + "." + key;
-            var t = parent[key];
-            if (t == null)
-            {
-                Missing(label);
-                return fallback;
-            }
-            if (t is JValue { Type: JTokenType.Integer } i)
-            {
-                if (i.Value is long l && l >= int.MinValue && l <= int.MaxValue)
-                {
-                    return (int)l;
-                }
-                Fail($"{label} is too large");
-                return fallback;
-            }
-            if (t is JValue { Type: JTokenType.Float } f && f.Value is double d)
-            {
-                if (!double.IsNaN(d) && !double.IsInfinity(d) && Math.Floor(d) == d && d >= int.MinValue && d <= int.MaxValue)
-                {
-                    return (int)d;
-                }
-                Fail($"{label} is not a whole number");
-                return fallback;
-            }
-            Fail($"{label} is not a number");
-            return fallback;
-        }
-
-        private float Float(JObject parent, string key, float fallback, string? owner = null)
-        {
-            var label = owner == null ? key : owner + "." + key;
-            var t = parent[key];
-            if (t == null)
-            {
-                Missing(label);
-                return fallback;
-            }
-            if (t is JValue { Type: JTokenType.Integer or JTokenType.Float } v)
-            {
-                double d;
-                switch (v.Value)
-                {
-                    case long l: d = l; break;
-                    case double x: d = x; break;
-                    case BigInteger b: d = (double)b; break;
-                    default: Fail($"{label} is not a number"); return fallback;
-                }
-                var result = (float)d;
-                if (float.IsNaN(result) || float.IsInfinity(result))
-                {
-                    Fail($"{label} is not a finite number");
-                    return fallback;
-                }
-                return result;
-            }
-            Fail($"{label} is not a number");
-            return fallback;
-        }
-
-        private void Missing(string label)
-        {
-            if (_fallback == null)
-            {
-                Fail($"{label} is missing");
-            }
-        }
-
-        private void Fail(string text) => Problem ??= text;
+        var reader = new SpecReader(mayBeMissing: fallback != null);
+        var values = GameModeSettings.All.Aggregate(fallback ?? new GameModeValues(), (v, setting) => setting.Read(reader, spec, v));
+        problem = reader.Problem ?? "";
+        return DifficultyRules.Clamp(values);
     }
 }

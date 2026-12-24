@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace MasterOfDifficulty.Core;
 
@@ -16,6 +17,8 @@ internal interface IValueKind<T>
     T Clamp(T value, Range<int> limits);
 
     void Write(JsonWriter writer, T value);
+
+    T Read(SpecReader reader, JToken? token, string label, T fallback);
 }
 
 internal static class ValueKinds
@@ -36,6 +39,8 @@ internal sealed class WholeKind : IValueKind<int>
     public int Clamp(int value, Range<int> limits) => Math.Clamp(value, limits.Min, limits.Max);
 
     public void Write(JsonWriter writer, int value) => writer.WriteValue(value);
+
+    public int Read(SpecReader reader, JToken? token, string label, int fallback) => reader.Whole(token, label, fallback);
 }
 
 // Stored as a fraction, shown as a whole percent: 0.38 is 38.
@@ -51,6 +56,8 @@ internal sealed class PercentKind : IValueKind<float>
         float.IsNaN(value) ? Fraction(limits.Min) : Math.Clamp(value, Fraction(limits.Min), Fraction(limits.Max));
 
     public void Write(JsonWriter writer, float value) => writer.WriteRawValue(ShortestText(value));
+
+    public float Read(SpecReader reader, JToken? token, string label, float fallback) => reader.Fraction(token, label, fallback);
 
     // Same conversion as the game's controller: round to the nearest whole percent.
     private static int ToPercent(float fraction) => (int)Math.Round(fraction * 100f);
@@ -96,4 +103,9 @@ internal sealed class RangeKind<T> : IValueKind<Range<T>>
         _end.Write(writer, range.Max);
         writer.WriteEndObject();
     }
+
+    public Range<T> Read(SpecReader reader, JToken? token, string label, Range<T> fallback) =>
+        reader.Object(token, label) is { } ends
+            ? new(_end.Read(reader, ends["Min"], label + ".Min", fallback.Min), _end.Read(reader, ends["Max"], label + ".Max", fallback.Max))
+            : fallback;
 }
