@@ -132,7 +132,25 @@ public static class DifficultyJson
 
     private static bool IsNumber(JToken? t) => t is JValue { Type: JTokenType.Integer or JTokenType.Float };
 
-    private static string Write(string name, bool droughts, bool badtides, GameModeValues v)
+    private static string Write(string name, bool droughts, bool badtides, GameModeValues values) => Document(w =>
+    {
+        w.WritePropertyName("name");
+        w.WriteValue(name);
+        w.WritePropertyName("droughtEnabled");
+        w.WriteValue(droughts);
+        w.WritePropertyName("badtideEnabled");
+        w.WriteValue(badtides);
+        w.WritePropertyName("GameModeSpec");
+        w.WriteStartObject();
+        foreach (var setting in GameModeSettings.All)
+        {
+            setting.Write(w, values);
+        }
+        w.WriteEndObject();
+    });
+
+    // The text of one JSON object that starts with our schema.
+    internal static string Document(Action<JsonWriter> writeProperties)
     {
         var text = new StringWriter(CultureInfo.InvariantCulture);
         using (var w = new JsonTextWriter(text) { Formatting = Formatting.Indented, Culture = CultureInfo.InvariantCulture })
@@ -140,85 +158,10 @@ public static class DifficultyJson
             w.WriteStartObject();
             w.WritePropertyName("schema");
             w.WriteValue(Schema);
-            w.WritePropertyName("name");
-            w.WriteValue(name);
-            w.WritePropertyName("droughtEnabled");
-            w.WriteValue(droughts);
-            w.WritePropertyName("badtideEnabled");
-            w.WriteValue(badtides);
-            w.WritePropertyName("GameModeSpec");
-            w.WriteStartObject();
-            Int(w, "StartingAdults", v.StartingAdults);
-            Range(w, "AdultAgeProgress", v.AdultAgeProgress);
-            Int(w, "StartingChildren", v.StartingChildren);
-            Range(w, "ChildAgeProgress", v.ChildAgeProgress);
-            Float(w, "FoodConsumption", v.FoodConsumption);
-            Float(w, "WaterConsumption", v.WaterConsumption);
-            Int(w, "StartingFood", v.StartingFood);
-            Int(w, "StartingWater", v.StartingWater);
-            Range(w, "TemperateWeatherDuration", v.TemperateWeatherDuration);
-            Range(w, "DroughtDuration", v.DroughtDuration);
-            Float(w, "DroughtDurationHandicapMultiplier", v.DroughtDurationHandicapMultiplier);
-            Int(w, "DroughtDurationHandicapCycles", v.DroughtDurationHandicapCycles);
-            Int(w, "CyclesBeforeRandomizingBadtide", v.CyclesBeforeRandomizingBadtide);
-            Float(w, "ChanceForBadtide", v.ChanceForBadtide);
-            Range(w, "BadtideDuration", v.BadtideDuration);
-            Float(w, "BadtideDurationHandicapMultiplier", v.BadtideDurationHandicapMultiplier);
-            Int(w, "BadtideDurationHandicapCycles", v.BadtideDurationHandicapCycles);
-            Float(w, "InjuryChance", v.InjuryChance);
-            Float(w, "DemolishableRecoveryRate", v.DemolishableRecoveryRate);
-            w.WriteEndObject();
+            writeProperties(w);
             w.WriteEndObject();
         }
         return text.ToString();
-    }
-
-    private static void Int(JsonWriter w, string key, int value)
-    {
-        w.WritePropertyName(key);
-        w.WriteValue(value);
-    }
-
-    private static void Float(JsonWriter w, string key, float value)
-    {
-        w.WritePropertyName(key);
-        w.WriteRawValue(ShortestText(value));
-    }
-
-    private static void Range(JsonWriter w, string key, Range<int> r)
-    {
-        w.WritePropertyName(key);
-        w.WriteStartObject();
-        Int(w, "Min", r.Min);
-        Int(w, "Max", r.Max);
-        w.WriteEndObject();
-    }
-
-    private static void Range(JsonWriter w, string key, Range<float> r)
-    {
-        w.WritePropertyName(key);
-        w.WriteStartObject();
-        Float(w, "Min", r.Min);
-        Float(w, "Max", r.Max);
-        w.WriteEndObject();
-    }
-
-    // The shortest text that reads back as the same float: 0.38, not 0.379999995.
-    private static string ShortestText(float value)
-    {
-        if (float.IsNaN(value) || float.IsInfinity(value))
-        {
-            throw new ArgumentException("A difficulty with a non-finite number cannot be written.");
-        }
-        for (var digits = 1; digits < 9; digits++)
-        {
-            var text = value.ToString("G" + digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            if (float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) == value)
-            {
-                return text;
-            }
-        }
-        return value.ToString("G9", CultureInfo.InvariantCulture);
     }
 
     // Reads the 19 settings. With a fallback, a missing setting takes the fallback's value;

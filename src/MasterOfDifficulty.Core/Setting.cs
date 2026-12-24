@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace MasterOfDifficulty.Core;
 
@@ -34,6 +35,8 @@ public abstract class Setting
 
     // The same values with this one pulled into its limits.
     internal abstract GameModeValues Clamp(GameModeValues values);
+
+    internal abstract void Write(JsonWriter writer, GameModeValues values);
 }
 
 internal sealed class Setting<T> : Setting
@@ -53,4 +56,10 @@ internal sealed class Setting<T> : Setting
     public override IEnumerable<InputDef> Inputs => _kind.Inputs(this, "", _get, _with);
 
     internal override GameModeValues Clamp(GameModeValues values) => _with(values, _kind.Clamp(_get(values), Limits));
+
+    internal override void Write(JsonWriter writer, GameModeValues values)
+    {
+        writer.WritePropertyName(Name);
+        _kind.Write(writer, _get(values));
+    }
 }

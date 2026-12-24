@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using Newtonsoft.Json;
 
 namespace MasterOfDifficulty.Core;
 
@@ -12,6 +14,8 @@ internal interface IValueKind<T>
 
     // limits are in display units.
     T Clamp(T value, Range<int> limits);
+
+    void Write(JsonWriter writer, T value);
 }
 
 internal static class ValueKinds
@@ -30,6 +34,8 @@ internal sealed class WholeKind : IValueKind<int>
     }
 
     public int Clamp(int value, Range<int> limits) => Math.Clamp(value, limits.Min, limits.Max);
+
+    public void Write(JsonWriter writer, int value) => writer.WriteValue(value);
 }
 
 // Stored as a fraction, shown as a whole percent: 0.38 is 38.
@@ -44,10 +50,27 @@ internal sealed class PercentKind : IValueKind<float>
     public float Clamp(float value, Range<int> limits) =>
         float.IsNaN(value) ? Fraction(limits.Min) : Math.Clamp(value, Fraction(limits.Min), Fraction(limits.Max));
 
+    public void Write(JsonWriter writer, float value) => writer.WriteRawValue(ShortestText(value));
+
     // Same conversion as the game's controller: round to the nearest whole percent.
     private static int ToPercent(float fraction) => (int)Math.Round(fraction * 100f);
 
     private static float Fraction(int percent) => percent / 100f;
+
+    // The shortest text that reads back as the same float: 0.38, not 0.379999995. Nine digits always do.
+    private static string ShortestText(float value)
+    {
+        if (float.IsNaN(value) || float.IsInfinity(value))
+        {
+            throw new ArgumentException("A difficulty with a non-finite number cannot be written.");
+        }
+        return Enumerable.Range(1, 9)
+            .Select(digits => value.ToString("G" + digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture))
+            .First(text => ReadsBackAs(text, value));
+    }
+
+    private static bool ReadsBackAs(string text, float value) =>
+        float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) == value;
 }
 
 // Two values of another kind.
@@ -63,4 +86,14 @@ internal sealed class RangeKind<T> : IValueKind<Range<T>>
 
     // Each end on its own: min above max is a problem the screen reports, not something to repair silently.
     public Range<T> Clamp(Range<T> range, Range<int> limits) => new(_end.Clamp(range.Min, limits), _end.Clamp(range.Max, limits));
+
+    public void Write(JsonWriter writer, Range<T> range)
+    {
+        writer.WriteStartObject();
+        writer.WritePropertyName("Min");
+        _end.Write(writer, range.Min);
+        writer.WritePropertyName("Max");
+        _end.Write(writer, range.Max);
+        writer.WriteEndObject();
+    }
 }
