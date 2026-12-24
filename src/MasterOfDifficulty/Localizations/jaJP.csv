@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,難易度を選択,Title of the screen
+MasterOfDifficulty.Header.Crumb,陣営  {0}  ·  マップ  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,名前を変更,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,元に戻す,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,別名で保存…,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,別名で保存,Dialog title
+MasterOfDifficulty.Head.Original,標準の難易度,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,標準を変更中：残すには「別名で保存」,State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,保存済み,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,未保存の変更,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,標準,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,カスタム,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,まだありません。難易度を選んで「コピーを作成」を押してください。,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,ドラッグ、または Alt + 矢印キーで並べ替え。,
+MasterOfDifficulty.Side.Unreadable,{0}件のファイルを読み込めませんでした。Player.log を確認してください。,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,固定,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,この画面を開くと選択されます。クリックで解除。,Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,この画面を開いたときに選択する,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,コピーを作成,Button. Keep short
+MasterOfDifficulty.Side.Delete,削除,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,読込 / 書出,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,閉じる,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,破棄,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,「{0}」の変更を破棄しますか？,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,名前,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,新しい難易度,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,難易度の削除,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,「{0}」を削除しますか？ファイルが削除され、元に戻せません。,{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,この難易度の JSON です。別のものを貼り付けると読み込めます。,JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,コピー,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,コピーしました。,
+MasterOfDifficulty.Dialog.ImportPasted,読み込む,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,書き出された難易度ではありません。,Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,読み込んだ難易度を保存できませんでした。,Error under the import box
+MasterOfDifficulty.Name.Empty,名前を入力してください。,Error under the name box
+MasterOfDifficulty.Name.Taken,その名前は使われています。,Error under the name box
+MasterOfDifficulty.Name.CopyOf,{0}のコピー,Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0}（カスタム）,Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,読み込み,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,保存しました。,Short message
+MasterOfDifficulty.Toast.SavedAs,「{0}」として保存しました。{1}は変わりません。,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,「{0}」を作成しました。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,「{0}」に名前を変更しました。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,「{0}」を削除しました。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,「{0}」を読み込みました。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,この画面を開くと「{0}」が選択されます。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,お気に入りなし：画面は{0}で開きます。,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,保存できませんでした。変更は残っています。,
+MasterOfDifficulty.Toast.ChangeFailed,変更を保存できませんでした。,
+MasterOfDifficulty.Group.Weather,気候,Heading above a group of settings
+MasterOfDifficulty.Group.Population,人口,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,資源,Heading above a group of settings
+MasterOfDifficulty.Group.Other,その他,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,温暖な気候（日）,Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,乾期の長さ（日）,Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,最初の乾期の長さ,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,最大の長さまでの乾期数,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,汚水期が始まるまでのサイクル,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,汚水期の確率,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,汚水期の長さ（日）,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,最初の汚水期の長さ,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,最大の長さまでの汚水期数,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,大人の年齢の進み,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,子供の年齢の進み,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,解体時の回収率,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,ゲーム最初の乾期の長さ（最大の長さに対する割合）。,Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,サイクルではなく乾期を数えます。5なら乾期は段階的に長くなり、6回目の乾期が最大の長さになります。汚水期は数えません。,Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,乾いた季節ごとの最初の確率です。同じ気候が長く続かないように、ゲームが上下させます（タイムライン横の「ヒント」を参照）。,Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,ゲーム最初の汚水期の長さ（最大の長さに対する割合）。いつ来ても同じです。,Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,サイクルではなく汚水期を数えます。5なら汚水期は段階的に長くなり、6回目の汚水期が最大の長さになります。乾期は数えません。,Tooltip
+MasterOfDifficulty.Error.MinAboveMax,{0}：最小が最大を超えています,{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,温暖な気候,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,乾期の長さ,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,汚水期の長さ,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,{0}%,A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0}日,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,{0}、{1},Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0}{1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,ブロック,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,日,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,{0}回目,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,{0}回目,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0}の乾期,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}～{1}の乾期,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0}の汚水期,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}～{1}の汚水期,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,3×3の池が乾いた時期を乗り切る水深,Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0}ブロック,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,最初のサイクル,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,後のサイクル,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,サイクル{0}以降,Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,汚水期までの最短日数,Title of a tile
+MasterOfDifficulty.Tile.Never,なし,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,乾いた季節はありません。,
+MasterOfDifficulty.Tile.LongestDrought,最長の乾期：{0}日。,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,最長の乾期：{0}日（汚水期 {1}）。,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,最長の汚水期：{0}日。,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,最長の汚水期：{0}日（乾期 {1}）。,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,最大の長さの気候の長期平均です。,Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,最大の長さの気候の長期平均です。10回中9回はサイクル{0}までに到達します。乾期と汚水期はそれぞれ別に数えます。,Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,水あり{0}日,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,水なし{0}日,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,乾いた季節：{0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,最初の汚水期は{0}日。サイクル{2}で確率{1}。,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,乾期,What a dry season is
+MasterOfDifficulty.Mix.Badtide,汚水期,What a dry season is
+MasterOfDifficulty.Mix.Both,乾期{0}、汚水期{1},What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,{0}と同じ,{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0}：{1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,{0}：水あり{1}日、水なし{2}日,{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0}：{1}日,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0}：なし,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,予想される気候（最初の300日）,
+MasterOfDifficulty.Timeline.Temperate,温暖,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,ヒント,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,ゲームが連続を断ち切る仕組み,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,タイムラインの見方,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50日,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50日 >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,1日目,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,{0}周目,{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,開始しうる範囲：乾いた季節（オレンジ）、次の温暖な気候（緑）,
+MasterOfDifficulty.Timeline.TemperateTip,サイクル{0} 温暖：{2}日目ごろから{1}日間,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,サイクル{0} 乾いた季節：{2}日目ごろから{1}日間,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,{0} 乾期 {1}日（{2}）,[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,{0} 汚水期 {1}日（{2}）,[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,各乾期の長さ：1回目、2回目、3回目…,
+MasterOfDifficulty.Chart.BadtideHeading,各汚水期の長さ（最も早いサイクル順）,
+MasterOfDifficulty.Chart.AllBadtides,乾いた季節はすべて汚水期なので、乾期はありません。,
+MasterOfDifficulty.Chart.DroughtsOff,乾期はオフです。,
+MasterOfDifficulty.Chart.BadtidesOff,汚水期はオフです。,
+MasterOfDifficulty.Chart.BarTip,{0}：{1}日、{2},[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,{0}サイクル以内ではまれ,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,一部のゲームで、サイクル{0}ごろから,Continues Chart.BarTip
+MasterOfDifficulty.When.At,サイクル{0},Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,通常はサイクル{0}、多くのゲームで{1}～{2},Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,汚水期はオフなので、乾いた季節はすべて乾期になり、このルールは働きません。,
+MasterOfDifficulty.Streak.Certain,確率は100%：乾いた季節はすべて汚水期です。,
+MasterOfDifficulty.Streak.CertainFrom,確率は100%：サイクル{0}以降の乾いた季節はすべて汚水期です。,{0} cycle number
+MasterOfDifficulty.Streak.Gate,汚水期が起こりうる最初のサイクル{0}の前は、乾期が{1}回続きます。汚水期の確率は{2}。,[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,汚水期が起こりうる最初のサイクル{0}の前は、乾期が{1}回続きます。汚水期の確率は{3}ではなく{2}。,[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,乾期が{0}回続くと、次も乾期になる確率は半分になります。,[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,汚水期が{0}回続くと、次も汚水期になる確率は半分になります。,[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,乾期の次は必ず汚水期です。,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,汚水期の次は必ず乾期です。,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,{0}回続いたら、次は必ず汚水期です。,[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,{0}回続いたら、次は必ず乾期です。,[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,長い目で見ると、乾いた季節の約{0}が汚水期です。,{0} percentage
+MasterOfDifficulty.Streak.Setting,「汚水期が始まるまでのサイクル」を{0}以上にすると、最初の可能なサイクルは必ず汚水期になります。,Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,「最初の乾期の長さ」はゲーム最初の乾期の長さで、以降は最大の長さまで段階的に伸びます。,Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,「最初の乾期の長さ」はゲーム最初の乾期の長さ（ここでは{0}）で、以降は最大の長さまで段階的に伸びます。,Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,汚水期は別に数えるため、最初の汚水期はいつ来ても短いです。,
+MasterOfDifficulty.EarlyLengths.BadtideHere,汚水期は別に数えるため、最初の汚水期はいつ来ても短いです（ここでは{0}）。,Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,汚水期が続いても、乾期は最大の長さに近づきません。,
+MasterOfDifficulty.Tip.Title,ヒント：ゲームは長い連続を断ち切ります,Dialog title
+MasterOfDifficulty.Tip.Intro,「汚水期の確率」は出発点にすぎません。乾いた季節の前に、ゲームは同じ災害が何回続いたかを確認します。もう1回起きるとその連続の確率が5%未満になる場合、次の確率は半分になります。2.5%未満なら、次は起こりません。汚水期が可能になる前の乾期も連続に数えます。,Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,この難易度の場合,Heading
+MasterOfDifficulty.Tip.EarlyLengths,序盤の長さは災害ごとに数えます,Heading
+MasterOfDifficulty.Help.Title,タイムラインの見方,Dialog title
+MasterOfDifficulty.Help.Cycle,各サイクルは[temperate]温暖な気候と、それに続く乾いた季節です。ブロックは平均の長さで描くので、端が予想される切り替わりの日です。,[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,乾いた季節は、乾期しかありえない場合は[drought]オレンジ、汚水期しかありえない場合は[badtide]赤、どちらもありうる場合は[mix]しま模様です。カーソルを合わせるとそれぞれの確率が出ます。これは連続ルール適用後の、そのサイクルの実際の確率です（「ヒント」参照）。,The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,序盤の乾期と汚水期は短めです。災害ごとに数えるので、「3回目の乾期」は間に汚水期が何回あってもゲームで3回目の乾期です。汚水期が始まると、乾期が最大の長さになるのはサイクル番号から想像するより遅くなります。,
+MasterOfDifficulty.Help.Lines,バーの下の細い線は、その季節が始まりうる最も早い日から最も遅い日までを示します。ランダムな長さが積み重なるほど広がります。,
+MasterOfDifficulty.Help.Hover,ブロックにカーソルを合わせると数値が出ます。下にはすべてのサイクルがあります。日は1日目から数えるゲーム内の日です。長さと何回目の乾期かは、そのサイクルで多くのゲームが経験するものです。,
+MasterOfDifficulty.Table.Cycle,周,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,温暖の開始,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,日数,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,乾いた季節の開始（範囲）,Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,平均日数,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,乾期 / 汚水期,Column heading
+MasterOfDifficulty.Table.NoDry,このサイクルに乾いた季節はありません,
+MasterOfDifficulty.Table.Hazard,{0} · {1}（{2}）,{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
