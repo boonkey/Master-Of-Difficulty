@@ -1,9 +1,11 @@
+using System.IO.Compression;
 using System.Reflection;
 
 // Usage: patchcheck <MasterOfDifficulty.dll> <game Managed folder>
 // Loads the mod and the game's assemblies for reading only (no code runs, Harmony is never called) and checks
 // that the Harmony prefix still fits the game: the patched method exists, every prefix parameter matches by
-// name and type, and GameModeSpec has exactly the [Serialize] properties the mapper knows.
+// name and type, GameModeSpec has exactly the [Serialize] properties the mapper knows, and the game still has
+// every text the mod reuses.
 if (args.Length != 2)
 {
     Console.Error.WriteLine("Usage: patchcheck <MasterOfDifficulty.dll> <game Managed folder>");
@@ -28,6 +30,7 @@ var mod = context.LoadFromAssemblyPath(modPath);
 
 CheckPatch(mod);
 CheckGameModeSpec(context, mod);
+CheckGameKeys(context);
 
 if (failures.Count == 0)
 {
@@ -153,6 +156,37 @@ void CheckGameModeSpec(MetadataLoadContext loadContext, Assembly modAssembly)
     if (actual.Count != 23 || known.Count != 23 || missing.Count > 0 || added.Count > 0)
     {
         failures.Add($"GameModeSpec: {actual.Count} properties, mapper knows {known.Count}. Missing: [{string.Join(", ", missing)}]. New: [{string.Join(", ", added)}]");
+    }
+}
+
+void CheckGameKeys(MetadataLoadContext loadContext)
+{
+    var core = loadContext.LoadFromAssemblyPath(Path.Combine(Path.GetDirectoryName(modPath)!, "MasterOfDifficulty.Core.dll"));
+    var keys = core.GetType("MasterOfDifficulty.Core.GameKeys", throwOnError: true)!
+        .GetFields(BindingFlags.Static | BindingFlags.Public)
+        .Where(f => f.IsLiteral)
+        .Select(f => (string)f.GetRawConstantValue()!)
+        .ToList();
+    var zipPath = Path.GetFullPath(Path.Combine(managed, "..", "StreamingAssets", "Modding", "Localizations.zip"));
+    if (!File.Exists(zipPath))
+    {
+        failures.Add("game texts not found: " + zipPath);
+        return;
+    }
+    using var zip = ZipFile.OpenRead(zipPath);
+    var entry = zip.GetEntry("enUS.csv");
+    if (entry == null)
+    {
+        failures.Add("enUS.csv is not in " + zipPath);
+        return;
+    }
+    // An ID is the first cell of its line. A text with line breaks cannot look like one of our keys followed by a comma.
+    using var reader = new StreamReader(entry.Open());
+    var ids = reader.ReadToEnd().Split('\n').Select(line => line.Split(',')[0]).ToHashSet();
+    Console.WriteLine($"game text keys: {keys.Count}");
+    foreach (var key in keys.Where(k => !ids.Contains(k)))
+    {
+        failures.Add("game text key not found: " + key);
     }
 }
 
