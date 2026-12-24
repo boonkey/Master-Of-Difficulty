@@ -119,22 +119,23 @@ public sealed class WeatherTexts
 
     // Title of the later-cycles tile.
     public string SettledTitle(WeatherStats s) =>
-        s.SettledCycle is > 0
-            ? _texts.T("Tile.CycleOnward", s.SettledCycle.Value.ToString(Inv))
-            : _texts.T("Tile.LaterCycles");
+        SettledNumber(s) is { } number ? _texts.T("Tile.CycleOnward", number) : _texts.T("Tile.LaterCycles");
 
     public string SettledTip(WeatherStats s) =>
-        s.SettledCycle is > 0
-            ? _texts.T("Tile.LaterTipCycle", s.SettledCycle.Value.ToString(Inv))
-            : _texts.T("Tile.LaterTip");
+        SettledNumber(s) is { } number ? _texts.T("Tile.LaterTipCycle", number) : _texts.T("Tile.LaterTip");
+
+    private static string? SettledNumber(WeatherStats s) => s.SettledCycle is > 0 ? s.SettledCycle.Value.ToString(Inv) : null;
 
     // What a dry season is: "drought", "badtide" or "60% drought, 40% badtide".
-    public string HazardMix(double badtideShare) => badtideShare switch
+    public string HazardMix(double badtideShare) => MixOf(badtideShare) switch
     {
-        >= 1 - 1e-9 => _texts.T("Mix.Badtide"),
-        <= 1e-9 => _texts.T("Mix.Drought"),
+        (false, _) => _texts.T("Mix.Badtide"),
+        (_, false) => _texts.T("Mix.Drought"),
         _ => _texts.T("Mix.Both", Percent(1 - badtideShare), Percent(badtideShare)),
     };
+
+    // Which hazards a dry season can be, from the share of badtides. Leaves room for rounding.
+    public static (bool Drought, bool Badtide) MixOf(double badtideShare) => (badtideShare < 1 - 1e-9, badtideShare > 1e-9);
 
     // "15 wet | 2.6 dry", or "15 wet" when there is no dry season.
     public string CycleSplit(double wet, double dry) => Wet(wet) + (dry > 0 ? " | " + Dry(dry) : "");
@@ -181,15 +182,11 @@ public sealed class WeatherTexts
     {
         var season = _texts.Plural("Timeline.DryTip", Shown(c.Cycle.HazardAvg),
             c.Cycle.Number.ToString(Inv), Number(c.Cycle.HazardAvg), Day(c.HazardStart));
-        return Possible(c.Cycle).Aggregate(season, (text, hazard) => _texts.T("Format.List", text, HazardTip(hazard.Hazard, hazard.Share)));
+        return c.Cycle.Possible().Aggregate(season, (text, hazard) => _texts.T("Format.List", text, HazardTip(hazard.Hazard, hazard.Share)));
     }
 
     private string HazardTip(Hazard h, HazardShare share) =>
         _texts.PluralRange(KeysOf(h).TimelineTip, share.Min, share.Max, Percent(share.Mass), Range(Span(share)), Occurrences(share, h));
-
-    // The hazards that can happen in a cycle, the drought first.
-    private static IEnumerable<(Hazard Hazard, HazardShare Share)> Possible(Cycle cycle) =>
-        new[] { (Hazard.Drought, cycle.Drought), (Hazard.Badtide, cycle.Badtide) }.Where(hazard => hazard.Item2.Mass > 0);
 
     private static Length Span(HazardShare share) => new(share.Min, share.Max, share.Avg);
 
@@ -225,9 +222,9 @@ public sealed class WeatherTexts
     // Takes effective values (DifficultyRules.Effective). The sentence shown instead of the bars, or null when the chart has bars.
     public string? ChartOff(Hazard h, GameModeValues v) => (h, HasLength: v.Of(h).Duration.Max > 0) switch
     {
-        (Hazard.Drought, true) => v.ChanceForBadtide < 1 || v.CyclesBeforeRandomizingBadtide > 0 ? null : _texts.T("Chart.AllBadtides"),
+        (Hazard.Drought, true) => v.DroughtsHappen ? null : _texts.T("Chart.AllBadtides"),
         (Hazard.Drought, false) => _texts.T("Chart.DroughtsOff"),
-        (_, true) when v.ChanceForBadtide > 0 => null,
+        (_, true) when v.BadtidesHappen => null,
         _ => _texts.T("Chart.BadtidesOff"),
     };
 
@@ -287,7 +284,7 @@ public sealed class WeatherTexts
     public string EarlyLengthsTip(GameModeValues v, WeatherStats s)
     {
         var drought = EarlyLength(Hazard.Drought, s, v.DroughtDuration.Max > 0);
-        var badtide = EarlyLength(Hazard.Badtide, s, v.ChanceForBadtide > 0 && v.BadtideDuration.Max > 0);
+        var badtide = EarlyLength(Hazard.Badtide, s, v.BadtidesHappen && v.BadtideDuration.Max > 0);
         return _texts.T("Format.Sentences", _texts.T("Format.Sentences", drought, badtide), _texts.T("EarlyLengths.Runs"));
     }
 
@@ -298,7 +295,7 @@ public sealed class WeatherTexts
 
     // Rows of the "Reading the timeline" table: the cycles that start within the 300 days shown.
     public IReadOnlyList<HelpRow> HelpRows(WeatherStats s) =>
-        s.Timeline.Where(c => c.Start < WeatherStats.Days).Select(Row).ToList();
+        s.Timeline.Select(Row).ToList();
 
     private HelpRow Row(TimelineCycle c)
     {
@@ -311,7 +308,7 @@ public sealed class WeatherTexts
         return new HelpRow(number, from, days,
             $"{Day(c.HazardStart)} ({Day(c.HazardStartLo)}–{Day(c.HazardStartHi)})",
             Number(cycle.HazardAvg),
-            Possible(cycle).Select(hazard => new HazardText(hazard.Hazard, HazardCell(hazard.Hazard, hazard.Share))).ToList());
+            cycle.Possible().Select(hazard => new HazardText(hazard.Hazard, HazardCell(hazard.Hazard, hazard.Share))).ToList());
     }
 
     private string HazardCell(Hazard h, HazardShare share) =>

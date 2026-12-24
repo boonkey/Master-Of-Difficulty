@@ -46,9 +46,13 @@ public static class DifficultyJson
         }
         var imported = NameIn(root);
         name = imported.Length == 0 ? unnamed : imported;
-        d = new Difficulty(Flag(root, "droughtEnabled") ?? true, Flag(root, "badtideEnabled") ?? true, values);
+        d = DifficultyIn(root, values);
         return true;
     }
+
+    // A switch that is missing counts as on. Only an export can lack one: FileRules refuses such a file.
+    private static Difficulty DifficultyIn(JObject root, GameModeValues values) =>
+        new(Flag(root, "droughtEnabled") ?? true, Flag(root, "badtideEnabled") ?? true, values);
 
     private static bool LooksLikeAnExport(JToken? spec) =>
         spec is JObject
@@ -75,8 +79,7 @@ public static class DifficultyJson
             return false;
         }
         var values = ReadValues(root!, null, out problem);
-        c = new CustomDifficulty(id, NameIn(root!),
-            new Difficulty(Flag(root!, "droughtEnabled")!.Value, Flag(root!, "badtideEnabled")!.Value, values));
+        c = new CustomDifficulty(id, NameIn(root!), DifficultyIn(root!, values));
         return problem.Length == 0;
     }
 

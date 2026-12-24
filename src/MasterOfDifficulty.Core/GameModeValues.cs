@@ -25,6 +25,10 @@ public sealed record GameModeValues
     public float InjuryChance { get; init; }
     public float DemolishableRecoveryRate { get; init; }
 
+    // Whether the hazard comes up at all. A 100% badtide chance still leaves droughts before the first badtide.
+    internal bool DroughtsHappen => ChanceForBadtide < 1 || CyclesBeforeRandomizingBadtide > 0;
+    internal bool BadtidesHappen => ChanceForBadtide > 0;
+
     public HazardValues Of(Hazard hazard) => hazard == Hazard.Drought
         ? new HazardValues(DroughtDuration, DroughtDurationHandicapMultiplier, DroughtDurationHandicapCycles)
         : new HazardValues(BadtideDuration, BadtideDurationHandicapMultiplier, BadtideDurationHandicapCycles);
@@ -44,4 +48,13 @@ public readonly record struct HazardValues(Range<int> Duration, float EarlyMulti
 
 // A player's choice of values plus the two hazard switches. The switches are part of
 // the choice, not of the values: a switched-off hazard is zeroed by DifficultyRules.Effective.
-public sealed record Difficulty(bool DroughtsOn, bool BadtidesOn, GameModeValues Values);
+public sealed record Difficulty(bool DroughtsOn, bool BadtidesOn, GameModeValues Values)
+{
+    // Settings that belong to neither hazard are always on.
+    public bool IsOn(HazardSwitch hazard) => hazard switch
+    {
+        HazardSwitch.Drought => DroughtsOn,
+        HazardSwitch.Badtide => BadtidesOn,
+        _ => true,
+    };
+}

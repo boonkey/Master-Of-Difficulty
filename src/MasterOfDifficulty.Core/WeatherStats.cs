@@ -41,8 +41,8 @@ public sealed class WeatherStats
         _values = values;
         Model = new WeatherModel(values);
         Timeline = BuildTimeline(values.TemperateWeatherDuration, Model);
-        LongestDrought = DroughtsHappen ? values.Of(Hazard.Drought).FullLength.Max : 0;
-        LongestBadtide = BadtidesHappen ? values.Of(Hazard.Badtide).FullLength.Max : 0;
+        LongestDrought = values.DroughtsHappen ? values.Of(Hazard.Drought).FullLength.Max : 0;
+        LongestBadtide = values.BadtidesHappen ? values.Of(Hazard.Badtide).FullLength.Max : 0;
         SettledCycle = FindSettledCycle();
         LongRunShare = WeatherMath.LongRunShare(values);
         SettledHazardAvg = (1 - LongRunShare) * values.Of(Hazard.Drought).FullLength.Avg
@@ -51,9 +51,6 @@ public sealed class WeatherStats
         SafeMin = FirstBadtideCycle is { } cycle ? SafeDays(values, cycle) : null;
         (DroughtStreak, BadtideStreak) = WeatherMath.StreakLimits(values);
     }
-
-    private bool DroughtsHappen => _values.ChanceForBadtide < 1 || _values.CyclesBeforeRandomizingBadtide > 0;
-    private bool BadtidesHappen => _values.ChanceForBadtide > 0;
 
     public WeatherModel Model { get; }
     public IReadOnlyList<TimelineCycle> Timeline { get; }
@@ -74,7 +71,7 @@ public sealed class WeatherStats
     // Long-run share of dry seasons that are badtides.
     public double LongRunShare { get; }
     // First cycle that can have a badtide (the gate plus one, as a long, so it never wraps), its chance, and the length of the 1st badtide.
-    public long? FirstBadtideCycle => BadtidesHappen ? _values.CyclesBeforeRandomizingBadtide + 1L : null;
+    public long? FirstBadtideCycle => _values.BadtidesHappen ? _values.CyclesBeforeRandomizingBadtide + 1L : null;
     public double FirstBadtideChance { get; }
     public Length FirstBadtideLength => Model.LengthOf(Hazard.Badtide, 1);
     // Days before the dry season of the first cycle that can have a badtide (the minimum). Null when badtides never happen.
@@ -132,7 +129,7 @@ public sealed class WeatherStats
         {
             AddFirstFull(full, Hazard.Drought);
         }
-        if (BadtidesHappen)
+        if (_values.BadtidesHappen)
         {
             AddFirstFull(full, Hazard.Badtide);
         }
@@ -179,7 +176,7 @@ public sealed class WeatherStats
     // Shortest and longest dry season of a cycle, over the hazards that can happen in it.
     private static (double Min, double Max) HazardLimits(Cycle cycle)
     {
-        var possible = new[] { cycle.Drought, cycle.Badtide }.Where(share => share.Mass > 0).ToList();
+        var possible = cycle.Possible().Select(hazard => hazard.Share).ToList();
         return (possible.Select(share => share.Min).DefaultIfEmpty(double.PositiveInfinity).Min(),
             possible.Select(share => share.Max).DefaultIfEmpty(0).Max());
     }

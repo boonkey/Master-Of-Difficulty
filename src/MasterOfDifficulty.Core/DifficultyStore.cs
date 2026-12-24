@@ -155,6 +155,8 @@ public sealed class DifficultyStore
         }
     }
 
+    private string IndexPath => Path.Combine(_folder, IndexFile);
+
     private string PathOf(string id) => Path.Combine(_folder, id + ".json");
 
     // Null when the folder cannot be listed. The listing is lazy, so it is fully read here, where a failure can be caught.
@@ -210,14 +212,13 @@ public sealed class DifficultyStore
 
     private StoredIndex ReadIndex()
     {
-        var path = Path.Combine(_folder, IndexFile);
-        if (!File.Exists(path))
+        if (!File.Exists(IndexPath))
         {
             return StoredIndex.Without(IndexStatus.Missing);
         }
         try
         {
-            return ParseIndex(File.ReadAllText(path, Encoding.UTF8))
+            return ParseIndex(File.ReadAllText(IndexPath, Encoding.UTF8))
                 ?? NoIndex(IndexStatus.Damaged, "is not in the expected format; using name order.");
         }
         catch (JsonException e)
@@ -240,12 +241,11 @@ public sealed class DifficultyStore
     private static StoredIndex? ParseIndex(string text)
     {
         var root = JObject.Parse(text);
-        var good = DifficultyJson.IsCurrentSchema(root["schema"])
+        return DifficultyJson.IsCurrentSchema(root["schema"])
             && root["order"] is JArray order
             && order.All(id => id.Type == JTokenType.String)
-            && root["starred"] is { Type: JTokenType.String or JTokenType.Null };
-        return good
-            ? new StoredIndex(IndexStatus.Good, root["order"]!.Select(id => (string)id!).ToList(), (string?)root["starred"])
+            && root["starred"] is { Type: JTokenType.String or JTokenType.Null } starred
+            ? new StoredIndex(IndexStatus.Good, order.Select(id => (string)id!).ToList(), (string?)starred)
             : null;
     }
 
@@ -285,20 +285,19 @@ public sealed class DifficultyStore
         {
             KeepDamagedIndexAside();
         }
-        ReplaceFile(Path.Combine(_folder, IndexFile), text);
+        ReplaceFile(IndexPath, text);
     }
 
     private void KeepDamagedIndexAside()
     {
-        var path = Path.Combine(_folder, IndexFile);
-        if (File.Exists(path))
+        if (File.Exists(IndexPath))
         {
             var target = Path.Combine(_folder, DamagedIndexFile);
             for (var n = 2; File.Exists(target); n++)
             {
                 target = Path.Combine(_folder, $"_index.damaged{n}.json");
             }
-            File.Move(path, target);
+            File.Move(IndexPath, target);
             _log($"Kept the unreadable index as {Path.GetFileName(target)}.");
         }
         _indexStatus = IndexStatus.Missing;

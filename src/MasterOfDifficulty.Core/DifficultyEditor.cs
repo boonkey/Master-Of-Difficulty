@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 
 namespace MasterOfDifficulty.Core;
@@ -13,8 +12,6 @@ public enum ImportResult { Imported, NotAnExport, NotSaved }
 // The caller loads the store before creating the editor.
 public sealed class DifficultyEditor
 {
-    private readonly IReadOnlyList<Entry> _presets;
-    private readonly Entry _default;
     private readonly DifficultyStore _store;
     private readonly Texts _texts;
     private List<Entry> _customs = new();
@@ -22,20 +19,20 @@ public sealed class DifficultyEditor
 
     public DifficultyEditor(IReadOnlyList<Entry> presets, string defaultPresetId, DifficultyStore store, Texts texts)
     {
-        _presets = presets;
+        Presets = presets;
         _store = store;
         _texts = texts;
-        _default = presets.FirstOrDefault(p => p.Id == defaultPresetId)
+        Baseline = presets.FirstOrDefault(p => p.Id == defaultPresetId)
             ?? throw new ArgumentException("The default preset is not among the presets: " + defaultPresetId, nameof(defaultPresetId));
         RefreshCustoms();
         _selectedId = StarredOrDefault.Id;
         Draft = Selected.Saved;
     }
 
-    public IReadOnlyList<Entry> Presets => _presets;
+    public IReadOnlyList<Entry> Presets { get; }
     public IReadOnlyList<Entry> Customs => _customs;
     public Entry Selected => Find(_selectedId)!;
-    public Entry Baseline => _default;
+    public Entry Baseline { get; }
     public Difficulty Draft { get; private set; }
     public bool IsDirty => Draft != Selected.Saved;
     public IReadOnlyList<string> Errors => DifficultyRules.Errors(Draft, _texts);
@@ -46,7 +43,7 @@ public sealed class DifficultyEditor
     public bool CanStart => Errors.Count == 0;
     public string? StarredId => _store.StarredId;
 
-    private Entry StarredOrDefault => (StarredId != null ? Find(StarredId) : null) ?? _default;
+    private Entry StarredOrDefault => (StarredId != null ? Find(StarredId) : null) ?? Baseline;
 
     public event Action? Changed;
 
@@ -146,7 +143,7 @@ public sealed class DifficultyEditor
     // NotAnExport for text that is not a difficulty export; NotSaved when the file could not be written (a toast says so).
     public ImportResult Import(string json)
     {
-        if (!DifficultyJson.TryImport(json, _default.Saved.Values, _texts.T("Name.Imported"), out var name, out var difficulty))
+        if (!DifficultyJson.TryImport(json, Baseline.Saved.Values, _texts.T("Name.Imported"), out var name, out var difficulty))
         {
             return ImportResult.NotAnExport;
         }
@@ -186,7 +183,7 @@ public sealed class DifficultyEditor
         }
         Done(next != null
             ? _texts.T("Toast.Starred", entry.Name)
-            : _texts.T("Toast.Unstarred", _default.Name));
+            : _texts.T("Toast.Unstarred", Baseline.Name));
     }
 
     public string SuggestCopyName() => Names.Unique(_texts.T("Name.CopyOf", Selected.Name), AllNames());
@@ -196,16 +193,14 @@ public sealed class DifficultyEditor
     // Null when the name is fine. When renaming, the selected entry's own name is allowed.
     public string? NameError(string name, bool renaming)
     {
-        var others = renaming
-            ? _presets.Concat(_customs).Where(e => e.Id != _selectedId).Select(e => e.Name)
-            : AllNames();
+        var others = renaming ? AllEntries.Where(e => e.Id != _selectedId).Select(e => e.Name) : AllNames();
         return Names.Error(name, others, _texts);
     }
 
     // False while there are errors; values are then the default preset's, which must not be started.
     public bool TryGetStart(out GameModeValues values, out string? untouchedPresetId)
     {
-        values = CanStart ? DifficultyRules.Effective(Draft) : _default.Saved.Values;
+        values = CanStart ? DifficultyRules.Effective(Draft) : Baseline.Saved.Values;
         untouchedPresetId = CanStart && Selected.IsPreset && !IsDirty ? Selected.Id : null;
         return CanStart;
     }
@@ -274,10 +269,11 @@ public sealed class DifficultyEditor
     private Entry Known(string id) =>
         Find(id) ?? throw new ArgumentException("Unknown difficulty: " + id, nameof(id));
 
-    private Entry? Find(string id) =>
-        _presets.FirstOrDefault(e => e.Id == id) ?? _customs.FirstOrDefault(e => e.Id == id);
+    private IEnumerable<Entry> AllEntries => Presets.Concat(_customs);
 
-    private IEnumerable<string> AllNames() => _presets.Concat(_customs).Select(e => e.Name);
+    private Entry? Find(string id) => AllEntries.FirstOrDefault(e => e.Id == id);
+
+    private IEnumerable<string> AllNames() => AllEntries.Select(e => e.Name);
 
     private void RefreshCustoms() =>
         _customs = _store.Customs.Select(c => new Entry(c.Id, c.Name, false, c.Difficulty)).ToList();

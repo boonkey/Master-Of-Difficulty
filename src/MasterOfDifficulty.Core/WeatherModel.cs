@@ -13,7 +13,13 @@ public readonly record struct Length(double Min, double Max, double Avg);
 // A hazard that cannot happen in the cycle has Mass 0 and zeros everywhere else.
 public sealed record HazardShare(double Mass, double Avg, double Min, double Max, int OccLo, int OccMed, int OccHi);
 
-public sealed record Cycle(int Number, double BadtideChance, HazardShare Drought, HazardShare Badtide, double TemperateAvg, double HazardAvg);
+public sealed record Cycle(int Number, double BadtideChance, HazardShare Drought, HazardShare Badtide, double TemperateAvg, double HazardAvg)
+{
+    // The hazards that can happen in it, the drought first.
+    internal IEnumerable<(Hazard Hazard, HazardShare Share)> Possible() =>
+        new[] { (Hazard: Hazard.Drought, Share: Drought), (Hazard: Hazard.Badtide, Share: Badtide) }
+            .Where(hazard => hazard.Share.Mass > 0);
+}
 
 // When the k-th drought or badtide of the game happens: the share of games that get that far
 // and the cycle at the 10th, 50th and 90th percentile. Null when there is no such cycle.
@@ -47,17 +53,14 @@ public sealed class WeatherModel
     // Length of the k-th drought or badtide of the game (k starts at 1). The early-length ramp counts each hazard on its own.
     public Length LengthOf(Hazard h, int k) => TrackOf(h).LengthOf(k);
 
-    public Occurrence When(Hazard h, int k) => TrackOf(h).When(k);
-
-    // Same, for counts past int range.
-    internal Occurrence When(Hazard h, long k) => TrackOf(h).When(k);
+    public Occurrence When(Hazard h, long k) => TrackOf(h).When(k);
 
     private HazardTrack TrackOf(Hazard h) => h == Hazard.Drought ? _drought : _badtide;
 
     private List<Cycle> Build()
     {
         var cycles = new List<Cycle>();
-        var pasts = new Dictionary<Past, double> { [new Past(0, null, 0)] = 1 };
+        var pasts = new Dictionary<Past, double> { [new Past(0, default, 0)] = 1 };
         double days = 0;
         while (cycles.Count < CycleLimit && !IsEnough(cycles, days))
         {
@@ -70,8 +73,9 @@ public sealed class WeatherModel
         return cycles;
     }
 
-    // One way the game can have gone so far: badtides seen, the last hazard (null before the first) and its run.
-    private readonly record struct Past(int Badtides, Hazard? Last, int Run)
+    // One way the game can have gone so far: badtides seen, the last hazard (default before the first) and its run.
+    // Not nullable: this is a dictionary key, and comparing a nullable enum allocates.
+    private readonly record struct Past(int Badtides, Hazard Last, int Run)
     {
         public Past Then(Hazard hazard) =>
             new(Badtides + (hazard == Hazard.Badtide ? 1 : 0), hazard, hazard == Last ? Run + 1 : 1);
