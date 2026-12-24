@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,Choisir la difficulté,Title of the screen
+MasterOfDifficulty.Header.Crumb,Faction  {0}  ·  Carte  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,Renommer,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,Rétablir,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,Sauv. comme…,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,Sauvegarder comme,Dialog title
+MasterOfDifficulty.Head.Original,Difficulté d’origine,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,Original modifié : « Sauvegarder comme » pour le garder,State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,Sauvegardé,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,Modifications non sauvegardées,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,D’origine,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,Personnalisé,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,Aucune pour l’instant. Choisissez une difficulté et appuyez sur « Nouvelle copie ».,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,"Glissez pour réorganiser, ou Alt + flèches.",
+MasterOfDifficulty.Side.Unreadable,Impossible de lire {0} fichier. Voir Player.log.|Impossible de lire {0} fichiers. Voir Player.log.,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,verrouillé,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,Sélectionnée à l’ouverture de cet écran. Cliquez pour retirer.,Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,Sélectionner à l’ouverture de cet écran,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,Nouvelle copie,Button. Keep short
+MasterOfDifficulty.Side.Delete,Supprimer,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,Importer / exporter,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,Fermer,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,Abandonner,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,Abandonner vos modifications de « {0} » ?,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,Nom,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,Nouvelle difficulté,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,Supprimer la difficulté,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,Supprimer « {0} » ? Son fichier sera effacé. Cette action est irréversible.,{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,Cette difficulté au format JSON. Collez-en une autre ici pour l’importer.,JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,Copier,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,Copié.,
+MasterOfDifficulty.Dialog.ImportPasted,Importer,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,Ce n’est pas une difficulté exportée.,Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,Impossible de sauvegarder la difficulté importée.,Error under the import box
+MasterOfDifficulty.Name.Empty,Donnez-lui un nom.,Error under the name box
+MasterOfDifficulty.Name.Taken,Ce nom est déjà pris.,Error under the name box
+MasterOfDifficulty.Name.CopyOf,Copie de {0},Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0} (perso),Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,Importée,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,Sauvegardé.,Short message
+MasterOfDifficulty.Toast.SavedAs,Sauvegardée sous « {0} ». {1} reste inchangée.,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,« {0} » créée.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,Renommée en « {0} ».,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,« {0} » supprimée.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,« {0} » importée.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,« {0} » sera sélectionnée à l’ouverture de cet écran.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,Aucune difficulté favorite : l’écran s’ouvre sur {0}.,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,Échec de la sauvegarde. Vos modifications sont toujours là.,
+MasterOfDifficulty.Toast.ChangeFailed,Impossible de sauvegarder la modification.,
+MasterOfDifficulty.Group.Weather,Météo,Heading above a group of settings
+MasterOfDifficulty.Group.Population,Population,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,Ressources,Heading above a group of settings
+MasterOfDifficulty.Group.Other,Autres,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,Météo tempérée (jours),Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,Durée de la sécheresse (jours),Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,Durée de la 1re sécheresse,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,Sécheresses avant durée pleine,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,Cycles avant les infections possibles,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,Possibilité d’infection des eaux,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,Durée de l’infection (jours),Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,Durée de la 1re infection,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,Infections avant durée pleine,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,Avancement de l’âge adulte,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,Avancement de l’enfance,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,Récupéré à la démolition,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,"Durée de la 1re sécheresse de la partie, en part de la durée pleine.",Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,"On compte les sécheresses, pas les cycles : avec 5, elles s’allongent peu à peu et la 6e a la durée pleine. Les infections des eaux ne comptent pas.",Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,La possibilité de départ pour chaque saison sèche. Le jeu la relève ou l’abaisse pour briser les longues séries d’un même temps (voir « Astuce » près de la frise).,Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,"Durée de la 1re infection de la partie, en part de la durée pleine, même si elle arrive tard.",Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,"On compte les infections, pas les cycles : avec 5, elles s’allongent peu à peu et la 6e a la durée pleine. Les sécheresses ne comptent pas.",Tooltip
+MasterOfDifficulty.Error.MinAboveMax,{0} : le min dépasse le max,{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,Météo tempérée,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,Durée de la sécheresse,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,Durée de l’infection,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,{0} %,A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0} j,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,"{0}, {1}",Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0} {1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,bloc|blocs,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,jour|jours,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,{0}re|{0}e,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,{0}re|{0}e,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0} sécheresse,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}–{1} sécheresse,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0} infection,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}–{1} infection,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,Profondeur d’eau pour tenir les périodes sèches (bassin 3×3),Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0} bloc|{0} blocs,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,Premier cycle,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,Cycles suivants,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,À partir du cycle {0},Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,Jours minimum avant infection,Title of a tile
+MasterOfDifficulty.Tile.Never,Jamais,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,Aucune saison sèche.,
+MasterOfDifficulty.Tile.LongestDrought,Plus longue sécheresse : {0} jour.|Plus longue sécheresse : {0} jours.,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,Plus longue sécheresse : {0} jour (infection {1}).|Plus longue sécheresse : {0} jours (infection {1}).,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,Plus longue infection : {0} jour.|Plus longue infection : {0} jours.,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,Plus longue infection : {0} jour (sécheresse {1}).|Plus longue infection : {0} jours (sécheresse {1}).,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,"Météo à durée pleine, moyenne à long terme.",Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,"Météo à durée pleine, moyenne à long terme. 9 parties sur 10 y sont au cycle {0} : sécheresses et infections comptent chacune leurs occurrences.",Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,{0} en eau,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,{0} à sec,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,Saison sèche : {0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,La première dure {0} jour. {1} de chances au cycle {2}.|La première dure {0} jours. {1} de chances au cycle {2}.,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,sécheresse,What a dry season is
+MasterOfDifficulty.Mix.Badtide,infection,What a dry season is
+MasterOfDifficulty.Mix.Both,"{0} sécheresse, {1} infection",What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,Comme {0},{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0} : {1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,"{0} : {1} en eau, {2} à sec",{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0} : {1} jour|{0} : {1} jours,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0} : jamais,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,"Météo prévue, 300 premiers jours",
+MasterOfDifficulty.Timeline.Temperate,Tempérée,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,Astuce,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,Comment le jeu brise les séries météo,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,Comment lire la frise,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50 jours,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50 jours >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,Jour 1,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,Cycle {0},{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,"Débuts possibles : saison sèche (orange), prochaine météo tempérée (vert)",
+MasterOfDifficulty.Timeline.TemperateTip,Cycle {0} tempéré : {1} jour dès le jour {2} environ|Cycle {0} tempéré : {1} jours dès le jour {2} environ,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,"Cycle {0}, saison sèche : {1} jour dès le jour {2} environ|Cycle {0}, saison sèche : {1} jours dès le jour {2} environ",[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,"{0} sécheresse, {1} jour ({2})|{0} sécheresse, {1} jours ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,"{0} infection, {1} jour ({2})|{0} infection, {1} jours ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,"Durée de chaque sécheresse : 1re, 2e, 3e…",
+MasterOfDifficulty.Chart.BadtideHeading,"Durée de chaque infection, par cycle au plus tôt",
+MasterOfDifficulty.Chart.AllBadtides,"Chaque saison sèche est une infection, il n’y a donc pas de sécheresse.",
+MasterOfDifficulty.Chart.DroughtsOff,Les sécheresses sont désactivées.,
+MasterOfDifficulty.Chart.BadtidesOff,Les infections des eaux sont désactivées.,
+MasterOfDifficulty.Chart.BarTip,"{0} : {1} jour, {2}|{0} : {1} jours, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,rarement en {0} cycles,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,"dans certaines parties, dès le cycle {0} environ",Continues Chart.BarTip
+MasterOfDifficulty.When.At,au cycle {0},Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,"souvent au cycle {0}, la plupart des parties entre {1} et {2}",Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,Les infections sont désactivées : chaque saison sèche est une sécheresse et cette règle ne joue jamais.,
+MasterOfDifficulty.Streak.Certain,La possibilité est de 100 % : chaque saison sèche est une infection.,
+MasterOfDifficulty.Streak.CertainFrom,"La possibilité est de 100 % : dès le cycle {0}, chaque saison sèche est une infection.",{0} cycle number
+MasterOfDifficulty.Streak.Gate,"Le cycle {0}, le premier à pouvoir avoir une infection, suit {1} sécheresse d’affilée : {2} de chances d’infection.|Le cycle {0}, le premier à pouvoir avoir une infection, suit {1} sécheresses d’affilée : {2} de chances d’infection.",[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,"Le cycle {0}, le premier à pouvoir avoir une infection, suit {1} sécheresse d’affilée : {2} de chances d’infection, pas {3}.|Le cycle {0}, le premier à pouvoir avoir une infection, suit {1} sécheresses d’affilée : {2} de chances d’infection, pas {3}.",[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,"Après {0} sécheresse d’affilée, la possibilité d’une autre est divisée par deux.|Après {0} sécheresses d’affilée, la possibilité d’une autre est divisée par deux.",[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,"Après {0} infection d’affilée, la possibilité d’une autre est divisée par deux.|Après {0} infections d’affilée, la possibilité d’une autre est divisée par deux.",[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,Une sécheresse est toujours suivie d’une infection.,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,Une infection est toujours suivie d’une sécheresse.,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,"Après {0} d’affilée, la suivante est toujours une infection.",[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,"Après {0} d’affilée, la suivante est toujours une sécheresse.",[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,"À long terme, environ {0} des saisons sèches sont des infections.",{0} percentage
+MasterOfDifficulty.Streak.Setting,"Avec « Cycles avant les infections possibles » à {0} ou plus, ce premier cycle possible est à coup sûr une infection.",Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,"« Durée de la 1re sécheresse » vaut pour la 1re sécheresse de la partie, puis chacune s’allonge jusqu’à la durée pleine.",Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,"« Durée de la 1re sécheresse » vaut pour la 1re sécheresse de la partie ({0} ici), puis chacune s’allonge jusqu’à la durée pleine.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,"Les infections ont leur propre compte : la 1re est courte, même si elle arrive tard.",
+MasterOfDifficulty.EarlyLengths.BadtideHere,"Les infections ont leur propre compte : la 1re est courte ({0} ici), même si elle arrive tard.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,Une série d’infections ne rapproche pas les sécheresses de leur durée pleine.,
+MasterOfDifficulty.Tip.Title,Astuce : le jeu brise les longues séries,Dialog title
+MasterOfDifficulty.Tip.Intro,"« Possibilité d’infection des eaux » n’est que le point de départ. Avant chaque saison sèche, le jeu regarde combien de fois le même danger s’est suivi. Si un de plus rendait cette série probable à moins de 5 %, il divise par deux la possibilité d’un autre. Sous 2,5 %, il l’exclut. Les sécheresses d’avant les infections possibles comptent dans la série.",Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,Avec cette difficulté,Heading
+MasterOfDifficulty.Tip.EarlyLengths,Les durées de début comptent chaque danger à part,Heading
+MasterOfDifficulty.Help.Title,Lire la frise,Dialog title
+MasterOfDifficulty.Help.Cycle,"Chaque cycle commence par une période [temperate] tempérée, suivie d’une saison sèche. Les blocs ont leur durée moyenne : leurs bords sont les jours de changement attendus.",[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,"Une saison sèche est [drought] orange quand ce ne peut être qu’une sécheresse, [badtide] rouge quand ce ne peut être qu’une infection, et [mix] rayée quand ce peut être l’une ou l’autre. Survolez-la pour voir les possibilités. C’est la vraie possibilité pour ce cycle, après la règle des séries du jeu (voir « Astuce »).",The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,"Les premières sécheresses et infections sont plus courtes. Chaque danger a son compte : « 3e sécheresse » est la troisième sécheresse de la partie, quel que soit le nombre d’infections entre-temps. Une fois les infections possibles, les sécheresses atteignent leur durée pleine plus tard que le numéro du cycle ne le laisse penser.",
+MasterOfDifficulty.Help.Lines,Les traits fins sous la barre vont du premier au dernier jour où la saison pourrait commencer. Ils s’élargissent à mesure que les durées aléatoires s’additionnent.,
+MasterOfDifficulty.Help.Hover,"Survolez un bloc pour ses chiffres, ou voyez tous les cycles ci-dessous. Les jours sont des jours de jeu, à partir du jour 1. Les durées et le rang de la sécheresse sont ceux que voient la plupart des parties à ce cycle.",
+MasterOfDifficulty.Table.Cycle,Cycle,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,Tempérée dès,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,Jours,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,Saison sèche dès (plage),Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,Jours moy.,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,Sécheresse / infection,Column heading
+MasterOfDifficulty.Table.NoDry,Pas de saison sèche ce cycle,
+MasterOfDifficulty.Table.Hazard,{0} · {1} ({2}),{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
