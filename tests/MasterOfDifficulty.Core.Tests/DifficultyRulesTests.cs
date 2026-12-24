@@ -12,7 +12,7 @@ public class DifficultyRulesTests
     public void DroughtsOffZeroesThree()
     {
         var effective = DifficultyRules.Effective(new Difficulty(false, true, Presets.Normal));
-        Assert.Equal(new IntRange(0, 0), effective.DroughtDuration);
+        Assert.Equal(new Range<int>(0, 0), effective.DroughtDuration);
         Assert.Equal(0f, effective.DroughtDurationHandicapMultiplier);
         Assert.Equal(0, effective.DroughtDurationHandicapCycles);
         Assert.Equal(1f, effective.ChanceForBadtide);
@@ -22,7 +22,7 @@ public class DifficultyRulesTests
     public void BadtidesOffZeroesFive()
     {
         var effective = DifficultyRules.Effective(new Difficulty(true, false, Presets.Normal));
-        Assert.Equal(new IntRange(0, 0), effective.BadtideDuration);
+        Assert.Equal(new Range<int>(0, 0), effective.BadtideDuration);
         Assert.Equal(0f, effective.BadtideDurationHandicapMultiplier);
         Assert.Equal(0, effective.BadtideDurationHandicapCycles);
         Assert.Equal(0, effective.CyclesBeforeRandomizingBadtide);
@@ -34,8 +34,8 @@ public class DifficultyRulesTests
     {
         var effective = DifficultyRules.Effective(new Difficulty(false, false, Presets.Normal));
         Assert.Equal(0f, effective.ChanceForBadtide);
-        Assert.Equal(new IntRange(0, 0), effective.DroughtDuration);
-        Assert.Equal(new IntRange(0, 0), effective.BadtideDuration);
+        Assert.Equal(new Range<int>(0, 0), effective.DroughtDuration);
+        Assert.Equal(new Range<int>(0, 0), effective.BadtideDuration);
     }
 
     [Fact]
@@ -43,11 +43,11 @@ public class DifficultyRulesTests
     {
         var values = Presets.Normal with
         {
-            AdultAgeProgress = new FloatRange(0.8f, 0.2f),
-            ChildAgeProgress = new FloatRange(0.9f, 0.1f),
-            TemperateWeatherDuration = new IntRange(20, 10),
-            DroughtDuration = new IntRange(20, 10),
-            BadtideDuration = new IntRange(20, 10),
+            AdultAgeProgress = new Range<float>(0.8f, 0.2f),
+            ChildAgeProgress = new Range<float>(0.9f, 0.1f),
+            TemperateWeatherDuration = new Range<int>(20, 10),
+            DroughtDuration = new Range<int>(20, 10),
+            BadtideDuration = new Range<int>(20, 10),
         };
         var errors = DifficultyRules.Errors(On(values), TestTexts.English);
         Assert.Equal(
@@ -67,11 +67,11 @@ public class DifficultyRulesTests
     {
         var values = Presets.Normal with
         {
-            TemperateWeatherDuration = new IntRange(12, 12),
-            DroughtDuration = new IntRange(7, 7),
-            BadtideDuration = new IntRange(5, 5),
-            AdultAgeProgress = new FloatRange(0.5f, 0.5f),
-            ChildAgeProgress = new FloatRange(0.5f, 0.5f),
+            TemperateWeatherDuration = new Range<int>(12, 12),
+            DroughtDuration = new Range<int>(7, 7),
+            BadtideDuration = new Range<int>(5, 5),
+            AdultAgeProgress = new Range<float>(0.5f, 0.5f),
+            ChildAgeProgress = new Range<float>(0.5f, 0.5f),
         };
         Assert.Empty(DifficultyRules.Errors(On(values), TestTexts.English));
     }
@@ -79,10 +79,10 @@ public class DifficultyRulesTests
     [Fact]
     public void SwitchedOffRangeIsNotAnError()
     {
-        var noDroughts = Presets.Normal with { DroughtDuration = new IntRange(20, 10) };
+        var noDroughts = Presets.Normal with { DroughtDuration = new Range<int>(20, 10) };
         Assert.Empty(DifficultyRules.Errors(new Difficulty(false, true, noDroughts), TestTexts.English));
 
-        var noBadtides = Presets.Normal with { BadtideDuration = new IntRange(20, 10) };
+        var noBadtides = Presets.Normal with { BadtideDuration = new Range<int>(20, 10) };
         Assert.Empty(DifficultyRules.Errors(new Difficulty(true, false, noBadtides), TestTexts.English));
     }
 
@@ -92,27 +92,27 @@ public class DifficultyRulesTests
         var extreme = Presets.Normal with
         {
             StartingAdults = -3,
-            AdultAgeProgress = new FloatRange(-1f, 7f),
+            AdultAgeProgress = new Range<float>(-1f, 7f),
             StartingChildren = 999,
-            ChildAgeProgress = new FloatRange(-0.5f, 2f),
+            ChildAgeProgress = new Range<float>(-0.5f, 2f),
             FoodConsumption = 0.01f,
             WaterConsumption = 50f,
             StartingFood = -10,
             StartingWater = 2_000_000,
-            TemperateWeatherDuration = new IntRange(-2, 5),
+            TemperateWeatherDuration = new Range<int>(-2, 5),
             InjuryChance = 20f,
             DemolishableRecoveryRate = 3f,
         };
         var clamped = DifficultyRules.Clamp(extreme);
         Assert.Equal(1, clamped.StartingAdults);
-        Assert.Equal(new FloatRange(0f, 1f), clamped.AdultAgeProgress);
+        Assert.Equal(new Range<float>(0f, 1f), clamped.AdultAgeProgress);
         Assert.Equal(250, clamped.StartingChildren);
-        Assert.Equal(new FloatRange(0f, 1f), clamped.ChildAgeProgress);
+        Assert.Equal(new Range<float>(0f, 1f), clamped.ChildAgeProgress);
         Assert.Equal(0.1f, clamped.FoodConsumption);
         Assert.Equal(10f, clamped.WaterConsumption);
         Assert.Equal(0, clamped.StartingFood);
         Assert.Equal(999999, clamped.StartingWater);
-        Assert.Equal(new IntRange(3, 5), clamped.TemperateWeatherDuration);
+        Assert.Equal(new Range<int>(3, 5), clamped.TemperateWeatherDuration);
         Assert.Equal(10f, clamped.InjuryChance);
         Assert.Equal(1f, clamped.DemolishableRecoveryRate);
     }
@@ -120,20 +120,20 @@ public class DifficultyRulesTests
     private static GameModeValues Everywhere(int whole, float fraction) => new()
     {
         StartingAdults = whole,
-        AdultAgeProgress = new FloatRange(fraction, fraction),
+        AdultAgeProgress = new Range<float>(fraction, fraction),
         StartingChildren = whole,
-        ChildAgeProgress = new FloatRange(fraction, fraction),
+        ChildAgeProgress = new Range<float>(fraction, fraction),
         FoodConsumption = fraction,
         WaterConsumption = fraction,
         StartingFood = whole,
         StartingWater = whole,
-        TemperateWeatherDuration = new IntRange(whole, whole),
-        DroughtDuration = new IntRange(whole, whole),
+        TemperateWeatherDuration = new Range<int>(whole, whole),
+        DroughtDuration = new Range<int>(whole, whole),
         DroughtDurationHandicapMultiplier = fraction,
         DroughtDurationHandicapCycles = whole,
         CyclesBeforeRandomizingBadtide = whole,
         ChanceForBadtide = fraction,
-        BadtideDuration = new IntRange(whole, whole),
+        BadtideDuration = new Range<int>(whole, whole),
         BadtideDurationHandicapMultiplier = fraction,
         BadtideDurationHandicapCycles = whole,
         InjuryChance = fraction,
@@ -145,7 +145,7 @@ public class DifficultyRulesTests
         StartingAdults = 1,
         FoodConsumption = 0.1f,
         WaterConsumption = 0.1f,
-        TemperateWeatherDuration = new IntRange(3, 3),
+        TemperateWeatherDuration = new Range<int>(3, 3),
     };
 
     private static readonly GameModeValues Highest = Everywhere(int.MaxValue, 1f) with
@@ -180,8 +180,8 @@ public class DifficultyRulesTests
     public void ClampLeavesAnInvertedRangeAlone()
     {
         // Min above max is a problem the screen reports, not something to repair silently.
-        var inverted = Presets.Normal with { DroughtDuration = new IntRange(20, 10) };
-        Assert.Equal(new IntRange(20, 10), DifficultyRules.Clamp(inverted).DroughtDuration);
+        var inverted = Presets.Normal with { DroughtDuration = new Range<int>(20, 10) };
+        Assert.Equal(new Range<int>(20, 10), DifficultyRules.Clamp(inverted).DroughtDuration);
     }
 
     [Fact]
@@ -189,7 +189,7 @@ public class DifficultyRulesTests
     {
         var broken = Presets.Normal with
         {
-            AdultAgeProgress = new FloatRange(float.NaN, 0.7f),
+            AdultAgeProgress = new Range<float>(float.NaN, 0.7f),
             FoodConsumption = float.NaN,
             InjuryChance = float.NaN,
             DemolishableRecoveryRate = float.NaN,

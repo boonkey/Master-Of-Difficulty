@@ -154,7 +154,7 @@ public class WeatherSimulationTests
         }
 
         // The ordinal counts hazards of this kind only (1 = the first drought of the game).
-        private int Duration(IntRange range, float handicapMultiplier, int handicapCycles, int ordinal)
+        private int Duration(Range<int> range, float handicapMultiplier, int handicapCycles, int ordinal)
         {
             float multiplier = 1f;
             if (handicapCycles > 0f)

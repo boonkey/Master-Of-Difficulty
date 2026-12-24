@@ -186,8 +186,8 @@ public class WeatherGoldenTests
     {
         int Int(string key) => e.GetProperty(key).GetInt32();
         float Float(string key) => (float)e.GetProperty(key).GetDouble();
-        IntRange Ints(string key) => new(e.GetProperty(key).GetProperty("Min").GetInt32(), e.GetProperty(key).GetProperty("Max").GetInt32());
-        FloatRange Floats(string key) => new((float)e.GetProperty(key).GetProperty("Min").GetDouble(), (float)e.GetProperty(key).GetProperty("Max").GetDouble());
+        Range<int> Ints(string key) => new(e.GetProperty(key).GetProperty("Min").GetInt32(), e.GetProperty(key).GetProperty("Max").GetInt32());
+        Range<float> Floats(string key) => new((float)e.GetProperty(key).GetProperty("Min").GetDouble(), (float)e.GetProperty(key).GetProperty("Max").GetDouble());
         return new GameModeValues
         {
             StartingAdults = Int("StartingAdults"),

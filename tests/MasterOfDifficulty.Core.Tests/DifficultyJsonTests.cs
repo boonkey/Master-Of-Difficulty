@@ -38,7 +38,7 @@ public class DifficultyJsonTests
         var json = DifficultyJson.ToFile(c);
         Assert.True(DifficultyJson.TryReadFile("id1", json, out var back, out var problem), problem);
         Assert.Equal(c, back);
-        Assert.Equal(new IntRange(5, 9), back.Difficulty.Values.DroughtDuration);
+        Assert.Equal(new Range<int>(5, 9), back.Difficulty.Values.DroughtDuration);
     }
 
     [Theory]
@@ -97,7 +97,7 @@ public class DifficultyJsonTests
         Assert.True(d.DroughtsOn);
         Assert.True(d.BadtidesOn);
         Assert.Equal(7, d.Values.StartingAdults);
-        Assert.Equal(new IntRange(10, 17), d.Values.TemperateWeatherDuration);
+        Assert.Equal(new Range<int>(10, 17), d.Values.TemperateWeatherDuration);
         Assert.Equal(Presets.Normal.StartingFood, d.Values.StartingFood);
     }
 
@@ -122,7 +122,7 @@ public class DifficultyJsonTests
     [Fact]
     public void ImportKeepsMinAboveMaxAsAnError()
     {
-        var v = Presets.Normal with { DroughtDuration = new IntRange(9, 5) };
+        var v = Presets.Normal with { DroughtDuration = new Range<int>(9, 5) };
         var json = DifficultyJson.Export("X", new Difficulty(true, true, v));
         Assert.True(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out _, out var d));
         Assert.NotEmpty(DifficultyRules.Errors(d, TestTexts.English));

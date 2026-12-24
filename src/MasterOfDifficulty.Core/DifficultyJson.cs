@@ -185,7 +185,7 @@ public static class DifficultyJson
         w.WriteRawValue(ShortestText(value));
     }
 
-    private static void Range(JsonWriter w, string key, IntRange r)
+    private static void Range(JsonWriter w, string key, Range<int> r)
     {
         w.WritePropertyName(key);
         w.WriteStartObject();
@@ -194,7 +194,7 @@ public static class DifficultyJson
         w.WriteEndObject();
     }
 
-    private static void Range(JsonWriter w, string key, FloatRange r)
+    private static void Range(JsonWriter w, string key, Range<float> r)
     {
         w.WritePropertyName(key);
         w.WriteStartObject();
@@ -259,16 +259,16 @@ public static class DifficultyJson
             };
         }
 
-        private IntRange IntPair(JObject parent, string key, IntRange fallback)
+        private Range<int> IntPair(JObject parent, string key, Range<int> fallback)
         {
             var o = Object(parent, key);
-            return o == null ? fallback : new IntRange(Int(o, "Min", fallback.Min, key), Int(o, "Max", fallback.Max, key));
+            return o == null ? fallback : new Range<int>(Int(o, "Min", fallback.Min, key), Int(o, "Max", fallback.Max, key));
         }
 
-        private FloatRange FloatPair(JObject parent, string key, FloatRange fallback)
+        private Range<float> FloatPair(JObject parent, string key, Range<float> fallback)
         {
             var o = Object(parent, key);
-            return o == null ? fallback : new FloatRange(Float(o, "Min", fallback.Min, key), Float(o, "Max", fallback.Max, key));
+            return o == null ? fallback : new Range<float>(Float(o, "Min", fallback.Min, key), Float(o, "Max", fallback.Max, key));
         }
 
         // Null when absent (a problem too, if there is no fallback) or not an object.

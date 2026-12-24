@@ -42,20 +42,20 @@ internal static class GameModeMapper
     public static GameModeValues FromSpec(GameModeSpec s) => new()
     {
         StartingAdults = s.StartingAdults,
-        AdultAgeProgress = new FloatRange(s.AdultAgeProgress.Min, s.AdultAgeProgress.Max),
+        AdultAgeProgress = ToRange(s.AdultAgeProgress),
         StartingChildren = s.StartingChildren,
-        ChildAgeProgress = new FloatRange(s.ChildAgeProgress.Min, s.ChildAgeProgress.Max),
+        ChildAgeProgress = ToRange(s.ChildAgeProgress),
         FoodConsumption = s.FoodConsumption,
         WaterConsumption = s.WaterConsumption,
         StartingFood = s.StartingFood,
         StartingWater = s.StartingWater,
-        TemperateWeatherDuration = new IntRange(s.TemperateWeatherDuration.Min, s.TemperateWeatherDuration.Max),
-        DroughtDuration = new IntRange(s.DroughtDuration.Min, s.DroughtDuration.Max),
+        TemperateWeatherDuration = ToRange(s.TemperateWeatherDuration),
+        DroughtDuration = ToRange(s.DroughtDuration),
         DroughtDurationHandicapMultiplier = s.DroughtDurationHandicapMultiplier,
         DroughtDurationHandicapCycles = s.DroughtDurationHandicapCycles,
         CyclesBeforeRandomizingBadtide = s.CyclesBeforeRandomizingBadtide,
         ChanceForBadtide = s.ChanceForBadtide,
-        BadtideDuration = new IntRange(s.BadtideDuration.Min, s.BadtideDuration.Max),
+        BadtideDuration = ToRange(s.BadtideDuration),
         BadtideDurationHandicapMultiplier = s.BadtideDurationHandicapMultiplier,
         BadtideDurationHandicapCycles = s.BadtideDurationHandicapCycles,
         InjuryChance = s.InjuryChance,
@@ -66,23 +66,27 @@ internal static class GameModeMapper
     public static GameModeSpec ToSpec(GameModeValues v) => new()
     {
         StartingAdults = v.StartingAdults,
-        AdultAgeProgress = new MinMaxSpec<float> { Min = v.AdultAgeProgress.Min, Max = v.AdultAgeProgress.Max },
+        AdultAgeProgress = ToMinMax(v.AdultAgeProgress),
         StartingChildren = v.StartingChildren,
-        ChildAgeProgress = new MinMaxSpec<float> { Min = v.ChildAgeProgress.Min, Max = v.ChildAgeProgress.Max },
+        ChildAgeProgress = ToMinMax(v.ChildAgeProgress),
         FoodConsumption = v.FoodConsumption,
         WaterConsumption = v.WaterConsumption,
         StartingFood = v.StartingFood,
         StartingWater = v.StartingWater,
-        TemperateWeatherDuration = new MinMaxSpec<int> { Min = v.TemperateWeatherDuration.Min, Max = v.TemperateWeatherDuration.Max },
-        DroughtDuration = new MinMaxSpec<int> { Min = v.DroughtDuration.Min, Max = v.DroughtDuration.Max },
+        TemperateWeatherDuration = ToMinMax(v.TemperateWeatherDuration),
+        DroughtDuration = ToMinMax(v.DroughtDuration),
         DroughtDurationHandicapMultiplier = v.DroughtDurationHandicapMultiplier,
         DroughtDurationHandicapCycles = v.DroughtDurationHandicapCycles,
         CyclesBeforeRandomizingBadtide = v.CyclesBeforeRandomizingBadtide,
         ChanceForBadtide = v.ChanceForBadtide,
-        BadtideDuration = new MinMaxSpec<int> { Min = v.BadtideDuration.Min, Max = v.BadtideDuration.Max },
+        BadtideDuration = ToMinMax(v.BadtideDuration),
         BadtideDurationHandicapMultiplier = v.BadtideDurationHandicapMultiplier,
         BadtideDurationHandicapCycles = v.BadtideDurationHandicapCycles,
         InjuryChance = v.InjuryChance,
         DemolishableRecoveryRate = v.DemolishableRecoveryRate,
     };
+
+    private static Range<T> ToRange<T>(MinMaxSpec<T> spec) => new(spec.Min, spec.Max);
+
+    private static MinMaxSpec<T> ToMinMax<T>(Range<T> range) => new() { Min = range.Min, Max = range.Max };
 }

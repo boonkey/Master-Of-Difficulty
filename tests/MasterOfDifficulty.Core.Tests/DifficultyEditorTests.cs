@@ -244,7 +244,7 @@ public sealed class DifficultyEditorTests : IDisposable
         Assert.True(e.SaveAs("Broken"));
 
         Assert.Equal("Broken", e.Selected.Name);
-        Assert.Equal(new IntRange(20, 10), e.Selected.Saved.Values.DroughtDuration);
+        Assert.Equal(new Range<int>(20, 10), e.Selected.Saved.Values.DroughtDuration);
     }
 
     [Fact]
@@ -449,7 +449,7 @@ public sealed class DifficultyEditorTests : IDisposable
         Assert.True(e.TryGetStart(out var values, out var id));
         Assert.Null(id);
         Assert.Equal(DifficultyRules.Effective(e.Draft), values);
-        Assert.Equal(new IntRange(0, 0), values.DroughtDuration);
+        Assert.Equal(new Range<int>(0, 0), values.DroughtDuration);
         Assert.Equal(1f, values.ChanceForBadtide);
     }
 

@@ -14,7 +14,7 @@ public static class DifficultyRules
         {
             v = v with
             {
-                DroughtDuration = new IntRange(0, 0),
+                DroughtDuration = new Range<int>(0, 0),
                 DroughtDurationHandicapMultiplier = 0f,
                 DroughtDurationHandicapCycles = 0,
             };
@@ -24,7 +24,7 @@ public static class DifficultyRules
             v = v with
             {
                 CyclesBeforeRandomizingBadtide = 0,
-                BadtideDuration = new IntRange(0, 0),
+                BadtideDuration = new Range<int>(0, 0),
                 BadtideDurationHandicapMultiplier = 0f,
                 BadtideDurationHandicapCycles = 0,
                 ChanceForBadtide = 0f,
@@ -95,7 +95,7 @@ public static class DifficultyRules
         return Math.Clamp(value, input.Min, input.Max);
     }
 
-    private static IntRange ClampIntRange(IntRange range, string key) =>
+    private static Range<int> ClampIntRange(Range<int> range, string key) =>
         new(ClampInt(range.Min, "Min" + key), ClampInt(range.Max, "Max" + key));
 
     // Stored fractions are compared with their percent limits. NaN counts as the minimum.
@@ -110,7 +110,7 @@ public static class DifficultyRules
         return Math.Clamp(value, min, InputCatalog.Fraction(input.Max));
     }
 
-    private static FloatRange ClampFractionRange(FloatRange range, string key) =>
+    private static Range<float> ClampFractionRange(Range<float> range, string key) =>
         new(ClampFraction(range.Min, "Min" + key), ClampFraction(range.Max, "Max" + key));
 
     private sealed record Problem(string LabelKey, string MinName, string MaxName);

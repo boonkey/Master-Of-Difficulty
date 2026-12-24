@@ -137,7 +137,7 @@ public static class InputCatalog
 
     private static IEnumerable<InputDef> IntRangeInputs(string key, string labelKey, InputGroup group, int column,
         int min, int max, HazardSwitch hazardSwitch, string? tipKey,
-        Func<GameModeValues, IntRange> getRange, Func<GameModeValues, IntRange, GameModeValues> setRange)
+        Func<GameModeValues, Range<int>> getRange, Func<GameModeValues, Range<int>, GameModeValues> setRange)
     {
         yield return new InputDef("Min" + key, key, labelKey, tipKey, group, column, hazardSwitch, false, min, max,
             v => getRange(v).Min, (v, x) => setRange(v, getRange(v) with { Min = x }));
@@ -146,7 +146,7 @@ public static class InputCatalog
     }
 
     private static IEnumerable<InputDef> PercentRangeInputs(string key, string labelKey, InputGroup group, int column,
-        Func<GameModeValues, FloatRange> getRange, Func<GameModeValues, FloatRange, GameModeValues> setRange)
+        Func<GameModeValues, Range<float>> getRange, Func<GameModeValues, Range<float>, GameModeValues> setRange)
     {
         yield return new InputDef("Min" + key, key, labelKey, null, group, column, HazardSwitch.None, true, 0, 100,
             v => ToPercent(getRange(v).Min), (v, x) => setRange(v, getRange(v) with { Min = Fraction(x) }));

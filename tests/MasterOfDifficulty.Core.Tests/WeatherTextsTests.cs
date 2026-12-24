@@ -199,7 +199,7 @@ public class WeatherTextsTests
     private static readonly GameModeValues NoBadtides = Presets.Normal with
     {
         CyclesBeforeRandomizingBadtide = 0,
-        BadtideDuration = new IntRange(0, 0),
+        BadtideDuration = new Range<int>(0, 0),
         BadtideDurationHandicapMultiplier = 0,
         BadtideDurationHandicapCycles = 0,
         ChanceForBadtide = 0,
@@ -299,9 +299,9 @@ public class WeatherTextsTests
 
     private static WeatherStats DroughtsOf(int min, int max) => WeatherStats.For(Presets.Normal with
     {
-        DroughtDuration = new IntRange(min, max),
+        DroughtDuration = new Range<int>(min, max),
         DroughtDurationHandicapCycles = 0,
-        BadtideDuration = new IntRange(0, 0),
+        BadtideDuration = new Range<int>(0, 0),
         ChanceForBadtide = 0f,
     });
 
@@ -355,8 +355,8 @@ public class WeatherTextsTests
     {
         var huge = Presets.Normal with
         {
-            DroughtDuration = new IntRange(2_000_000_000, int.MaxValue),
-            BadtideDuration = new IntRange(2_000_000_000, int.MaxValue),
+            DroughtDuration = new Range<int>(2_000_000_000, int.MaxValue),
+            BadtideDuration = new Range<int>(2_000_000_000, int.MaxValue),
         };
         var stats = WeatherStats.For(huge);
         var text = Weather.LongestDry(stats);
@@ -401,8 +401,8 @@ public class WeatherTextsTests
     {
         int Int(string key) => e.GetProperty(key).GetInt32();
         float Float(string key) => (float)e.GetProperty(key).GetDouble();
-        IntRange Ints(string key) => new(e.GetProperty(key).GetProperty("Min").GetInt32(), e.GetProperty(key).GetProperty("Max").GetInt32());
-        FloatRange Floats(string key) => new((float)e.GetProperty(key).GetProperty("Min").GetDouble(), (float)e.GetProperty(key).GetProperty("Max").GetDouble());
+        Range<int> Ints(string key) => new(e.GetProperty(key).GetProperty("Min").GetInt32(), e.GetProperty(key).GetProperty("Max").GetInt32());
+        Range<float> Floats(string key) => new((float)e.GetProperty(key).GetProperty("Min").GetDouble(), (float)e.GetProperty(key).GetProperty("Max").GetDouble());
         return new GameModeValues
         {
             StartingAdults = Int("StartingAdults"),
@@ -433,8 +433,8 @@ public class WeatherTextsTests
         var russian = new WeatherTexts(new Texts(_ => "a {0}|b {0}|c {0}|d {0}", "ruRU", _ => { }));
         var stats = WeatherStats.For(Presets.Normal with
         {
-            DroughtDuration = new IntRange(9, 9),
-            BadtideDuration = new IntRange(0, 0),
+            DroughtDuration = new Range<int>(9, 9),
+            BadtideDuration = new Range<int>(0, 0),
             ChanceForBadtide = 0f,
         });
         Assert.Equal("c 9", russian.LongestDry(stats));

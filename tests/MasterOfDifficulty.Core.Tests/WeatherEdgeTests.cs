@@ -28,34 +28,34 @@ public class WeatherEdgeTests
                 BadtideDurationHandicapCycles = 0,
             });
         }
-        yield return Case("zero-length droughts", Normal with { DroughtDuration = new IntRange(0, 0) });
-        yield return Case("zero-length badtides", Normal with { BadtideDuration = new IntRange(0, 0) });
-        yield return Case("zero-length hazards", Normal with { DroughtDuration = new IntRange(0, 0), BadtideDuration = new IntRange(0, 0) });
-        yield return Case("min 0 droughts", Normal with { DroughtDuration = new IntRange(0, 9) });
+        yield return Case("zero-length droughts", Normal with { DroughtDuration = new Range<int>(0, 0) });
+        yield return Case("zero-length badtides", Normal with { BadtideDuration = new Range<int>(0, 0) });
+        yield return Case("zero-length hazards", Normal with { DroughtDuration = new Range<int>(0, 0), BadtideDuration = new Range<int>(0, 0) });
+        yield return Case("min 0 droughts", Normal with { DroughtDuration = new Range<int>(0, 9) });
         yield return Case("handicap cycles 0", Normal with { DroughtDurationHandicapCycles = 0, BadtideDurationHandicapCycles = 0 });
         yield return Case("handicap cycles int.MaxValue", Normal with { DroughtDurationHandicapCycles = Big, BadtideDurationHandicapCycles = Big });
         yield return Case("handicap multiplier 0", Normal with { DroughtDurationHandicapMultiplier = 0f, BadtideDurationHandicapMultiplier = 0f });
         yield return Case("gate 0", Normal with { CyclesBeforeRandomizingBadtide = 0 });
         yield return Case("gate int.MaxValue", Normal with { CyclesBeforeRandomizingBadtide = Big });
         yield return Case("gate int.MaxValue, chance 1", Normal with { CyclesBeforeRandomizingBadtide = Big, ChanceForBadtide = 1f });
-        yield return Case("drought length int.MaxValue", Normal with { DroughtDuration = new IntRange(Big, Big) });
-        yield return Case("badtide length int.MaxValue", Normal with { BadtideDuration = new IntRange(Big, Big) });
-        yield return Case("lengths 0 to int.MaxValue", Normal with { DroughtDuration = new IntRange(0, Big), BadtideDuration = new IntRange(0, Big) });
-        yield return Case("temperate int.MaxValue", Normal with { TemperateWeatherDuration = new IntRange(Big, Big) });
+        yield return Case("drought length int.MaxValue", Normal with { DroughtDuration = new Range<int>(Big, Big) });
+        yield return Case("badtide length int.MaxValue", Normal with { BadtideDuration = new Range<int>(Big, Big) });
+        yield return Case("lengths 0 to int.MaxValue", Normal with { DroughtDuration = new Range<int>(0, Big), BadtideDuration = new Range<int>(0, Big) });
+        yield return Case("temperate int.MaxValue", Normal with { TemperateWeatherDuration = new Range<int>(Big, Big) });
         yield return Case("everything int.MaxValue", Normal with
         {
-            TemperateWeatherDuration = new IntRange(Big, Big),
-            DroughtDuration = new IntRange(Big, Big),
-            BadtideDuration = new IntRange(Big, Big),
+            TemperateWeatherDuration = new Range<int>(Big, Big),
+            DroughtDuration = new Range<int>(Big, Big),
+            BadtideDuration = new Range<int>(Big, Big),
             DroughtDurationHandicapCycles = Big,
             BadtideDurationHandicapCycles = Big,
             CyclesBeforeRandomizingBadtide = Big,
         });
         yield return Case("everything int.MaxValue, early lengths 0", Normal with
         {
-            TemperateWeatherDuration = new IntRange(Big, Big),
-            DroughtDuration = new IntRange(0, Big),
-            BadtideDuration = new IntRange(0, Big),
+            TemperateWeatherDuration = new Range<int>(Big, Big),
+            DroughtDuration = new Range<int>(0, Big),
+            BadtideDuration = new Range<int>(0, Big),
             DroughtDurationHandicapMultiplier = 0f,
             BadtideDurationHandicapMultiplier = 0f,
             DroughtDurationHandicapCycles = Big,
@@ -88,8 +88,8 @@ public class WeatherEdgeTests
         {
             CyclesBeforeRandomizingBadtide = Big,
             DroughtDurationHandicapCycles = 0,
-            TemperateWeatherDuration = new IntRange(10, 10),
-            DroughtDuration = new IntRange(5, 5),
+            TemperateWeatherDuration = new Range<int>(10, 10),
+            DroughtDuration = new Range<int>(5, 5),
         };
         var stats = WeatherStats.For(values);
         double cycles = Big + 1.0;
@@ -120,10 +120,10 @@ public class WeatherEdgeTests
     public void CacheKeepsWorkingPastFortyEntries()
     {
         var results = Enumerable.Range(3, 60)
-            .Select(days => WeatherStats.For(Normal with { TemperateWeatherDuration = new IntRange(days, days + 1) }))
+            .Select(days => WeatherStats.For(Normal with { TemperateWeatherDuration = new Range<int>(days, days + 1) }))
             .ToList();
         Assert.Equal(60, results.Select(r => r.SettledTemperateAvg).Distinct().Count());
-        Assert.Equal(results[59].SettledTemperateAvg, WeatherStats.For(Normal with { TemperateWeatherDuration = new IntRange(62, 63) }).SettledTemperateAvg);
+        Assert.Equal(results[59].SettledTemperateAvg, WeatherStats.For(Normal with { TemperateWeatherDuration = new Range<int>(62, 63) }).SettledTemperateAvg);
     }
 
     private static IEnumerable<(string Path, double Value)> Numbers(WeatherStats s)
