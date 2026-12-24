@@ -70,12 +70,7 @@ public sealed class DifficultyStore
     public void Save(CustomDifficulty c)
     {
         CheckId(c.Id);
-        var name = Names.Clean(c.Name);
-        if (name.Length == 0)
-        {
-            throw new ArgumentException("A difficulty needs a name.", nameof(c));
-        }
-        c = c with { Name = name };
+        c = c with { Name = CleanName(c) };
         var text = DifficultyJson.ToFile(c);
         var index = _customs.FindIndex(x => x.Id == c.Id);
         var path = PathOf(c.Id);
@@ -86,19 +81,21 @@ public sealed class DifficultyStore
 
         Directory.CreateDirectory(_folder);
         ReplaceFile(path, text);
-
-        var next = new List<CustomDifficulty>(_customs);
         if (index >= 0)
         {
-            next[index] = c;
-            _customs = next;
+            _customs = _customs.Select((old, i) => i == index ? c : old).ToList();
             return;
         }
-        next.Add(c);
-        _customs = next;
+        _customs = _customs.Append(c).ToList();
         // The file is safe on disk. If only the order cannot be written, it is listed
         // after the others next time; that is not worth failing the save for.
         TryWriteIndex(_customs, StarredId, "order after saving a new difficulty");
+    }
+
+    private static string CleanName(CustomDifficulty c)
+    {
+        var name = Names.Clean(c.Name);
+        return name.Length > 0 ? name : throw new ArgumentException("A difficulty needs a name.", nameof(c));
     }
 
     public void Delete(string id)
@@ -116,10 +113,7 @@ public sealed class DifficultyStore
         }
 
         _customs = _customs.Where(c => c.Id != id).ToList();
-        if (StarredId == id)
-        {
-            StarredId = null;
-        }
+        StarredId = StarredId == id ? null : StarredId;
         // The difficulty is gone either way; a stale index entry is ignored on load.
         TryWriteIndex(_customs, StarredId, "index after deleting " + id);
     }
@@ -189,29 +183,20 @@ public sealed class DifficultyStore
     private static List<CustomDifficulty> Arrange(List<CustomDifficulty> found, IReadOnlyList<string> order)
     {
         var byId = found.ToDictionary(c => c.Id, StringComparer.Ordinal);
-        var result = new List<CustomDifficulty>();
-        var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var id in order)
-        {
-            if (byId.TryGetValue(id, out var c) && used.Add(id))
-            {
-                result.Add(c);
-            }
-        }
-        result.AddRange(found
-            .Where(c => !used.Contains(c.Id))
+        var listed = order.Distinct(StringComparer.Ordinal).Where(byId.ContainsKey).ToList();
+        var rest = found
+            .Where(c => !listed.Contains(c.Id))
             .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(c => c.Id, StringComparer.Ordinal));
+            .ThenBy(c => c.Id, StringComparer.Ordinal);
+        return WithUniqueNames(listed.Select(id => byId[id]).Concat(rest));
+    }
 
-        var names = new List<string>();
-        for (var i = 0; i < result.Count; i++)
+    private static List<CustomDifficulty> WithUniqueNames(IEnumerable<CustomDifficulty> customs)
+    {
+        var result = new List<CustomDifficulty>();
+        foreach (var c in customs)
         {
-            var name = Names.Unique(result[i].Name, names);
-            names.Add(name);
-            if (name != result[i].Name)
-            {
-                result[i] = result[i] with { Name = name };
-            }
+            result.Add(c with { Name = Names.Unique(c.Name, result.Select(r => r.Name)) });
         }
         return result;
     }
@@ -282,12 +267,8 @@ public sealed class DifficultyStore
         {
             throw new IOException($"{IndexFile} was not read when the folder was loaded, so the order was not saved.");
         }
-        var text = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
-        using (var w = new JsonTextWriter(text) { Formatting = Formatting.Indented })
+        var text = DifficultyJson.Document(w =>
         {
-            w.WriteStartObject();
-            w.WritePropertyName("schema");
-            w.WriteValue(DifficultyJson.Schema);
             w.WritePropertyName("order");
             w.WriteStartArray();
             foreach (var c in customs)
@@ -297,15 +278,14 @@ public sealed class DifficultyStore
             w.WriteEndArray();
             w.WritePropertyName("starred");
             w.WriteValue(starred);
-            w.WriteEndObject();
-        }
+        });
 
         Directory.CreateDirectory(_folder);
         if (_indexStatus == IndexStatus.Damaged)
         {
             KeepDamagedIndexAside();
         }
-        ReplaceFile(Path.Combine(_folder, IndexFile), text.ToString());
+        ReplaceFile(Path.Combine(_folder, IndexFile), text);
     }
 
     private void KeepDamagedIndexAside()
@@ -330,32 +310,45 @@ public sealed class DifficultyStore
         var temp = Path.Combine(_folder, "_tmp-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                var bytes = new UTF8Encoding(false).GetBytes(text);
-                stream.Write(bytes, 0, bytes.Length);
-                stream.Flush(true);
-            }
-            if (File.Exists(target))
-            {
-                File.Replace(temp, target, null);
-            }
-            else
-            {
-                File.Move(temp, target);
-            }
+            WriteToDisk(temp, text);
+            SwapIn(temp, target);
         }
         catch
         {
-            try
-            {
-                File.Delete(temp);
-            }
-            catch (Exception e) when (FileErrors.IsFileError(e))
-            {
-                _log($"Could not remove the temporary file {Path.GetFileName(temp)}.");
-            }
+            TryRemove(temp);
             throw;
+        }
+    }
+
+    private static void WriteToDisk(string path, string text)
+    {
+        var bytes = new UTF8Encoding(false).GetBytes(text);
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        stream.Write(bytes, 0, bytes.Length);
+        stream.Flush(true);
+    }
+
+    private static void SwapIn(string temp, string target)
+    {
+        if (File.Exists(target))
+        {
+            File.Replace(temp, target, null);
+        }
+        else
+        {
+            File.Move(temp, target);
+        }
+    }
+
+    private void TryRemove(string temp)
+    {
+        try
+        {
+            File.Delete(temp);
+        }
+        catch (Exception e) when (FileErrors.IsFileError(e))
+        {
+            _log($"Could not remove the temporary file {Path.GetFileName(temp)}.");
         }
     }
 }
