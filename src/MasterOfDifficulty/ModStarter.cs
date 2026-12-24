@@ -16,6 +16,8 @@ public class ModStarter : IModStarter
     public void StartMod(IModEnvironment modEnvironment)
     {
         _modPath = modEnvironment.ModPath;
+        // First, so a bug report names the version even when the patch fails.
+        ModLog.Info("Version " + typeof(ModStarter).Assembly.GetName().Version);
         try
         {
             ApplyPatches();

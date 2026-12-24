@@ -19,6 +19,8 @@
   <Target Name="CollectDist" AfterTargets="Build">
     <RemoveDir Directories="$(MSBuildProjectDirectory)\bin\dist" />
     <Copy SourceFiles="manifest.json" DestinationFolder="$(DistDir)" />
+    <!-- The Workshop uploader reads it from the mod folder, beside version-1.1. -->
+    <Copy SourceFiles="thumbnail.png" DestinationFolder="$(DistDir)\.." />
     <Copy SourceFiles="$(TargetDir)MasterOfDifficulty.dll;$(TargetDir)MasterOfDifficulty.Core.dll" DestinationFolder="$(DistDir)\Scripts" />
     <ItemGroup>
       <Texts Include="Localizations\*.csv" />

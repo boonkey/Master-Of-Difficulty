@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Translated into the 14 other languages the game supports. The translations were made by AI and native speakers haven't checked them.
-
 ## 1.1.2.9
 
 First release. Built for Timberborn 1.1.2.9.
@@ -13,4 +9,5 @@ First release. Built for Timberborn 1.1.2.9.
 - The original difficulties are never changed.
 - Your difficulties are stored in `Documents\Timberborn\MasterOfDifficulty`, one JSON file each.
 - If something goes wrong, the game's own new-game screen opens instead.
-- Needs the Harmony mod, version 2.3.3 or later. English only.
+- Speaks English and the 14 other languages the game supports. The translations were made by AI and native speakers haven't checked them.
+- Needs the Harmony mod, version 2.3.3 or later.
