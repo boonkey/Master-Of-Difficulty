@@ -241,6 +241,15 @@ public class WeatherTextsTests
     }
 
     [Fact]
+    public void StreakTipsLeaveOutARunThatNeverEndsInPractice()
+    {
+        var values = Presets.Normal with { ChanceForBadtide = 0.999999f };
+        var stats = WeatherStats.For(values);
+        Assert.True(stats.BadtideStreak.Endless);
+        Assert.DoesNotContain(Weather.StreakTips(values, stats), t => t.Contains("badtides in a row"));
+    }
+
+    [Fact]
     public void SafeDaysComparedWithABaselineWithoutBadtides()
     {
         var never = WeatherStats.For(NoBadtides);
@@ -317,6 +326,8 @@ public class WeatherTextsTests
         Assert.Equal("0 blocks", Weather.Blocks(0));
         Assert.Equal("1 block", Weather.Blocks(1));
         Assert.Equal("2 blocks", Weather.Blocks(2));
+        Assert.Equal("block", Weather.BlocksUnit(1));
+        Assert.Equal("blocks", Weather.BlocksUnit(2));
     }
 
     [Fact]

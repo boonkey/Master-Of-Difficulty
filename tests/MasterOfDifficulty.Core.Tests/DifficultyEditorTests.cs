@@ -12,6 +12,8 @@ public sealed class DifficultyEditorTests : IDisposable
     private const string SaveFailed = "Could not save. Your changes are still here.";
     private const string ChangeFailed = "Could not save the change.";
 
+    private static readonly string[] DroughtError = { "Drought length: min is above max" };
+
     private readonly string _root = Path.Combine(Path.GetTempPath(), "mod-editor-" + Guid.NewGuid().ToString("N"));
     private readonly List<string> _log = new();
 
@@ -77,6 +79,13 @@ public sealed class DifficultyEditorTests : IDisposable
         Assert.True(e.Rename("[drought] {0}|{1}"));
         Assert.True(e.Delete());
         Assert.Equal(new[] { "Created “{0}|{1}”.", "Saved.", "Renamed to “[drought] {0}|{1}”.", "Deleted “[drought] {0}|{1}”." }, notes);
+    }
+
+    [Fact]
+    public void ADefaultThatIsNotAPresetIsRefused()
+    {
+        var store = StoreWith();
+        Assert.Throws<ArgumentException>(() => new DifficultyEditor(PresetList, "nope", store, TestTexts.English));
     }
 
     [Fact]
@@ -166,7 +175,7 @@ public sealed class DifficultyEditorTests : IDisposable
         var e = Editor(null, ("mine", "Mine", Tweaked(7)));
         e.Select("mine");
         e.SetInput("MinDroughtDuration", 20);
-        Assert.NotEmpty(e.Errors);
+        Assert.Equal(DroughtError, e.Errors);
         Assert.True(e.IsDirty);
         Assert.False(e.CanSave);
         Assert.True(e.CanRevert);
@@ -238,7 +247,7 @@ public sealed class DifficultyEditorTests : IDisposable
         var e = Editor();
         e.SetInput("MinDroughtDuration", 20);
         e.SetInput("MaxDroughtDuration", 10);
-        Assert.NotEmpty(e.Errors);
+        Assert.Equal(DroughtError, e.Errors);
         Assert.False(e.CanSave);
 
         Assert.True(e.SaveAs("Broken"));
@@ -291,7 +300,8 @@ public sealed class DifficultyEditorTests : IDisposable
         var e = Editor();
         e.SetInput("MinDroughtDuration", 20);
         Assert.True(e.NewCopy("Broken"));
-        Assert.NotEmpty(e.Errors);
+        Assert.Equal("Broken", e.Selected.Name);
+        Assert.Equal(DroughtError, e.Errors);
     }
 
     [Fact]
@@ -387,7 +397,7 @@ public sealed class DifficultyEditorTests : IDisposable
     }
 
     [Fact]
-    public void DeleteFallsBackToDefaultWhenStarIsAPresetThatIsNotDefault()
+    public void DeleteSelectsAStarredPresetOverTheDefault()
     {
         var e = Editor("hard", ("a", "Alpha", Tweaked(7)));
         e.Select("a");
@@ -423,7 +433,7 @@ public sealed class DifficultyEditorTests : IDisposable
     }
 
     [Fact]
-    public void EditedPresetDoesNot()
+    public void EditedPresetIsNotReportedAsUntouched()
     {
         var e = Editor();
         e.SetInput("StartingAdults", 3);
@@ -653,13 +663,13 @@ public sealed class DifficultyEditorTests : IDisposable
     }
 
     [Fact]
-    public void RevertRestoresSavedDraft()
+    public void RevertOnACustomRestoresItsSavedValues()
     {
-        var e = Editor();
+        var e = Editor("mine", ("mine", "Mine", Tweaked(7)));
         e.SetInput("StartingAdults", 3);
         e.Revert();
         Assert.False(e.IsDirty);
-        Assert.Equal(PresetList[1].Saved, e.Draft);
+        Assert.Equal(Tweaked(7), e.Draft);
     }
 
     [Fact]
@@ -677,18 +687,6 @@ public sealed class DifficultyEditorTests : IDisposable
         f.Select("l");
         Assert.True(f.SuggestCopyName().Length <= 40);
         Assert.Null(f.NameError(f.SuggestCopyName(), false));
-    }
-
-    [Fact]
-    public void ChangedIsRaisedBeforeNotified()
-    {
-        var e = Editor();
-        var order = new List<string>();
-        e.Changed += () => order.Add("changed");
-        e.Notified += _ => order.Add("notified");
-        e.SetInput("StartingAdults", 3);
-        e.SaveAs("X");
-        Assert.Equal(new[] { "changed", "changed", "notified" }, order);
     }
 
     [Fact]

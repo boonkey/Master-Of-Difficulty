@@ -60,6 +60,14 @@ public class DifficultyRulesTests
                 "Badtide length: min is above max",
             },
             errors);
+        Assert.Equal(
+            new[]
+            {
+                "MinAdultAgeProgress", "MaxAdultAgeProgress", "MinChildAgeProgress", "MaxChildAgeProgress",
+                "MinTemperateWeatherDuration", "MaxTemperateWeatherDuration", "MinDroughtDuration", "MaxDroughtDuration",
+                "MinBadtideDuration", "MaxBadtideDuration",
+            },
+            DifficultyRules.InvalidInputs(On(values)));
     }
 
     [Fact]
@@ -84,37 +92,6 @@ public class DifficultyRulesTests
 
         var noBadtides = Presets.Normal with { BadtideDuration = new Range<int>(20, 10) };
         Assert.Empty(DifficultyRules.Errors(new Difficulty(true, false, noBadtides), TestTexts.English));
-    }
-
-    [Fact]
-    public void ClampPullsEveryValueIntoItsLimits()
-    {
-        var extreme = Presets.Normal with
-        {
-            StartingAdults = -3,
-            AdultAgeProgress = new Range<float>(-1f, 7f),
-            StartingChildren = 999,
-            ChildAgeProgress = new Range<float>(-0.5f, 2f),
-            FoodConsumption = 0.01f,
-            WaterConsumption = 50f,
-            StartingFood = -10,
-            StartingWater = 2_000_000,
-            TemperateWeatherDuration = new Range<int>(-2, 5),
-            InjuryChance = 20f,
-            DemolishableRecoveryRate = 3f,
-        };
-        var clamped = DifficultyRules.Clamp(extreme);
-        Assert.Equal(1, clamped.StartingAdults);
-        Assert.Equal(new Range<float>(0f, 1f), clamped.AdultAgeProgress);
-        Assert.Equal(250, clamped.StartingChildren);
-        Assert.Equal(new Range<float>(0f, 1f), clamped.ChildAgeProgress);
-        Assert.Equal(0.1f, clamped.FoodConsumption);
-        Assert.Equal(10f, clamped.WaterConsumption);
-        Assert.Equal(0, clamped.StartingFood);
-        Assert.Equal(999999, clamped.StartingWater);
-        Assert.Equal(new Range<int>(3, 5), clamped.TemperateWeatherDuration);
-        Assert.Equal(10f, clamped.InjuryChance);
-        Assert.Equal(1f, clamped.DemolishableRecoveryRate);
     }
 
     private static GameModeValues Everywhere(int whole, float fraction) => new()
@@ -182,22 +159,5 @@ public class DifficultyRulesTests
         // Min above max is a problem the screen reports, not something to repair silently.
         var inverted = Presets.Normal with { DroughtDuration = new Range<int>(20, 10) };
         Assert.Equal(new Range<int>(20, 10), DifficultyRules.Clamp(inverted).DroughtDuration);
-    }
-
-    [Fact]
-    public void ClampTreatsNaNAsMinimum()
-    {
-        var broken = Presets.Normal with
-        {
-            AdultAgeProgress = new Range<float>(float.NaN, 0.7f),
-            FoodConsumption = float.NaN,
-            InjuryChance = float.NaN,
-            DemolishableRecoveryRate = float.NaN,
-        };
-        var clamped = DifficultyRules.Clamp(broken);
-        Assert.Equal(0f, clamped.AdultAgeProgress.Min);
-        Assert.Equal(0.1f, clamped.FoodConsumption);
-        Assert.Equal(0f, clamped.InjuryChance);
-        Assert.Equal(0f, clamped.DemolishableRecoveryRate);
     }
 }

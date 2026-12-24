@@ -134,6 +134,10 @@ public class DifficultyJsonTests
         var json = DifficultyJson.Export("X", Normal);
         Assert.Contains("\"DroughtDurationHandicapMultiplier\": 0.38,", json);
         Assert.Contains("\"InjuryChance\": 1,", json);
+
+        // Some floats need all nine digits to read back as the same value.
+        var nineDigits = Presets.Normal with { InjuryChance = 1000.00006f };
+        Assert.Contains("\"InjuryChance\": 1000.00006,", DifficultyJson.Export("X", new Difficulty(true, true, nineDigits)));
     }
 
     [Fact]
@@ -196,6 +200,22 @@ public class DifficultyJsonTests
     {
         Assert.False(DifficultyJson.TryReadFile("a", json, out _, out var problem));
         Assert.Equal(expected, problem);
+    }
+
+    [Fact]
+    public void AWholeNumberTooBigForALongIsStillClampedInADecimalSetting()
+    {
+        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal))
+            .Replace("\"InjuryChance\": 1", "\"InjuryChance\": 99999999999999999999");
+        Assert.True(DifficultyJson.TryReadFile("a", json, out var c, out var problem), problem);
+        Assert.Equal(10f, c.Difficulty.Values.InjuryChance);
+    }
+
+    [Fact]
+    public void ACommentAfterTheDocumentIsAllowed()
+    {
+        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal)) + " /* note */";
+        Assert.True(DifficultyJson.TryReadFile("a", json, out _, out var problem), problem);
     }
 
     [Fact]
