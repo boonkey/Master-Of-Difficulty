@@ -103,6 +103,14 @@ public sealed class SchemaVersionTests : IDisposable
     }
 
     [Fact]
+    public void WritingTheFrozenV1FileAgainGivesTheSameText()
+    {
+        var golden = Golden("difficulty-v1.json").ReplaceLineEndings("\n").TrimEnd();
+        Assert.True(DifficultyJson.TryReadFile("golden", golden, out var c, out var problem), problem);
+        Assert.Equal(golden, DifficultyJson.ToFile(c).ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
     public void FrozenV1FolderStillLoadsInOrder()
     {
         Directory.CreateDirectory(Folder);

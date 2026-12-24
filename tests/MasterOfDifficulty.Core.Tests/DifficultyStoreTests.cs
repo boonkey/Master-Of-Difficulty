@@ -181,6 +181,26 @@ public sealed class DifficultyStoreTests : IDisposable
         Assert.Equal(new[] { "b", "a" }, again.Customs.Select(c => c.Id).ToArray());
     }
 
+    [Theory]
+    [InlineData("{\"schema\":1,\"order\":[\"a\",5],\"starred\":null}")]
+    [InlineData("{\"schema\":1,\"order\":\"a\",\"starred\":null}")]
+    [InlineData("{\"schema\":1,\"starred\":null}")]
+    [InlineData("{\"schema\":1,\"order\":[\"a\",\"b\"]}")]
+    [InlineData("{\"schema\":1,\"order\":[\"a\",\"b\"],\"starred\":5}")]
+    public void IndexWithAWrongPartIsNotUsedAtAll(string index)
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Zed"));
+        s.Save(Custom("b", "Abe"));
+        File.WriteAllText(Path.Combine(Folder, "_index.json"), index);
+
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Null(r.StarredId);
+        Assert.Equal(new[] { "_index.json is not in the expected format; using name order." }, _log);
+    }
+
     [Fact]
     public void DeletingStarredClearsStar()
     {

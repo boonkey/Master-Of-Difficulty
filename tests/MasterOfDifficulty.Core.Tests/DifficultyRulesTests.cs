@@ -117,6 +117,56 @@ public class DifficultyRulesTests
         Assert.Equal(1f, clamped.DemolishableRecoveryRate);
     }
 
+    private static GameModeValues Everywhere(int whole, float fraction) => new()
+    {
+        StartingAdults = whole,
+        AdultAgeProgress = new FloatRange(fraction, fraction),
+        StartingChildren = whole,
+        ChildAgeProgress = new FloatRange(fraction, fraction),
+        FoodConsumption = fraction,
+        WaterConsumption = fraction,
+        StartingFood = whole,
+        StartingWater = whole,
+        TemperateWeatherDuration = new IntRange(whole, whole),
+        DroughtDuration = new IntRange(whole, whole),
+        DroughtDurationHandicapMultiplier = fraction,
+        DroughtDurationHandicapCycles = whole,
+        CyclesBeforeRandomizingBadtide = whole,
+        ChanceForBadtide = fraction,
+        BadtideDuration = new IntRange(whole, whole),
+        BadtideDurationHandicapMultiplier = fraction,
+        BadtideDurationHandicapCycles = whole,
+        InjuryChance = fraction,
+        DemolishableRecoveryRate = fraction,
+    };
+
+    private static readonly GameModeValues Lowest = Everywhere(0, 0f) with
+    {
+        StartingAdults = 1,
+        FoodConsumption = 0.1f,
+        WaterConsumption = 0.1f,
+        TemperateWeatherDuration = new IntRange(3, 3),
+    };
+
+    private static readonly GameModeValues Highest = Everywhere(int.MaxValue, 1f) with
+    {
+        StartingAdults = 250,
+        StartingChildren = 250,
+        FoodConsumption = 10f,
+        WaterConsumption = 10f,
+        StartingFood = 999999,
+        StartingWater = 999999,
+        InjuryChance = 10f,
+    };
+
+    [Fact]
+    public void ClampHasTheRightLimitsForAllNineteen()
+    {
+        Assert.Equal(Lowest, DifficultyRules.Clamp(Everywhere(int.MinValue, float.NegativeInfinity)));
+        Assert.Equal(Lowest, DifficultyRules.Clamp(Everywhere(int.MinValue, float.NaN)));
+        Assert.Equal(Highest, DifficultyRules.Clamp(Everywhere(int.MaxValue, float.PositiveInfinity)));
+    }
+
     [Fact]
     public void ClampLeavesTheThreePresetsUnchanged()
     {

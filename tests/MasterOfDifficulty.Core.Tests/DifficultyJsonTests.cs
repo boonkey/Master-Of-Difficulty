@@ -154,19 +154,48 @@ public class DifficultyJsonTests
     }
 
     [Theory]
-    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 9.5")]
-    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": \"9\"")]
-    [InlineData("\"StartingAdults\": 9,", "")]
-    [InlineData("\"schema\": 1", "\"schema\": 2")]
-    [InlineData("\"schema\": 1", "\"schema\": 1.0")]
-    [InlineData("\"droughtEnabled\": true", "\"droughtEnabled\": 1")]
-    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": NaN")]
-    public void FileProblemsAreReported(string from, string to)
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 9.5", "StartingAdults is not a whole number")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 1e999", "StartingAdults is not a whole number")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 2147483648", "StartingAdults is too large")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 99999999999999999999", "StartingAdults is too large")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": \"9\"", "StartingAdults is not a number")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": null", "StartingAdults is not a number")]
+    [InlineData("\"StartingAdults\": 9,", "", "StartingAdults is missing")]
+    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": NaN", "InjuryChance is not a finite number")]
+    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": 1e300", "InjuryChance is not a finite number")]
+    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": \"1\"", "InjuryChance is not a number")]
+    [InlineData("\"InjuryChance\": 1,", "", "InjuryChance is missing")]
+    [InlineData("\"Min\": 13,", "", "TemperateWeatherDuration.Min is missing")]
+    [InlineData("\"Max\": 17", "\"Max\": 17.5", "TemperateWeatherDuration.Max is not a whole number")]
+    [InlineData("\"Max\": 0.7", "\"Max\": true", "AdultAgeProgress.Max is not a number")]
+    [InlineData("\"DroughtDuration\": {", "\"DroughtDuration\": 5, \"Other\": {", "DroughtDuration is not an object")]
+    [InlineData("\"DroughtDuration\": {", "\"Other\": {", "DroughtDuration is missing")]
+    [InlineData("\"schema\": 1", "\"schema\": 2", "unknown or missing schema")]
+    [InlineData("\"schema\": 1", "\"schema\": 1.0", "unknown or missing schema")]
+    [InlineData("\"name\": \"b\"", "\"name\": \" \"", "missing name")]
+    [InlineData("\"name\": \"b\"", "\"name\": 5", "missing name")]
+    [InlineData("\"droughtEnabled\": true", "\"droughtEnabled\": 1", "droughtEnabled or badtideEnabled is missing or not true/false")]
+    [InlineData("\"badtideEnabled\": true,", "", "droughtEnabled or badtideEnabled is missing or not true/false")]
+    [InlineData("\"GameModeSpec\"", "\"Other\"", "missing GameModeSpec")]
+    [InlineData("{\n  \"schema\"", "[{\n  \"schema\"", "not a JSON object")]
+    public void FileProblemsAreReported(string from, string to, string expected)
     {
-        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal));
+        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal)).ReplaceLineEndings("\n");
         Assert.Contains(from, json);
         Assert.False(DifficultyJson.TryReadFile("a", json.Replace(from, to), out _, out var problem));
-        Assert.NotEmpty(problem);
+        Assert.Equal(expected, problem);
+    }
+
+    [Theory]
+    [InlineData("{}", "unknown or missing schema")]
+    [InlineData("{\"schema\":1}", "missing name")]
+    [InlineData("{\"schema\":1,\"name\":\"b\"}", "droughtEnabled or badtideEnabled is missing or not true/false")]
+    [InlineData("{\"schema\":1,\"name\":\"b\",\"droughtEnabled\":true,\"badtideEnabled\":true}", "missing GameModeSpec")]
+    [InlineData("{\"schema\":1,\"name\":\"b\",\"droughtEnabled\":true,\"badtideEnabled\":true,\"GameModeSpec\":{\"InjuryChance\":\"x\"}}", "StartingAdults is missing")]
+    public void OnlyTheFirstProblemIsReported(string json, string expected)
+    {
+        Assert.False(DifficultyJson.TryReadFile("a", json, out _, out var problem));
+        Assert.Equal(expected, problem);
     }
 
     [Fact]
