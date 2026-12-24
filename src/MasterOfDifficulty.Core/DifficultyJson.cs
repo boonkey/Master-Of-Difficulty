@@ -35,99 +35,89 @@ public static class DifficultyJson
     {
         name = "";
         d = null!;
-        if (!TryParseObject(json, out var root))
+        if (ParseObject(json) is not { } root || !LooksLikeAnExport(root["GameModeSpec"]))
         {
             return false;
         }
-        if (!(root["GameModeSpec"] is JObject spec) || !IsNumber(spec["StartingAdults"])
-            || !(spec["TemperateWeatherDuration"] is JObject))
-        {
-            return false;
-        }
-        var values = ReadValues(spec, fallback, out var problem);
+        var values = ReadValues(root, fallback, out var problem);
         if (problem.Length > 0)
         {
             return false;
         }
-        var imported = root["name"] is JValue { Type: JTokenType.String } n ? Names.Clean((string?)n.Value) : "";
+        var imported = NameIn(root);
         name = imported.Length == 0 ? unnamed : imported;
-        d = new Difficulty(
-            !(root["droughtEnabled"] is JValue { Type: JTokenType.Boolean } dv) || (bool)dv.Value!,
-            !(root["badtideEnabled"] is JValue { Type: JTokenType.Boolean } bv) || (bool)bv.Value!,
-            values);
+        d = new Difficulty(Flag(root, "droughtEnabled") ?? true, Flag(root, "badtideEnabled") ?? true, values);
         return true;
     }
+
+    private static bool LooksLikeAnExport(JToken? spec) =>
+        spec is JObject
+        && spec["StartingAdults"] is JValue { Type: JTokenType.Integer or JTokenType.Float }
+        && spec["TemperateWeatherDuration"] is JObject;
+
+    // What is wrong with a file before its settings are read. The first rule that is broken is the one reported.
+    private static readonly (string Problem, Func<JObject, bool> IsBroken)[] FileRules =
+    {
+        ("unknown or missing schema", root => !IsCurrentSchema(root["schema"])),
+        ("missing name", root => NameIn(root).Length == 0),
+        ("droughtEnabled or badtideEnabled is missing or not true/false",
+            root => Flag(root, "droughtEnabled") is null || Flag(root, "badtideEnabled") is null),
+        ("missing GameModeSpec", root => root["GameModeSpec"] is not JObject),
+    };
 
     public static bool TryReadFile(string id, string json, out CustomDifficulty c, out string problem)
     {
         c = null!;
-        problem = "";
-        if (!TryParseObject(json, out var root))
+        if (ParseObject(json) is not { } root)
         {
             problem = "not a JSON object";
             return false;
         }
-        if (!IsCurrentSchema(root["schema"]))
-        {
-            problem = "unknown or missing schema";
-            return false;
-        }
-        if (!(root["name"] is JValue { Type: JTokenType.String } n) || Names.Clean((string?)n.Value).Length == 0)
-        {
-            problem = "missing name";
-            return false;
-        }
-        if (!(root["droughtEnabled"] is JValue { Type: JTokenType.Boolean } dv)
-            || !(root["badtideEnabled"] is JValue { Type: JTokenType.Boolean } bv))
-        {
-            problem = "droughtEnabled or badtideEnabled is missing or not true/false";
-            return false;
-        }
-        if (!(root["GameModeSpec"] is JObject spec))
-        {
-            problem = "missing GameModeSpec";
-            return false;
-        }
-        var values = ReadValues(spec, null, out problem);
+        problem = FileRules.FirstOrDefault(rule => rule.IsBroken(root)).Problem ?? "";
+        var values = problem.Length == 0 ? ReadValues(root, null, out problem) : null;
         if (problem.Length > 0)
         {
             return false;
         }
-        c = new CustomDifficulty(id, Names.Clean((string?)n.Value),
-            new Difficulty((bool)dv.Value!, (bool)bv.Value!, values));
+        c = new CustomDifficulty(id, NameIn(root),
+            new Difficulty(Flag(root, "droughtEnabled")!.Value, Flag(root, "badtideEnabled")!.Value, values!));
         return true;
     }
 
-    private static bool TryParseObject(string json, out JObject root)
+    // Null when the text is not exactly one JSON object.
+    private static JObject? ParseObject(string json)
     {
-        root = null!;
         try
         {
             using var text = new StringReader(json);
             using var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
             var token = JToken.ReadFrom(reader);
-            // Anything after the first value (other than white space) makes it not one JSON document.
-            while (reader.Read())
-            {
-                if (reader.TokenType != JsonToken.Comment)
-                {
-                    return false;
-                }
-            }
-            if (token is JObject obj)
-            {
-                root = obj;
-                return true;
-            }
-            return false;
+            return OnlyCommentsFollow(reader) ? token as JObject : null;
         }
         catch (JsonException)
         {
-            return false;
+            return null;
         }
     }
 
-    private static bool IsNumber(JToken? t) => t is JValue { Type: JTokenType.Integer or JTokenType.Float };
+    private static bool OnlyCommentsFollow(JsonReader reader)
+    {
+        while (reader.Read())
+        {
+            if (reader.TokenType != JsonToken.Comment)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // As it would be stored; "" when there is none.
+    private static string NameIn(JObject root) =>
+        root["name"] is JValue { Type: JTokenType.String, Value: string name } ? Names.Clean(name) : "";
+
+    private static bool? Flag(JObject root, string key) =>
+        root[key] is JValue { Type: JTokenType.Boolean, Value: bool value } ? value : null;
 
     private static string Write(string name, bool droughts, bool badtides, GameModeValues values) => Document(w =>
     {
@@ -161,10 +151,11 @@ public static class DifficultyJson
         return text.ToString();
     }
 
-    // The settings of a GameModeSpec, pulled into their limits, and the first problem or "". A missing setting comes
+    // The settings in GameModeSpec, pulled into their limits, and the first problem or "". A missing setting comes
     // from fallback; without one it is a problem.
-    private static GameModeValues ReadValues(JObject spec, GameModeValues? fallback, out string problem)
+    private static GameModeValues ReadValues(JObject root, GameModeValues? fallback, out string problem)
     {
+        var spec = (JObject)root["GameModeSpec"]!;
         var reader = new SpecReader(mayBeMissing: fallback != null);
         var values = GameModeSettings.All.Aggregate(fallback ?? new GameModeValues(), (v, setting) => setting.Read(reader, spec, v));
         problem = reader.Problem ?? "";
