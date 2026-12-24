@@ -28,7 +28,7 @@ public sealed class DifficultyEditor
         _default = presets.FirstOrDefault(p => p.Id == defaultPresetId)
             ?? throw new ArgumentException("The default preset is not among the presets: " + defaultPresetId, nameof(defaultPresetId));
         RefreshCustoms();
-        _selectedId = StarredId != null && Find(StarredId) != null ? StarredId : _default.Id;
+        _selectedId = StarredOrDefault.Id;
         Draft = Selected.Saved;
     }
 
@@ -46,6 +46,8 @@ public sealed class DifficultyEditor
     public bool CanStart => Errors.Count == 0;
     public string? StarredId => _store.StarredId;
 
+    private Entry StarredOrDefault => (StarredId != null ? Find(StarredId) : null) ?? _default;
+
     public event Action? Changed;
 
     // Toasts and storage errors. Raised after Changed.
@@ -54,7 +56,7 @@ public sealed class DifficultyEditor
     // Discards the draft; the UI asks first when IsDirty.
     public void Select(string id)
     {
-        var entry = Find(id) ?? throw new ArgumentException("Unknown difficulty: " + id, nameof(id));
+        var entry = Known(id);
         var same = entry.Id == _selectedId && !IsDirty;
         _selectedId = entry.Id;
         Draft = entry.Saved;
@@ -72,20 +74,12 @@ public sealed class DifficultyEditor
         Edit(Draft with { Values = input.With(Draft.Values, clamped) });
     }
 
-    public void SetSwitch(HazardSwitch s, bool on)
+    public void SetSwitch(HazardSwitch s, bool on) => Edit(s switch
     {
-        switch (s)
-        {
-            case HazardSwitch.Drought:
-                Edit(Draft with { DroughtsOn = on });
-                break;
-            case HazardSwitch.Badtide:
-                Edit(Draft with { BadtidesOn = on });
-                break;
-            default:
-                throw new ArgumentException("Not a hazard switch: " + s, nameof(s));
-        }
-    }
+        HazardSwitch.Drought => Draft with { DroughtsOn = on },
+        HazardSwitch.Badtide => Draft with { BadtidesOn = on },
+        _ => throw new ArgumentException("Not a hazard switch: " + s, nameof(s)),
+    });
 
     public void Revert()
     {
@@ -142,8 +136,7 @@ public sealed class DifficultyEditor
             return false;
         }
         RefreshCustoms();
-        var next = StarredId != null ? Find(StarredId) : null;
-        _selectedId = (next ?? _default).Id;
+        _selectedId = StarredOrDefault.Id;
         Draft = Selected.Saved;
         Done(_texts.T("Toast.Deleted", entry.Name));
         return true;
@@ -182,7 +175,7 @@ public sealed class DifficultyEditor
 
     public void ToggleStar(string id)
     {
-        var entry = Find(id) ?? throw new ArgumentException("Unknown difficulty: " + id, nameof(id));
+        var entry = Known(id);
         var next = StarredId == id ? null : id;
         if (!TryWrite("Toast.ChangeFailed", () => _store.SetStar(next)))
         {
@@ -209,15 +202,9 @@ public sealed class DifficultyEditor
     // False while there are errors; values are then the default preset's, which must not be started.
     public bool TryGetStart(out GameModeValues values, out string? untouchedPresetId)
     {
-        if (!CanStart)
-        {
-            values = _default.Saved.Values;
-            untouchedPresetId = null;
-            return false;
-        }
-        values = DifficultyRules.Effective(Draft);
-        untouchedPresetId = Selected.IsPreset && !IsDirty ? Selected.Id : null;
-        return true;
+        values = CanStart ? DifficultyRules.Effective(Draft) : _default.Saved.Values;
+        untouchedPresetId = CanStart && Selected.IsPreset && !IsDirty ? Selected.Id : null;
+        return CanStart;
     }
 
     private bool CreateFromDraft(string name, Func<string, string> toast)
@@ -259,10 +246,6 @@ public sealed class DifficultyEditor
             _selectedId = selectId;
             Draft = Selected.Saved;
         }
-        else if (!IsDirty)
-        {
-            Draft = Selected.Saved;
-        }
         Done(message);
         return true;
     }
@@ -284,6 +267,9 @@ public sealed class DifficultyEditor
             Notified?.Invoke(message);
         }
     }
+
+    private Entry Known(string id) =>
+        Find(id) ?? throw new ArgumentException("Unknown difficulty: " + id, nameof(id));
 
     private Entry? Find(string id) =>
         _presets.FirstOrDefault(e => e.Id == id) ?? _customs.FirstOrDefault(e => e.Id == id);
