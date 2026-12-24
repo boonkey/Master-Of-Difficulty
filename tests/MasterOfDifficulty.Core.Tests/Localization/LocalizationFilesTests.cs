@@ -36,6 +36,11 @@ public class LocalizationFilesTests
     private static HashSet<string> Placeholders(string text) =>
         Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).ToHashSet();
 
+    [Fact]
+    public void AllLanguagesAreThere() =>
+        Assert.Equal(PluralForms.Keys.OrderBy(k => k, StringComparer.Ordinal),
+            Languages().Select(l => (string)l[0]).OrderBy(k => k, StringComparer.Ordinal));
+
     [Theory, MemberData(nameof(Languages))]
     public void FollowsTheGamesFormat(string language)
     {
