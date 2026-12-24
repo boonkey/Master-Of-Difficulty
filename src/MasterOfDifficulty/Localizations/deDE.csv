@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,Schwierigkeit wählen,Title of the screen
+MasterOfDifficulty.Header.Crumb,Fraktion  {0}  ·  Karte  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,Umbenennen,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,Zurücksetzen,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,Speichern als …,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,Speichern als,Dialog title
+MasterOfDifficulty.Head.Original,Originale Schwierigkeit,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,Original geändert: Mit „Speichern als“ sichern,State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,Gespeichert,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,Ungespeicherte Änderungen,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,Original,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,Benutzerdefiniert,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,Noch keine. Wähle eine Schwierigkeit und drücke „Neue Kopie“.,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,Zum Sortieren ziehen oder Alt + Pfeiltasten.,
+MasterOfDifficulty.Side.Unreadable,{0} Datei konnte nicht gelesen werden. Siehe Player.log.|{0} Dateien konnten nicht gelesen werden. Siehe Player.log.,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,gesperrt,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,Beim Öffnen ausgewählt. Zum Entfernen klicken.,Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,Beim Öffnen dieses Bildschirms auswählen,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,Neue Kopie,Button. Keep short
+MasterOfDifficulty.Side.Delete,Löschen,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,Import / Export,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,Schließen,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,Verwerfen,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,Deine Änderungen an „{0}“ verwerfen?,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,Name,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,Neue Schwierigkeit,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,Schwierigkeit löschen,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,„{0}“ löschen? Die Datei wird entfernt. Das lässt sich nicht rückgängig machen.,{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,"Diese Schwierigkeit als JSON. Füge hier eine andere ein, um sie zu importieren.",JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,Kopieren,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,Kopiert.,
+MasterOfDifficulty.Dialog.ImportPasted,Importieren,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,Das ist kein Schwierigkeits-Export.,Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,Die importierte Schwierigkeit konnte nicht gespeichert werden.,Error under the import box
+MasterOfDifficulty.Name.Empty,Gib einen Namen ein.,Error under the name box
+MasterOfDifficulty.Name.Taken,Dieser Name ist schon vergeben.,Error under the name box
+MasterOfDifficulty.Name.CopyOf,Kopie von {0},Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0} (eigene),Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,Importiert,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,Gespeichert.,Short message
+MasterOfDifficulty.Toast.SavedAs,Als „{0}“ gespeichert. {1} bleibt unverändert.,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,„{0}“ erstellt.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,In „{0}“ umbenannt.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,„{0}“ gelöscht.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,„{0}“ importiert.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,„{0}“ wird beim Öffnen dieses Bildschirms ausgewählt.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,Kein Stern gesetzt: Der Bildschirm öffnet mit {0}.,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,Speichern fehlgeschlagen. Deine Änderungen sind noch da.,
+MasterOfDifficulty.Toast.ChangeFailed,Die Änderung konnte nicht gespeichert werden.,
+MasterOfDifficulty.Group.Weather,Wetter,Heading above a group of settings
+MasterOfDifficulty.Group.Population,Bevölkerung,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,Ressourcen,Heading above a group of settings
+MasterOfDifficulty.Group.Other,Sonstiges,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,Gemäßigte Jahreszeit (Tage),Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,Länge der Dürre (Tage),Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,Länge der ersten Dürre,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,Dürren bis zur vollen Länge,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,Zyklen bis Faulwasserfluten möglich sind,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,Chance von Faulwasserflut,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,Länge der Faulwasserflut (Tage),Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,Länge der ersten Faulwasserflut,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,Faulwasserfluten bis zur vollen Länge,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,Alter der Erwachsenen,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,Alter der Jungtiere,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,Erstattung beim Abriss,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,"Länge der 1. Dürre des Spiels, als Anteil der vollen Länge.",Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,"Gezählt werden Dürren, nicht Zyklen: Bei 5 wachsen die Dürren Schritt für Schritt und die 6. Dürre hat die volle Länge. Faulwasserfluten zählen nicht.",Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,"Die Ausgangschance für jede Trockenzeit. Das Spiel hebt oder senkt sie, um lange Serien desselben Wetters aufzubrechen (siehe „Tipp“ an der Zeitleiste).",Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,"Länge der 1. Faulwasserflut des Spiels, als Anteil der vollen Länge, egal wie spät sie kommt.",Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,"Gezählt werden Faulwasserfluten, nicht Zyklen: Bei 5 wachsen sie Schritt für Schritt und die 6. Faulwasserflut hat die volle Länge. Dürren zählen nicht.",Tooltip
+MasterOfDifficulty.Error.MinAboveMax,{0}: Minimum liegt über Maximum,{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,Gemäßigte Jahreszeit,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,Länge der Dürre,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,Länge der Faulwasserflut,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,{0} %,A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0} T.,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,"{0}, {1}",Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0} {1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,Block|Blöcke,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,Tag|Tage,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,{0}.,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,{0}.,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0} Dürre,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}–{1} Dürre,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0} Faulwasserflut,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}–{1} Faulwasserflut,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,"Wassertiefe, mit der ein 3×3-Becken Trockenzeiten übersteht",Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0} Block|{0} Blöcke,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,Erster Zyklus,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,Spätere Zyklen,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,Ab Zyklus {0},Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,Mindestens Tage bis Faulwasser,Title of a tile
+MasterOfDifficulty.Tile.Never,Nie,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,Gar keine Trockenzeiten.,
+MasterOfDifficulty.Tile.LongestDrought,Längste Dürre: {0} Tag.|Längste Dürre: {0} Tage.,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,Längste Dürre: {0} Tag (Faulwasserflut {1}).|Längste Dürre: {0} Tage (Faulwasserflut {1}).,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,Längste Faulwasserflut: {0} Tag.|Längste Faulwasserflut: {0} Tage.,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,Längste Faulwasserflut: {0} Tag (Dürre {1}).|Längste Faulwasserflut: {0} Tage (Dürre {1}).,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,"Wetter in voller Länge, langfristiger Durchschnitt.",Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,"Wetter in voller Länge, langfristiger Durchschnitt. 9 von 10 Spielen sind ab Zyklus {0} so weit: Dürren und Faulwasserfluten zählen jeweils für sich.",Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,{0} nass,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,{0} trocken,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,Trockenzeit: {0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,Die erste dauert {0} Tag. {1} Chance in Zyklus {2}.|Die erste dauert {0} Tage. {1} Chance in Zyklus {2}.,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,Dürre,What a dry season is
+MasterOfDifficulty.Mix.Badtide,Faulwasserflut,What a dry season is
+MasterOfDifficulty.Mix.Both,"{0} Dürre, {1} Faulwasserflut",What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,Wie {0},{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0}: {1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,"{0}: {1} nass, {2} trocken",{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0}: {1} Tag|{0}: {1} Tage,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0}: nie,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,"Erwartetes Wetter, erste 300 Tage",
+MasterOfDifficulty.Timeline.Temperate,Gemäßigt,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,Tipp,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,Wie das Spiel Wetterserien aufbricht,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,So liest du die Zeitleiste,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50 Tage,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50 Tage >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,Tag 1,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,Zyklus {0},{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,"Mögliche Beginnzeiten: Trockenzeit (orange), nächste gemäßigte Jahreszeit (grün)",
+MasterOfDifficulty.Timeline.TemperateTip,Zyklus {0} gemäßigt: {1} Tag ab etwa Tag {2}|Zyklus {0} gemäßigt: {1} Tage ab etwa Tag {2},[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,Zyklus {0} Trockenzeit: {1} Tag ab etwa Tag {2}|Zyklus {0} Trockenzeit: {1} Tage ab etwa Tag {2},[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,"{0} Dürre, {1} Tag ({2})|{0} Dürre, {1} Tage ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,"{0} Faulwasserflut, {1} Tag ({2})|{0} Faulwasserflut, {1} Tage ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,"Länge jeder Dürre: 1., 2., 3. …",
+MasterOfDifficulty.Chart.BadtideHeading,"Länge jeder Faulwasserflut, nach frühestem Spielzyklus",
+MasterOfDifficulty.Chart.AllBadtides,"Jede Trockenzeit ist eine Faulwasserflut, es gibt also keine Dürren.",
+MasterOfDifficulty.Chart.DroughtsOff,Dürren sind ausgeschaltet.,
+MasterOfDifficulty.Chart.BadtidesOff,Faulwasserfluten sind ausgeschaltet.,
+MasterOfDifficulty.Chart.BarTip,"{0}: {1} Tag, {2}|{0}: {1} Tage, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,selten innerhalb von {0} Zyklen,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,"in manchen Spielen, etwa ab Zyklus {0}",Continues Chart.BarTip
+MasterOfDifficulty.When.At,in Zyklus {0},Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,"meist Zyklus {0}, in den meisten Spielen {1}–{2}",Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,Faulwasserfluten sind aus. Jede Trockenzeit ist also eine Dürre und diese Regel greift nie.,
+MasterOfDifficulty.Streak.Certain,Die Chance ist 100 %: Jede Trockenzeit ist eine Faulwasserflut.,
+MasterOfDifficulty.Streak.CertainFrom,Die Chance ist 100 %: Ab Zyklus {0} ist jede Trockenzeit eine Faulwasserflut.,{0} cycle number
+MasterOfDifficulty.Streak.Gate,"Zyklus {0}, der erste mit möglicher Faulwasserflut, folgt auf {1} Dürre in Serie: {2} Chance auf eine Faulwasserflut.|Zyklus {0}, der erste mit möglicher Faulwasserflut, folgt auf {1} Dürren in Serie: {2} Chance auf eine Faulwasserflut.",[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,"Zyklus {0}, der erste mit möglicher Faulwasserflut, folgt auf {1} Dürre in Serie: {2} Chance auf eine Faulwasserflut, nicht {3}.|Zyklus {0}, der erste mit möglicher Faulwasserflut, folgt auf {1} Dürren in Serie: {2} Chance auf eine Faulwasserflut, nicht {3}.",[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,Nach {0} Dürre in Serie wird die Chance auf eine weitere halbiert.|Nach {0} Dürren in Serie wird die Chance auf eine weitere halbiert.,[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,Nach {0} Faulwasserflut in Serie wird die Chance auf eine weitere halbiert.|Nach {0} Faulwasserfluten in Serie wird die Chance auf eine weitere halbiert.,[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,Auf eine Dürre folgt immer eine Faulwasserflut.,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,Auf eine Faulwasserflut folgt immer eine Dürre.,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,Nach {0} in Serie ist die nächste immer eine Faulwasserflut.,[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,Nach {0} in Serie ist die nächste immer eine Dürre.,[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,Langfristig sind etwa {0} der Trockenzeiten Faulwasserfluten.,{0} percentage
+MasterOfDifficulty.Streak.Setting,Mit „Zyklen bis Faulwasserfluten möglich sind“ ab {0} ist der erste mögliche Zyklus sicher eine Faulwasserflut.,Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,"„Länge der ersten Dürre“ gilt für die 1. Dürre des Spiels, und jede weitere wird länger bis zur vollen Länge.",Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,"„Länge der ersten Dürre“ gilt für die 1. Dürre des Spiels (hier {0}), und jede weitere wird länger bis zur vollen Länge.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,"Faulwasserfluten werden getrennt gezählt, die 1. ist also kurz, egal wie spät sie kommt.",
+MasterOfDifficulty.EarlyLengths.BadtideHere,"Faulwasserfluten werden getrennt gezählt, die 1. ist also kurz (hier {0}), egal wie spät sie kommt.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,Eine Serie von Faulwasserfluten bringt Dürren der vollen Länge nicht näher.,
+MasterOfDifficulty.Tip.Title,Tipp: Das Spiel bricht lange Serien auf,Dialog title
+MasterOfDifficulty.Tip.Intro,"„Chance von Faulwasserflut“ ist nur der Ausgangswert. Vor jeder Trockenzeit prüft das Spiel, wie viele gleiche Gefahren nacheinander kamen. Würde eine weitere diese Serie unter 5 % wahrscheinlich machen, halbiert es die Chance auf eine weitere. Unter 2,5 % schließt es eine weitere aus. Dürren aus der Zeit, bevor Faulwasserfluten möglich sind, zählen zur Serie.",Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,Mit dieser Schwierigkeit,Heading
+MasterOfDifficulty.Tip.EarlyLengths,Anfangslängen zählen jede Gefahr getrennt,Heading
+MasterOfDifficulty.Help.Title,Die Zeitleiste lesen,Dialog title
+MasterOfDifficulty.Help.Cycle,"Jeder Zyklus ist eine [temperate] gemäßigte Jahreszeit, gefolgt von einer Trockenzeit. Die Blöcke zeigen die durchschnittliche Länge, die Kanten sind also die erwarteten Wechseltage.",[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,"Eine Trockenzeit ist [drought] orange, wenn sie nur eine Dürre sein kann, [badtide] rot, wenn sie nur eine Faulwasserflut sein kann, und [mix] gestreift, wenn beides möglich ist. Fahre mit der Maus darüber, um die Chancen zu sehen. Es ist die echte Chance für diesen Zyklus, nach der Serienregel des Spiels (siehe „Tipp“).",The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,"Frühe Dürren und Faulwasserfluten sind kürzer. Jede Gefahr zählt für sich: Die „3. Dürre“ ist die dritte Dürre des Spiels, egal wie viele Faulwasserfluten dazwischen lagen. Sobald Faulwasserfluten beginnen, erreichen Dürren die volle Länge später, als die Zyklusnummer vermuten lässt.",
+MasterOfDifficulty.Help.Lines,"Die dünnen Linien unter dem Balken reichen vom frühesten bis zum spätesten Tag, an dem die Jahreszeit beginnen kann. Sie werden breiter, weil sich die zufälligen Längen aufsummieren.",
+MasterOfDifficulty.Help.Hover,"Fahre über einen Block für seine Werte oder sieh dir unten alle Zyklen an. Tage sind Spieltage ab Tag 1. Längen und „die wievielte Dürre“ zeigen, was die meisten Spiele in diesem Zyklus erleben.",
+MasterOfDifficulty.Table.Cycle,Zyklus,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,Gemäßigt ab,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,Tage,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,Trockenzeit ab (Spanne),Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,Ø Tage,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,Dürre / Faulwasserflut,Column heading
+MasterOfDifficulty.Table.NoDry,Keine Trockenzeit in diesem Zyklus,
+MasterOfDifficulty.Table.Hazard,{0} · {1} ({2}),{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
