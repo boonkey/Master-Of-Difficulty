@@ -14,8 +14,7 @@ internal sealed class SettingsForm
     private readonly ITooltipRegistrar _tooltips;
     private readonly Texts _texts;
     private readonly IReadOnlyDictionary<string, NumberBox> _boxes;
-    private readonly Toggle _droughtSwitch;
-    private readonly Toggle _badtideSwitch;
+    private readonly IReadOnlyDictionary<HazardSwitch, (Toggle Toggle, string LabelKey)> _switches;
     private readonly List<SettingRow> _rows = new();
 
     public SettingsForm(DifficultyEditor editor, StockInputs inputs, ITooltipRegistrar tooltips, Texts texts)
@@ -25,8 +24,11 @@ internal sealed class SettingsForm
         _texts = texts;
         // Each stock input can be taken once, so all of them are taken here.
         _boxes = InputCatalog.All.ToDictionary(input => input.Name, input => new NumberBox(input, inputs.Number(input.Name), editor));
-        _droughtSwitch = inputs.Toggle("DroughtEnabled");
-        _badtideSwitch = inputs.Toggle("BadtideEnabled");
+        _switches = new Dictionary<HazardSwitch, (Toggle Toggle, string LabelKey)>
+        {
+            [HazardSwitch.Drought] = (inputs.Toggle("DroughtEnabled"), GameKeys.Droughts),
+            [HazardSwitch.Badtide] = (inputs.Toggle("BadtideEnabled"), GameKeys.Badtides),
+        };
 
         Root.style.flexDirection = FlexDirection.Column;
         Root.style.flexShrink = 0;
@@ -47,8 +49,10 @@ internal sealed class SettingsForm
     {
         var draft = _editor.Draft;
         var invalid = DifficultyRules.InvalidInputs(draft);
-        _droughtSwitch.SetValueWithoutNotify(draft.DroughtsOn);
-        _badtideSwitch.SetValueWithoutNotify(draft.BadtidesOn);
+        foreach (var (hazard, (toggle, _)) in _switches)
+        {
+            toggle.SetValueWithoutNotify(draft.IsOn(hazard));
+        }
         foreach (var row in _rows)
         {
             row.Refresh(draft, invalid);
@@ -143,7 +147,7 @@ internal sealed class SettingsForm
 
     private VisualElement BuildSwitchRow(HazardSwitch hazard)
     {
-        var (toggle, key) = hazard == HazardSwitch.Drought ? (_droughtSwitch, GameKeys.Droughts) : (_badtideSwitch, GameKeys.Badtides);
+        var (toggle, key) = _switches[hazard];
         toggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Switch changed", e => _editor.SetSwitch(hazard, e.newValue)));
         var label = Ui.Label(hazard + "SwitchLabel", _texts.Full(key), 14);
         label.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -156,8 +160,7 @@ internal sealed class SettingsForm
             }
         }));
 
-        var row = Ui.Row(hazard + "SwitchRow");
-        row.style.alignItems = Align.Center;
+        var row = Ui.CenteredRow(hazard + "SwitchRow");
         row.style.paddingTop = 6;
         row.style.paddingBottom = 6;
         row.style.flexShrink = 0;

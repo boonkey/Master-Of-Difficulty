@@ -35,6 +35,6 @@ internal sealed class Toast
         _label.text = message;
         Root.ToggleDisplayStyle(true);
         _hide?.Pause();
-        _hide = Root.schedule.Execute(() => ModLog.Guard("Hide toast", () => Root.ToggleDisplayStyle(false))).StartingIn(Milliseconds);
+        _hide = ModLog.Later(Root, "Hide toast", () => Root.ToggleDisplayStyle(false)).StartingIn(Milliseconds);
     }
 }

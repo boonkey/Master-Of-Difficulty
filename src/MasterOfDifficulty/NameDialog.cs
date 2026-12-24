@@ -58,7 +58,7 @@ internal sealed class NameDialog
     {
         if (!dialog.Confirm() && !dialog.IsClosed)
         {
-            _field.schedule.Execute(() => ModLog.Guard("Refocus name box", () => _field.Focus()));
+            ModLog.Later(_field, "Refocus name box", () => _field.Focus());
         }
     }
 
@@ -67,6 +67,6 @@ internal sealed class NameDialog
         _field.Focus();
         _field.SelectAll();
         // The text element applies its own selection when it gains focus; select again after that has run.
-        _field.schedule.Execute(() => ModLog.Guard("Select name", () => _field.SelectAll()));
+        ModLog.Later(_field, "Select name", () => _field.SelectAll());
     }
 }

@@ -42,6 +42,9 @@ internal sealed class DialogBox
         Info.ToggleDisplayStyle(false);
     }
 
+    public void CancelOnClick(OpenDialog dialog) =>
+        Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
+
     // A line under a text box, for an error or a result.
     public Label AddStatusLine(string name)
     {

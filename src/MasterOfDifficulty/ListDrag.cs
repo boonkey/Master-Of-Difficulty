@@ -198,7 +198,7 @@ internal sealed class ListDrag
         Release(press);
         ClearMarks();
         SwallowsClick = true;
-        _list.schedule.Execute(() => ModLog.Guard("Re-enabling row clicks", () => SwallowsClick = false));
+        ModLog.Later(_list, "Re-enabling row clicks", () => SwallowsClick = false);
         if (commit)
         {
             Drop(press);

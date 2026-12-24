@@ -43,9 +43,8 @@ internal sealed class TimelineView
 
     private VisualElement BuildTop(StockInputs inputs, Action onTip, Action onHelp)
     {
-        var top = Ui.Row("TimelineTop");
+        var top = Ui.CenteredRow("TimelineTop");
         top.style.flexWrap = Wrap.Wrap;
-        top.style.alignItems = Align.Center;
         top.style.marginBottom = 10;
         var title = Ui.PlainText("TimelineTitle", _texts.T("Timeline.Title"), 17);
         title.style.flexGrow = 1;
@@ -70,8 +69,7 @@ internal sealed class TimelineView
     // id names the elements and stays the same in every language.
     private static VisualElement LegendItem(string id, string text, Color color)
     {
-        var item = Ui.Row("TimelineLegend" + id);
-        item.style.alignItems = Align.Center;
+        var item = Ui.CenteredRow("TimelineLegend" + id);
         item.style.marginRight = 12;
         var square = Ui.Swatch("TimelineLegendSquare" + id, 12, color);
         square.style.marginRight = 4;

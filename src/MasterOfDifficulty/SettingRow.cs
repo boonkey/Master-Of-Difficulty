@@ -22,8 +22,7 @@ internal sealed class SettingRow
     {
         _boxes = boxes;
         var input = boxes[0].Input;
-        Root = Ui.Row("Row_" + input.SettingKey);
-        Root.style.alignItems = Align.Center;
+        Root = Ui.CenteredRow("Row_" + input.SettingKey);
         Root.style.flexShrink = 0;
         Root.style.paddingTop = 5;
         Root.style.paddingBottom = 5;
@@ -78,12 +77,7 @@ internal sealed class SettingRow
         {
             box.Refresh(invalid.Contains(input.Name));
         }
-        SetOff(_boxes[0].Input.Switch switch
-        {
-            HazardSwitch.Drought => !draft.DroughtsOn,
-            HazardSwitch.Badtide => !draft.BadtidesOn,
-            _ => false,
-        });
+        SetOff(!draft.IsOn(_boxes[0].Input.Switch));
     }
 
     private void SetOff(bool isOff)

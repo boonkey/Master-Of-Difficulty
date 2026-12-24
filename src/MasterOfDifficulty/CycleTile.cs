@@ -97,8 +97,7 @@ internal sealed class CycleTile
     {
         public Key(string name, Color color)
         {
-            Root = Ui.Row(name + "Key");
-            Root.style.alignItems = Align.Center;
+            Root = Ui.CenteredRow(name + "Key");
             Square = Ui.Swatch(name + "Square", 10, color);
             Square.style.marginRight = 5;
             Text = Ui.PlainText(name + "KeyText", "", 13);

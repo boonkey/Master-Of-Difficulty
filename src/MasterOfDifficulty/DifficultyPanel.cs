@@ -63,8 +63,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private FactionSpec _faction = null!;
     private MapItem _map = null!;
-    private GameModeValues? _effective;
-    private WeatherStats? _stats;
+    // What the draft amounts to in the game. Null when it could not be worked out.
+    private (GameModeValues Effective, WeatherStats Stats)? _weatherNow;
 
     internal DifficultyEditor Editor = null!;
 
@@ -228,9 +228,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     // The header and the footer: a full-width bar.
     private static VisualElement Bar(string name)
     {
-        var bar = Ui.Row(name);
+        var bar = Ui.CenteredRow(name);
         bar.style.flexShrink = 0;
-        bar.style.alignItems = Align.Center;
         Ui.Padding(bar, 12, 20);
         bar.style.backgroundColor = Ui.Panel;
         return bar;
@@ -311,8 +310,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private VisualElement BuildTutorialSwitch(StockInputs inputs)
     {
-        _tutorialWrapper = Ui.Row("TutorialWrapper");
-        _tutorialWrapper.style.alignItems = Align.Center;
+        _tutorialWrapper = Ui.CenteredRow("TutorialWrapper");
         _tutorialWrapper.style.marginRight = 16;
         _tutorialToggle = inputs.Toggle("TutorialToggle");
         _tutorialToggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Tutorial switch",
@@ -331,7 +329,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         Part(strict, "head", _head.Refresh);
         Part(strict, "form", _form.Refresh);
         UpdateWeather(strict);
-        if (_effective is { } effective && _stats is { } stats)
+        if (_weatherNow is var (effective, stats))
         {
             Part(strict, "weather figures", () => _tiles.Refresh(stats, BaselineStats(), Editor.Baseline.Name));
             Part(strict, "timeline", () => _timeline.Refresh(stats));
@@ -342,11 +340,11 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     // Leaves no weather when it cannot be worked out.
     private void UpdateWeather(bool strict)
     {
-        _stats = null;
+        _weatherNow = null;
         try
         {
-            _effective = DifficultyRules.Effective(Editor.Draft);
-            _stats = WeatherStats.For(_effective);
+            var effective = DifficultyRules.Effective(Editor.Draft);
+            _weatherNow = (effective, WeatherStats.For(effective));
         }
         catch (Exception e) when (!strict)
         {
@@ -370,17 +368,17 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private void ShowHelp()
     {
-        if (_stats != null)
+        if (_weatherNow is { } now)
         {
-            _help.ShowHelp(_stats);
+            _help.ShowHelp(now.Stats);
         }
     }
 
     private void ShowTip()
     {
-        if (_effective != null && _stats != null)
+        if (_weatherNow is { } now)
         {
-            _help.ShowTip(_effective, _stats);
+            _help.ShowTip(now.Effective, now.Stats);
         }
     }
 

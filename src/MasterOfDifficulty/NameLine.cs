@@ -39,9 +39,8 @@ internal sealed class NameLine
         _pencil = BuildPencil(tooltips, texts);
         _box = BuildBox(inputs);
 
-        Root = Ui.Row("HeadNameBox");
+        Root = Ui.CenteredRow("HeadNameBox");
         Ui.Fill(Root);
-        Root.style.alignItems = Align.Center;
         Root.style.marginRight = 10;
         Root.Add(_title);
         Root.Add(_pencil);
@@ -227,6 +226,6 @@ internal sealed class NameLine
         // send the focus-out the game needs to unblock its input.
         _box.Blur();
         _box.ToggleDisplayStyle(false);
-        _box.schedule.Execute(() => ModLog.Guard("Ending the rename", () => IsRenaming = _open));
+        ModLog.Later(_box, "Ending the rename", () => IsRenaming = _open);
     }
 }

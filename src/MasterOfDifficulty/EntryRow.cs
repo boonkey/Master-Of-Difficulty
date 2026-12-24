@@ -25,8 +25,7 @@ internal sealed class EntryRow
         _tooltips = tooltips;
         _texts = texts;
 
-        Root = Ui.Row("Row_" + entry.Id);
-        Root.style.alignItems = Align.Center;
+        Root = Ui.CenteredRow("Row_" + entry.Id);
         Root.style.marginBottom = Gap;
         Root.style.flexShrink = 0;
         if (!entry.IsPreset)
@@ -45,10 +44,9 @@ internal sealed class EntryRow
 
     private VisualElement BuildItem(bool selected)
     {
-        var item = Ui.Row("Entry_" + _entry.Id);
+        var item = Ui.CenteredRow("Entry_" + _entry.Id);
         Ui.Fill(item);
         item.style.minWidth = 0;
-        item.style.alignItems = Align.Center;
         Ui.Padding(item, 7, 10);
         Ui.Border(item, selected ? Ui.Frame : Color.clear, 2, 4);
         item.style.backgroundColor = selected ? Ui.Green : Color.clear;

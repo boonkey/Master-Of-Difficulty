@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using MasterOfDifficulty.Core;
 using Timberborn.TooltipSystem;
 using UnityEngine;
@@ -166,14 +165,12 @@ internal sealed class LengthChart
     // Long numbers are thinned out: only every 2nd or 3rd bar gets one.
     private void RefreshAxis(int bars, long cyclesBefore)
     {
-        var digits = NumberText(cyclesBefore + bars).Length;
+        var digits = WeatherTexts.Number(cyclesBefore + bars).Length;
         var stride = Math.Max(1, (int)Math.Ceiling(digits * DigitWidth / ColumnWidth));
         for (var i = 0; i < MaxBars; i++)
         {
             Ui.Show(_axisLabels[i], i < bars);
-            _axisLabels[i].text = i % stride == 0 ? NumberText(cyclesBefore + i + 1) : "";
+            _axisLabels[i].text = i % stride == 0 ? WeatherTexts.Number(cyclesBefore + i + 1) : "";
         }
     }
-
-    private static string NumberText(long number) => number.ToString(CultureInfo.InvariantCulture);
 }

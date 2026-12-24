@@ -4,8 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MasterOfDifficulty;
 
+internal interface IElementPool
+{
+    void StartOver();
+    void HideRest();
+}
+
 // Elements that are made once and used again: every refresh takes as many as it needs, in order, and hides the rest.
-internal sealed class ElementPool<T>
+internal sealed class ElementPool<T> : IElementPool
 {
     private readonly Func<int, T> _create;
     private readonly Func<T, VisualElement> _elementOf;

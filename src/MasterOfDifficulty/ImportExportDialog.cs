@@ -31,7 +31,7 @@ internal sealed class ImportExportDialog
     // Connects the buttons and Esc. onImport runs for "Import pasted"; it calls Import when it may go on.
     public void Connect(InputService input, OpenDialog dialog, Action onImport, Action<string> toast)
     {
-        _box.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
+        _box.CancelOnClick(dialog);
         _box.Info.RegisterCallback(ModLog.On<ClickEvent>("Copy export", _ => Copy(toast)));
         _box.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Import pasted", _ => onImport()));
         // Esc in the box restores its text and leaves it; the focus-out then closes the dialog.

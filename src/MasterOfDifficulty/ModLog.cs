@@ -45,6 +45,10 @@ internal static class ModLog
     public static EventCallback<T> On<T>(string what, Action<T> handler) where T : EventBase<T>, new() =>
         e => Guard(what, () => handler(e));
 
+    // A guarded scheduled item: runs on the next frame, or later with StartingIn.
+    public static IVisualElementScheduledItem Later(VisualElement element, string what, Action action) =>
+        element.schedule.Execute(() => Guard(what, action));
+
     private static void Report(string what, Exception e, bool once)
     {
         if (once && !Reported.Add(what))

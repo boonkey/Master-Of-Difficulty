@@ -60,6 +60,14 @@ internal static class Ui
         return row;
     }
 
+    // A row whose children sit on one middle line.
+    public static VisualElement CenteredRow(string name)
+    {
+        var row = Row(name);
+        row.style.alignItems = Align.Center;
+        return row;
+    }
+
     public static Color Hex(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f, 1f);
 
     public static double ClampPercent(double value) => double.IsNaN(value) ? 0 : Math.Min(100, Math.Max(0, value));
@@ -186,9 +194,12 @@ internal static class Ui
         e.style.backgroundColor = badtide ? Badtide : Drought;
     }
 
-    // Same, from the share of badtides among the dry seasons (the thresholds HazardMix uses).
-    public static void PaintDry(VisualElement e, double badtideShare) =>
-        PaintDry(e, badtideShare < 1 - 1e-9, badtideShare > 1e-9);
+    // Same, from the share of badtides among the dry seasons .
+    public static void PaintDry(VisualElement e, double badtideShare)
+    {
+        var (drought, badtide) = WeatherTexts.MixOf(badtideShare);
+        PaintDry(e, drought, badtide);
+    }
 
     private static Texture2D CreateMixTexture()
     {

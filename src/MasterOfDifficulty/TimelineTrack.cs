@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using MasterOfDifficulty.Core;
 using Timberborn.TooltipSystem;
 using UnityEngine;
@@ -21,6 +20,7 @@ internal sealed class TimelineTrack
     private readonly ElementPool<Block> _dry;
     private readonly ElementPool<VisualElement> _dryWindows;
     private readonly ElementPool<VisualElement> _temperateWindows;
+    private readonly IElementPool[] _pools;
     private WeatherStats? _last;
 
     // A season block and the cycle it shows now.
@@ -40,6 +40,7 @@ internal sealed class TimelineTrack
         _dry = new(index => BuildBlock("TimelineDryBlock" + index, null, weather.HazardTip), block => block.Element);
         _dryWindows = new(index => BuildWindow("TimelineWindowDry" + index, 6, Ui.Drought), window => window);
         _temperateWindows = new(index => BuildWindow("TimelineWindowTemperate" + index, 22, Ui.Temperate), window => window);
+        _pools = new IElementPool[] { _temperate, _dry, _dryWindows, _temperateWindows };
 
         _band = Strip("TimelineBand", 30, 62);
         _windows = Strip("TimelineRange", 100, 44);
@@ -116,18 +117,18 @@ internal sealed class TimelineTrack
         {
             return;
         }
-        _temperate.StartOver();
-        _dry.StartOver();
-        _dryWindows.StartOver();
-        _temperateWindows.StartOver();
-        foreach (var cycle in s.Timeline.Where(cycle => cycle.Start < Days))
+        foreach (var pool in _pools)
+        {
+            pool.StartOver();
+        }
+        foreach (var cycle in s.Timeline)
         {
             ShowCycle(cycle);
         }
-        _temperate.HideRest();
-        _dry.HideRest();
-        _dryWindows.HideRest();
-        _temperateWindows.HideRest();
+        foreach (var pool in _pools)
+        {
+            pool.HideRest();
+        }
         // Only now: a refresh that threw is retried on the next call.
         _last = s;
     }

@@ -181,7 +181,7 @@ internal sealed class SidePanel
         Rebuild();
         // The new rows have no size yet, so the offset is put back again once they have.
         _scroll.scrollOffset = offset;
-        _scroll.schedule.Execute(() => ModLog.Guard("Restoring the list scroll", () => _scroll.scrollOffset = offset));
+        ModLog.Later(_scroll, "Restoring the list scroll", () => _scroll.scrollOffset = offset);
     }
 
     private void Rebuild()
@@ -260,7 +260,7 @@ internal sealed class SidePanel
         {
             moved.Focus();
             // The new rows have no layout yet; scroll once they have.
-            _scroll.schedule.Execute(() => ModLog.Guard("Scrolling to the moved row", () => ScrollToRow(id)));
+            ModLog.Later(_scroll, "Scrolling to the moved row", () => ScrollToRow(id));
         }
     }
 

@@ -29,7 +29,7 @@ internal sealed class HeadPanel
         _name = new NameLine(editor, inputs, input, tooltips, texts, Refresh, ShowErrors);
         _note = Ui.Label("DifficultyState", "", 13, Ui.Mute);
         _note.style.marginRight = 10;
-        _revert = SmallButton(inputs, "RevertButton", texts.T("Head.Revert"), Revert);
+        _revert = SmallButton(inputs, "RevertButton", texts.T("Head.Revert"), editor.Revert);
         _save = SmallButton(inputs, "SaveButton", texts.Full(GameKeys.Save), Save);
         _save.style.marginLeft = 8;
         _errors = Ui.PlainText("DifficultyErrors", "", 13, Ui.ErrorInk);
@@ -49,8 +49,7 @@ internal sealed class HeadPanel
 
     private VisualElement BuildRow()
     {
-        var row = Ui.Row("HeadRow");
-        row.style.alignItems = Align.Center;
+        var row = Ui.CenteredRow("HeadRow");
         row.style.flexWrap = Wrap.Wrap;
         foreach (var part in new[] { _name.Root, _note, _revert, _save })
         {
@@ -88,14 +87,6 @@ internal sealed class HeadPanel
         var text = string.Join(" · ", _name.Error == null ? _editor.Errors : _editor.Errors.Prepend(_name.Error));
         _errors.text = text;
         _errors.ToggleDisplayStyle(text.Length > 0);
-    }
-
-    private void Revert()
-    {
-        if (_editor.CanRevert)
-        {
-            _editor.Revert();
-        }
     }
 
     private void Save()

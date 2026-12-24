@@ -99,7 +99,7 @@ internal sealed class Dialogs
     {
         var dialog = new OpenDialog(_stack, box.Root, canConfirm, onConfirm);
         box.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
-        box.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
+        box.CancelOnClick(dialog);
         return dialog;
     }
 }
