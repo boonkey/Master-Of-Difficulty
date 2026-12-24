@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,選擇難度,Title of the screen
+MasterOfDifficulty.Header.Crumb,派系  {0}  ·  地圖  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,重新命名,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,復原,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,另存新檔……,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,另存新檔,Dialog title
+MasterOfDifficulty.Head.Original,原版難度,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,原版已修改：請用「另存新檔」保留,State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,已儲存,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,尚未儲存的變更,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,原版,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,自訂,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,目前沒有。任選一個難度，再按「建立副本」。,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,拖曳排序，或按 Alt + 方向鍵。,
+MasterOfDifficulty.Side.Unreadable,有 {0} 個檔案無法讀取。請查看 Player.log。,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,鎖定,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,開啟此畫面時會預設選取。點一下取消。,Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,開啟此畫面時預設選取,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,建立副本,Button. Keep short
+MasterOfDifficulty.Side.Delete,刪除,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,匯入 / 匯出,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,關閉,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,捨棄,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,要捨棄對「{0}」的變更嗎？,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,名稱,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,新增難度,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,刪除難度,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,要刪除「{0}」嗎？其檔案會被移除，且無法復原。,{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,此難度的 JSON。在這裡貼上另一份即可匯入。,JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,複製,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,已複製。,
+MasterOfDifficulty.Dialog.ImportPasted,匯入,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,這不是匯出的難度。,Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,無法儲存匯入的難度。,Error under the import box
+MasterOfDifficulty.Name.Empty,請輸入名稱。,Error under the name box
+MasterOfDifficulty.Name.Taken,這個名稱已有人使用。,Error under the name box
+MasterOfDifficulty.Name.CopyOf,{0} 副本,Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0}（自訂）,Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,匯入的難度,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,已儲存。,Short message
+MasterOfDifficulty.Toast.SavedAs,已另存為「{0}」。{1}沒有變動。,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,已建立「{0}」。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,已重新命名為「{0}」。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,已刪除「{0}」。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,已匯入「{0}」。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,開啟此畫面時會預設選取「{0}」。,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,沒有預設難度：此畫面會開啟{0}。,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,儲存失敗。你的變更還在。,
+MasterOfDifficulty.Toast.ChangeFailed,無法儲存這項變更。,
+MasterOfDifficulty.Group.Weather,天氣,Heading above a group of settings
+MasterOfDifficulty.Group.Population,人口,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,資源,Heading above a group of settings
+MasterOfDifficulty.Group.Other,其他,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,溫和天氣持續時間（天）,Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,乾旱持續時間（天）,Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,第一次乾旱長度,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,達到完整長度前的乾旱次數,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,惡水潮出現前的週期,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,惡水潮機率,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,惡水潮持續時間（天）,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,第一次惡水潮長度,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,達到完整長度前的惡水潮次數,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,成年年齡進度,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,幼年年齡進度,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,拆除回收比例,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,本局第 1 次乾旱的長度，以完整長度的比例計算。,Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,計算的是乾旱次數而非週期：設為 5 時，乾旱逐次拉長，第 6 次達到完整長度。惡水潮不列入。,Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,每個旱季的起始機率。遊戲會調高或調低它，以打斷長期相同的天氣（請看時間軸旁的「提示」）。,Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,本局第 1 次惡水潮的長度，無論多晚出現，都以完整長度的比例計算。,Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,計算的是惡水潮次數而非週期：設為 5 時，惡水潮逐次拉長，第 6 次達到完整長度。乾旱不列入。,Tooltip
+MasterOfDifficulty.Error.MinAboveMax,{0}：最小值大於最大值,{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,溫和天氣,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,乾旱持續時間,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,惡水潮持續時間,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,{0}%,A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0}天,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,{0}，{1},Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0}{1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,格,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,天,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,第{0}次,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,第{0}次,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0}乾旱,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}–{1}乾旱,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0}惡水潮,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}–{1}惡水潮,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,讓 3×3 水池撐過旱期所需的水深,Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0} 格,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,第一週期,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,之後的週期,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,第 {0} 週期起,Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,惡水潮前的最少天數,Title of a tile
+MasterOfDifficulty.Tile.Never,永不,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,完全沒有旱季。,
+MasterOfDifficulty.Tile.LongestDrought,最長乾旱：{0} 天。,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,最長乾旱：{0} 天（惡水潮 {1}）。,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,最長惡水潮：{0} 天。,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,最長惡水潮：{0} 天（乾旱 {1}）。,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,完整長度天氣的長期平均。,Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,完整長度天氣的長期平均。10 局中有 9 局會在第 {0} 週期前達到：乾旱與惡水潮各自計次。,Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,有水 {0} 天,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,無水 {0} 天,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,旱季：{0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,第一次持續 {0} 天。第 {2} 週期出現機率 {1}。,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,乾旱,What a dry season is
+MasterOfDifficulty.Mix.Badtide,惡水潮,What a dry season is
+MasterOfDifficulty.Mix.Both,乾旱 {0}，惡水潮 {1},What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,與{0}相同,{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0}：{1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,{0}：有水 {1} 天，無水 {2} 天,{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0}：{1} 天,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0}：永不,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,預計天氣（前 300 天）,
+MasterOfDifficulty.Timeline.Temperate,溫和,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,提示,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,遊戲如何打斷連續天氣,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,如何看時間軸,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50 天,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50 天 >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,第 1 天,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,週期{0},{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,可能的開始區間：旱季（橘色）、下一次溫和天氣（綠色）,
+MasterOfDifficulty.Timeline.TemperateTip,第 {0} 週期溫和天氣：約第 {2} 天起，共 {1} 天,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,第 {0} 週期旱季：約第 {2} 天起，共 {1} 天,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,{0} 乾旱 {1} 天（{2}）,[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,{0} 惡水潮 {1} 天（{2}）,[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,各次乾旱長度：第 1、2、3 次……,
+MasterOfDifficulty.Chart.BadtideHeading,各次惡水潮長度（依最早出現週期）,
+MasterOfDifficulty.Chart.AllBadtides,每個旱季都是惡水潮，因此沒有乾旱。,
+MasterOfDifficulty.Chart.DroughtsOff,乾旱已關閉。,
+MasterOfDifficulty.Chart.BadtidesOff,惡水潮已關閉。,
+MasterOfDifficulty.Chart.BarTip,{0}：{1} 天，{2},[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,{0} 個週期內很少出現,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,部分遊戲中，約從第 {0} 週期起,Continues Chart.BarTip
+MasterOfDifficulty.When.At,第 {0} 週期,Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,通常在第 {0} 週期，多數遊戲在第 {1}–{2} 週期,Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,惡水潮已關閉，每個旱季都是乾旱，這條規則不會生效。,
+MasterOfDifficulty.Streak.Certain,機率為 100%：每個旱季都是惡水潮。,
+MasterOfDifficulty.Streak.CertainFrom,機率為 100%：從第 {0} 週期起，每個旱季都是惡水潮。,{0} cycle number
+MasterOfDifficulty.Streak.Gate,第 {0} 週期是最早可能出現惡水潮的週期，在此之前已連續 {1} 次乾旱：惡水潮機率 {2}。,[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,第 {0} 週期是最早可能出現惡水潮的週期，在此之前已連續 {1} 次乾旱：惡水潮機率為 {2}，而不是 {3}。,[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,連續 {0} 次乾旱後，再次乾旱的機率減半。,[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,連續 {0} 次惡水潮後，再次出現的機率減半。,[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,乾旱之後一定是惡水潮。,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,惡水潮之後一定是乾旱。,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,連續 {0} 次後，下一次一定是惡水潮。,[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,連續 {0} 次後，下一次一定是乾旱。,[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,長期來看，約有 {0} 的旱季是惡水潮。,{0} percentage
+MasterOfDifficulty.Streak.Setting,將「惡水潮出現前的週期」設為 {0} 以上，最早可能的那個週期就一定是惡水潮。,Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,「第一次乾旱長度」指本局第 1 次乾旱，之後每次逐步拉長，直到完整長度。,Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,「第一次乾旱長度」指本局第 1 次乾旱（此處為 {0}），之後每次逐步拉長，直到完整長度。,Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,惡水潮另外計次，因此無論多晚出現，第 1 次都很短。,
+MasterOfDifficulty.EarlyLengths.BadtideHere,惡水潮另外計次，因此無論多晚出現，第 1 次都很短（此處為 {0}）。,Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,連續的惡水潮不會讓乾旱更接近完整長度。,
+MasterOfDifficulty.Tip.Title,提示：遊戲會打斷長串連續,Dialog title
+MasterOfDifficulty.Tip.Intro,「惡水潮機率」只是起點。每個旱季前，遊戲會檢查同一種災害已連續出現幾次。如果再來一次會讓這串連續的可能性低於 5%，再次出現的機率就減半。低於 2.5% 則直接排除。惡水潮可能出現之前的乾旱也算進連續次數。,Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,在此難度下,Heading
+MasterOfDifficulty.Tip.EarlyLengths,前期長度依災害分別計次,Heading
+MasterOfDifficulty.Help.Title,看懂時間軸,Dialog title
+MasterOfDifficulty.Help.Cycle,每個週期是一段[temperate]溫和天氣，接著是旱季。色塊依平均長度繪製，因此邊緣就是預計的轉換日。,[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,只可能是乾旱的旱季顯示為[drought]橘色，只可能是惡水潮的為[badtide]紅色，兩者都可能的為[mix]條紋。滑鼠移上去可查看各自機率。這是套用遊戲連續規則後該週期的實際機率（見「提示」）。,The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,前期的乾旱與惡水潮較短。兩種災害分開計次：「第3次乾旱」就是本局第三次乾旱，不論中間出現過幾次惡水潮。惡水潮開始出現後，乾旱達到完整長度的時間會比週期數看起來的更晚。,
+MasterOfDifficulty.Help.Lines,長條下方的細線表示該季節最早到最晚可能開始的日期。隨機長度不斷累加，細線也越來越寬。,
+MasterOfDifficulty.Help.Hover,將滑鼠移到色塊上查看數值，或在下方查看所有週期。天數是遊戲天數，從第 1 天起算。長度與「第幾次乾旱」是該週期多數遊戲的情況。,
+MasterOfDifficulty.Table.Cycle,週期,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,溫和開始,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,天數,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,旱季開始（範圍）,Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,平均天數,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,乾旱 / 惡水潮,Column heading
+MasterOfDifficulty.Table.NoDry,本週期沒有旱季,
+MasterOfDifficulty.Table.Hazard,{0} · {1}（{2}）,{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
