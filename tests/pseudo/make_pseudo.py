@@ -2,7 +2,7 @@
 
     python make_pseudo.py <output folder>
 
-deDE.csv: accented letters, about 40% longer, inside ⟦ ⟧.
+deDE.csv: accented letters, about 40% longer, inside « ».
 jaJP.csv: Japanese characters and no spaces.
 A screen that shows plain English with either of them has missed a text.
 """
@@ -32,7 +32,7 @@ def german(form):
     extra = math.ceil(len(plain(form)) * 0.4)
     if re.search("[A-Za-z]", plain(form)) and extra > 1:
         out += " " + (FILLER * (extra // len(FILLER) + 1))[:extra - 1].strip()
-    return "⟦" + out + "⟧"
+    return "«" + out + "»"  # marks the game's font has
 
 
 def japanese(form):

@@ -176,12 +176,20 @@ internal sealed class TimelineView
         top.Add(legend);
 
         var tip = inputs.Button("TimelineTipButton", _texts.T("Timeline.Tip"), onTip, "wide-menu-button");
+        // The bulb is 15 wide from 9 on; the text comes after it. A short word sits in a 66 wide button,
+        // a longer one widens it. Measured by hand: an element with a child (the bulb) does not size to its text.
         tip.style.minWidth = 0;
-        // The bulb is 15 wide from 9 on; the text is centred in what is left of it.
         tip.style.width = 66;
+        tip.style.flexShrink = 0;
+        tip.RegisterCallback(ModLog.On<GeometryChangedEvent>("Sizing the Tip button", _ =>
+        {
+            var text = tip.MeasureTextSize(tip.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+            tip.style.width = Mathf.Max(66, Mathf.Ceil(text.x) + 38);
+        }));
         tip.style.height = 32;
         Ui.Padding(tip, 0, 0);
-        tip.style.paddingLeft = 22;
+        tip.style.paddingLeft = 30;
+        tip.style.paddingRight = 8;
         tip.style.marginRight = 8;
         var bulb = Icons.Bulb();
         bulb.style.position = Position.Absolute;
