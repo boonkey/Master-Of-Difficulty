@@ -24,10 +24,12 @@ internal sealed class SettingsForm
     private readonly List<SettingRow> _rows = new();
     private readonly Toggle _droughtSwitch;
     private readonly Toggle _badtideSwitch;
+    private readonly Texts _texts;
 
-    public SettingsForm(DifficultyEditor editor, StockInputs inputs, ITooltipRegistrar tooltips)
+    public SettingsForm(DifficultyEditor editor, StockInputs inputs, ITooltipRegistrar tooltips, Texts texts)
     {
         _editor = editor;
+        _texts = texts;
         // Each stock input can be taken once, so all of them are taken here.
         var fields = InputCatalog.All.ToDictionary(input => input.Name, input => inputs.Number(input.Name));
         _droughtSwitch = inputs.Toggle("DroughtEnabled");
@@ -104,7 +106,7 @@ internal sealed class SettingsForm
         plaque.style.backgroundColor = Ui.Plaque;
         Ui.Padding(plaque, 5, 24);
         plaque.style.marginBottom = 8;
-        plaque.Add(Ui.Label("GroupTitleText_" + group, group.ToString(), 16));
+        plaque.Add(Ui.Label("GroupTitleText_" + group, GroupTitle(group), 16));
         frame.Add(plaque);
 
         var columns = Ui.Row("Columns_" + group);
@@ -115,6 +117,14 @@ internal sealed class SettingsForm
         frame.Add(columns);
         return frame;
     }
+
+    private string GroupTitle(InputGroup group) => group switch
+    {
+        InputGroup.Weather => _texts.T("Group.Weather"),
+        InputGroup.Population => _texts.T("Group.Population"),
+        InputGroup.Resources => _texts.T("Group.Resources"),
+        _ => _texts.T("Group.Other"),
+    };
 
     private VisualElement BuildColumn(InputGroup group, int index, List<InputDef> defs,
         Dictionary<string, IntegerField> fields, ITooltipRegistrar tooltips)
@@ -165,7 +175,7 @@ internal sealed class SettingsForm
     private VisualElement BuildSwitchRow(HazardSwitch hazard)
     {
         var toggle = hazard == HazardSwitch.Drought ? _droughtSwitch : _badtideSwitch;
-        var text = hazard == HazardSwitch.Drought ? "Droughts" : "Badtides";
+        var text = _texts.Full(hazard == HazardSwitch.Drought ? GameKeys.Droughts : GameKeys.Badtides);
         var row = Ui.Row(hazard + "SwitchRow");
         row.style.alignItems = Align.Center;
         row.style.paddingTop = 6;
@@ -200,13 +210,13 @@ internal sealed class SettingsForm
         row.style.borderBottomWidth = 1;
         row.style.borderBottomColor = new Color(1f, 1f, 1f, 0.06f);
 
-        var label = Ui.Label("Label_" + first.SettingKey, first.Label, 14);
+        var label = Ui.Label("Label_" + first.SettingKey, _texts.Full(first.LabelKey), 14);
         label.style.flexGrow = 1;
         label.style.flexShrink = 1;
         row.Add(label);
-        if (first.Tip != null)
+        if (first.TipKey != null)
         {
-            tooltips.Register(label, first.Tip);
+            tooltips.Register(label, _texts.Full(first.TipKey));
         }
 
         var settingRow = new SettingRow(row, first.Switch);
@@ -214,7 +224,7 @@ internal sealed class SettingsForm
         {
             if (i > 0)
             {
-                var to = Ui.Label("To_" + first.SettingKey, "to", 12, Ui.Mute);
+                var to = Ui.Label("To_" + first.SettingKey, _texts.Full(GameKeys.To), 12, Ui.Mute);
                 to.style.marginLeft = 3;
                 to.style.marginRight = 3;
                 row.Add(to);

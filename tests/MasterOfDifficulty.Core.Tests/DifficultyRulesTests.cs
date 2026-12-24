@@ -1,4 +1,5 @@
 using System.Linq;
+using MasterOfDifficulty.Core.Tests.Localization;
 using Xunit;
 
 namespace MasterOfDifficulty.Core.Tests;
@@ -48,7 +49,7 @@ public class DifficultyRulesTests
             DroughtDuration = new IntRange(20, 10),
             BadtideDuration = new IntRange(20, 10),
         };
-        var errors = DifficultyRules.Errors(On(values));
+        var errors = DifficultyRules.Errors(On(values), TestTexts.English);
         Assert.Equal(
             new[]
             {
@@ -72,17 +73,17 @@ public class DifficultyRulesTests
             AdultAgeProgress = new FloatRange(0.5f, 0.5f),
             ChildAgeProgress = new FloatRange(0.5f, 0.5f),
         };
-        Assert.Empty(DifficultyRules.Errors(On(values)));
+        Assert.Empty(DifficultyRules.Errors(On(values), TestTexts.English));
     }
 
     [Fact]
     public void SwitchedOffRangeIsNotAnError()
     {
         var noDroughts = Presets.Normal with { DroughtDuration = new IntRange(20, 10) };
-        Assert.Empty(DifficultyRules.Errors(new Difficulty(false, true, noDroughts)));
+        Assert.Empty(DifficultyRules.Errors(new Difficulty(false, true, noDroughts), TestTexts.English));
 
         var noBadtides = Presets.Normal with { BadtideDuration = new IntRange(20, 10) };
-        Assert.Empty(DifficultyRules.Errors(new Difficulty(true, false, noBadtides)));
+        Assert.Empty(DifficultyRules.Errors(new Difficulty(true, false, noBadtides), TestTexts.English));
     }
 
     [Fact]

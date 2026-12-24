@@ -9,18 +9,18 @@ public static class Names
     public const int MaxLength = 40;
 
     // Null when the name is fine. Judged the way it would be stored: trimmed and cut to MaxLength.
-    public static string? Error(string name, IEnumerable<string> others)
+    public static string? Error(string name, IEnumerable<string> others, Texts texts)
     {
         var clean = Clean(name);
         if (clean.Length == 0)
         {
-            return "Give it a name.";
+            return texts.T("Name.Empty");
         }
         foreach (var other in others)
         {
             if (string.Equals(other, clean, StringComparison.OrdinalIgnoreCase))
             {
-                return "That name is taken.";
+                return texts.T("Name.Taken");
             }
         }
         return null;

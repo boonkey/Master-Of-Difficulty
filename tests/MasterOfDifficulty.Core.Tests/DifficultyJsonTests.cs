@@ -1,5 +1,6 @@
 using System.Globalization;
 using Newtonsoft.Json.Linq;
+using MasterOfDifficulty.Core.Tests.Localization;
 using Xunit;
 
 namespace MasterOfDifficulty.Core.Tests;
@@ -13,7 +14,7 @@ public class DifficultyJsonTests
     {
         var d = new Difficulty(true, true, Presets.Hard);
         var json = DifficultyJson.Export("Mine", d);
-        Assert.True(DifficultyJson.TryImport(json, Presets.Easy, out var name, out var back));
+        Assert.True(DifficultyJson.TryImport(json, Presets.Easy, TestTexts.English.T("Name.Imported"), out var name, out var back));
         Assert.Equal("Mine", name);
         Assert.Equal(d, back);
     }
@@ -57,7 +58,7 @@ public class DifficultyJsonTests
             Assert.DoesNotContain("0.379999", json);
             Assert.True(DifficultyJson.TryReadFile("id", json, out var back, out var problem), problem);
             Assert.Equal(c, back);
-            Assert.True(DifficultyJson.TryImport(DifficultyJson.Export("Mine", Normal), Presets.Easy, out _, out var imported));
+            Assert.True(DifficultyJson.TryImport(DifficultyJson.Export("Mine", Normal), Presets.Easy, TestTexts.English.T("Name.Imported"), out _, out var imported));
             Assert.Equal(Normal, imported);
         }
         finally
@@ -84,14 +85,14 @@ public class DifficultyJsonTests
     [InlineData("{\"GameModeSpec\":{\"StartingAdults\":9,\"TemperateWeatherDuration\":{}}} trailing")]
     public void RejectsBadImport(string json)
     {
-        Assert.False(DifficultyJson.TryImport(json, Presets.Normal, out _, out _));
+        Assert.False(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out _, out _));
     }
 
     [Fact]
     public void ImportFillsMissingFromFallbackAndDefaultsTheRest()
     {
         var json = "{\"GameModeSpec\":{\"StartingAdults\":7,\"TemperateWeatherDuration\":{\"Min\":10}},\"name\":\"  \"}";
-        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, out var name, out var d));
+        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out var name, out var d));
         Assert.Equal("Imported", name);
         Assert.True(d.DroughtsOn);
         Assert.True(d.BadtidesOn);
@@ -104,7 +105,7 @@ public class DifficultyJsonTests
     public void ImportTrimsAndCutsNameAndReadsSwitches()
     {
         var json = "{\"name\":\"  " + new string('z', 50) + "\",\"droughtEnabled\":false,\"GameModeSpec\":{\"StartingAdults\":7,\"TemperateWeatherDuration\":{}}}";
-        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, out var name, out var d));
+        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out var name, out var d));
         Assert.Equal(new string('z', 40), name);
         Assert.False(d.DroughtsOn);
         Assert.True(d.BadtidesOn);
@@ -114,7 +115,7 @@ public class DifficultyJsonTests
     public void ImportClampsOutOfRange()
     {
         var json = DifficultyJson.Export("X", Normal).Replace("\"StartingAdults\": 9", "\"StartingAdults\": 9999");
-        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, out _, out var d));
+        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out _, out var d));
         Assert.Equal(250, d.Values.StartingAdults);
     }
 
@@ -123,8 +124,8 @@ public class DifficultyJsonTests
     {
         var v = Presets.Normal with { DroughtDuration = new IntRange(9, 5) };
         var json = DifficultyJson.Export("X", new Difficulty(true, true, v));
-        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, out _, out var d));
-        Assert.NotEmpty(DifficultyRules.Errors(d));
+        Assert.True(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out _, out var d));
+        Assert.NotEmpty(DifficultyRules.Errors(d, TestTexts.English));
     }
 
     [Fact]

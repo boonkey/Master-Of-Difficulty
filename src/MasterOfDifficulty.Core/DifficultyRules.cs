@@ -37,8 +37,8 @@ public static class DifficultyRules
         return v;
     }
 
-    public static IReadOnlyList<string> Errors(Difficulty d) =>
-        Problems(d).Select(p => p.Text).ToList();
+    public static IReadOnlyList<string> Errors(Difficulty d, Texts texts) =>
+        Problems(d).Select(p => texts.T("Error.MinAboveMax", texts.T(p.LabelKey))).ToList();
 
     public static IReadOnlyCollection<string> InvalidInputs(Difficulty d) =>
         Problems(d).SelectMany(p => new[] { p.MinName, p.MaxName }).ToList();
@@ -71,21 +71,21 @@ public static class DifficultyRules
     {
         var v = d.Values;
         var problems = new List<Problem>();
-        AddIfInverted(problems, "Adult age progress", "AdultAgeProgress", v.AdultAgeProgress.Min > v.AdultAgeProgress.Max);
-        AddIfInverted(problems, "Child age progress", "ChildAgeProgress", v.ChildAgeProgress.Min > v.ChildAgeProgress.Max);
-        AddIfInverted(problems, "Temperate season", "TemperateWeatherDuration", v.TemperateWeatherDuration.Min > v.TemperateWeatherDuration.Max);
-        AddIfInverted(problems, "Drought length", "DroughtDuration",
+        AddIfInverted(problems, "Setting.AdultAgeProgress", "AdultAgeProgress", v.AdultAgeProgress.Min > v.AdultAgeProgress.Max);
+        AddIfInverted(problems, "Setting.ChildAgeProgress", "ChildAgeProgress", v.ChildAgeProgress.Min > v.ChildAgeProgress.Max);
+        AddIfInverted(problems, "Error.TemperateSeason", "TemperateWeatherDuration", v.TemperateWeatherDuration.Min > v.TemperateWeatherDuration.Max);
+        AddIfInverted(problems, "Error.DroughtLength", "DroughtDuration",
             d.DroughtsOn && v.DroughtDuration.Min > v.DroughtDuration.Max);
-        AddIfInverted(problems, "Badtide length", "BadtideDuration",
+        AddIfInverted(problems, "Error.BadtideLength", "BadtideDuration",
             d.BadtidesOn && v.BadtideDuration.Min > v.BadtideDuration.Max);
         return problems;
     }
 
-    private static void AddIfInverted(List<Problem> problems, string label, string key, bool inverted)
+    private static void AddIfInverted(List<Problem> problems, string labelKey, string key, bool inverted)
     {
         if (inverted)
         {
-            problems.Add(new Problem($"{label}: min is above max", "Min" + key, "Max" + key));
+            problems.Add(new Problem(labelKey, "Min" + key, "Max" + key));
         }
     }
 
@@ -113,5 +113,5 @@ public static class DifficultyRules
     private static FloatRange ClampFractionRange(FloatRange range, string key) =>
         new(ClampFraction(range.Min, "Min" + key), ClampFraction(range.Max, "Max" + key));
 
-    private sealed record Problem(string Text, string MinName, string MaxName);
+    private sealed record Problem(string LabelKey, string MinName, string MaxName);
 }

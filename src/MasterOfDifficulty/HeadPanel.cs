@@ -18,6 +18,7 @@ internal sealed class HeadPanel
     private readonly DifficultyEditor _editor;
     private readonly Dialogs _dialogs;
     private readonly InputService _input;
+    private readonly Texts _texts;
 
     private readonly Label _title;
     private readonly VisualElement _pencil;
@@ -34,11 +35,12 @@ internal sealed class HeadPanel
     // Set on FocusIn and cleared on FocusOut of the inner text element (the composite field is never the focused one).
     private bool _hasFocus;
 
-    public HeadPanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, InputService input, ITooltipRegistrar tooltips)
+    public HeadPanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, InputService input, ITooltipRegistrar tooltips, Texts texts)
     {
         _editor = editor;
         _dialogs = dialogs;
         _input = input;
+        _texts = texts;
 
         Root = Ui.Box("HeadPanel");
         Root.style.backgroundColor = Ui.Panel;
@@ -78,7 +80,7 @@ internal sealed class HeadPanel
         _pencil.RegisterCallback(ModLog.On<PointerEnterEvent>("Pencil hover", _ => _pencil.style.color = Color.white));
         _pencil.RegisterCallback(ModLog.On<PointerLeaveEvent>("Pencil leave", _ => _pencil.style.color = Ui.Mute));
         _pencil.RegisterCallback(ModLog.On<ClickEvent>("Click on pencil", _ => Safe("Starting the rename", BeginRename)));
-        tooltips.Register(_pencil, "Rename");
+        tooltips.Register(_pencil, texts.T("Head.Rename"));
         nameBox.Add(_pencil);
 
         _renameInput = inputs.Text("RenameInput");
@@ -98,10 +100,10 @@ internal sealed class HeadPanel
         _note.style.marginRight = 10;
         row.Add(_note);
 
-        _revert = inputs.Button("RevertButton", "Revert", Revert, "menu-button", "menu-button--medium");
+        _revert = inputs.Button("RevertButton", texts.T("Head.Revert"), Revert, "menu-button", "menu-button--medium");
         SmallButton(_revert);
         row.Add(_revert);
-        _save = inputs.Button("SaveButton", "Save", Save, "menu-button", "menu-button--medium");
+        _save = inputs.Button("SaveButton", texts.Full(GameKeys.Save), Save, "menu-button", "menu-button--medium");
         SmallButton(_save);
         _save.style.marginLeft = 8;
         row.Add(_save);
@@ -128,9 +130,9 @@ internal sealed class HeadPanel
         _pencil.ToggleDisplayStyle(!_open && _editor.CanRename);
         _title.ToggleDisplayStyle(!_open);
         _note.text = entry.IsPreset
-            ? (_editor.IsDirty ? "Edited original: Save as to keep it" : "Original difficulty")
-            : (_editor.IsDirty ? "Unsaved changes" : "Saved");
-        _save.text = entry.IsPreset ? "Save as…" : "Save";
+            ? (_editor.IsDirty ? _texts.T("Head.OriginalEdited") : _texts.T("Head.Original"))
+            : (_editor.IsDirty ? _texts.T("Head.Unsaved") : _texts.T("Head.Saved"));
+        _save.text = entry.IsPreset ? _texts.T("Head.SaveAs") : _texts.Full(GameKeys.Save);
         _save.SetEnabled(_editor.CanSave);
         _revert.SetEnabled(_editor.CanRevert);
         ShowErrors();
@@ -159,7 +161,7 @@ internal sealed class HeadPanel
         }
         if (_editor.Selected.IsPreset)
         {
-            _dialogs.AskName("Save as", _editor.SuggestSaveAsName(), name => _editor.NameError(name, false),
+            _dialogs.AskName(_texts.T("Head.SaveAsTitle"), _editor.SuggestSaveAsName(), name => _editor.NameError(name, false),
                 name => _editor.SaveAs(name));
         }
         else

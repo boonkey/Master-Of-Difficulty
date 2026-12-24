@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using MasterOfDifficulty.Core;
+using MasterOfDifficulty.Core.Tests.Localization;
 using Xunit;
 
 namespace MasterOfDifficulty.Core.Tests;
@@ -13,6 +14,8 @@ namespace MasterOfDifficulty.Core.Tests;
 public class WeatherTextsTests
 {
     private const string Normal = "Normal";
+
+    private static readonly WeatherTexts Weather = new(TestTexts.English);
 
     private static readonly Lazy<JsonElement[]> Modes = new(() =>
     {
@@ -44,9 +47,9 @@ public class WeatherTextsTests
     {
         var (_, stats) = Load(index);
         var tile = Tile(Modes.Value[index], "depth");
-        Assert.Equal(tile.GetProperty("value").GetString(), WeatherTexts.Blocks(stats.Depth));
-        Assert.Equal(tile.GetProperty("detail").GetString(), WeatherTexts.LongestDry(stats));
-        Assert.Equal(tile.GetProperty("comparison").GetString(), WeatherTexts.DepthCompared(stats, Base, Normal));
+        Assert.Equal(tile.GetProperty("value").GetString(), Weather.Blocks(stats.Depth));
+        Assert.Equal(tile.GetProperty("detail").GetString(), Weather.LongestDry(stats));
+        Assert.Equal(tile.GetProperty("comparison").GetString(), Weather.DepthCompared(stats, Base, Normal));
     }
 
     [Theory, MemberData(nameof(Golden))]
@@ -59,20 +62,20 @@ public class WeatherTextsTests
         var b1 = Base.FirstCycle;
         Assert.Equal(first.GetProperty("value").GetString(), WeatherTexts.Number(c1.TemperateAvg + c1.HazardAvg) + " days");
         Assert.Equal(first.GetProperty("comparison").GetString(),
-            WeatherTexts.CycleCompared(c1.TemperateAvg, c1.HazardAvg, b1.TemperateAvg, b1.HazardAvg, Normal));
-        Assert.Equal(first.GetProperty("detail").GetString(), WeatherTexts.CycleSplit(c1.TemperateAvg, c1.HazardAvg));
+            Weather.CycleCompared(c1.TemperateAvg, c1.HazardAvg, b1.TemperateAvg, b1.HazardAvg, Normal));
+        Assert.Equal(first.GetProperty("detail").GetString(), Weather.CycleSplit(c1.TemperateAvg, c1.HazardAvg));
         AssertMixTitle(first, c1.HazardAvg, c1.BadtideChance);
 
         var later = Tile(mode, "laterCycles");
-        Assert.Equal(later.GetProperty("label").GetString(), WeatherTexts.SettledTitle(stats));
-        Assert.Equal(later.GetProperty("title").GetString(), WeatherTexts.SettledTip(stats));
+        Assert.Equal(later.GetProperty("label").GetString(), Weather.SettledTitle(stats));
+        Assert.Equal(later.GetProperty("title").GetString(), Weather.SettledTip(stats));
         Assert.Equal(later.GetProperty("value").GetString(),
             WeatherTexts.Number(stats.SettledTemperateAvg + stats.SettledHazardAvg) + " days");
         Assert.Equal(later.GetProperty("comparison").GetString(),
-            WeatherTexts.CycleCompared(stats.SettledTemperateAvg, stats.SettledHazardAvg,
+            Weather.CycleCompared(stats.SettledTemperateAvg, stats.SettledHazardAvg,
                 Base.SettledTemperateAvg, Base.SettledHazardAvg, Normal));
         Assert.Equal(later.GetProperty("detail").GetString(),
-            WeatherTexts.CycleSplit(stats.SettledTemperateAvg, stats.SettledHazardAvg));
+            Weather.CycleSplit(stats.SettledTemperateAvg, stats.SettledHazardAvg));
         AssertMixTitle(later, stats.SettledHazardAvg, stats.LongRunShare);
     }
 
@@ -81,7 +84,7 @@ public class WeatherTextsTests
         var titles = tile.GetProperty("detailTitles").EnumerateArray().Select(Str).ToArray();
         if (hazardAvg > 0)
         {
-            Assert.Equal(new[] { null, "Dry season: " + WeatherTexts.HazardMix(share) }, titles);
+            Assert.Equal(new[] { null, "Dry season: " + Weather.HazardMix(share) }, titles);
         }
         else
         {
@@ -94,10 +97,10 @@ public class WeatherTextsTests
     {
         var (_, stats) = Load(index);
         var tile = Tile(Modes.Value[index], "badtides");
-        var (number, unit) = WeatherTexts.SafeDaysValue(stats);
+        var (number, unit) = Weather.SafeDaysValue(stats);
         Assert.Equal(tile.GetProperty("value").GetString(), unit.Length == 0 ? number : number + " " + unit);
-        Assert.Equal(Str(tile.GetProperty("detail")) ?? "", WeatherTexts.SafeDaysDetail(stats));
-        Assert.Equal(tile.GetProperty("comparison").GetString(), WeatherTexts.SafeDaysCompared(stats, Base, Normal));
+        Assert.Equal(Str(tile.GetProperty("detail")) ?? "", Weather.SafeDaysDetail(stats));
+        Assert.Equal(tile.GetProperty("comparison").GetString(), Weather.SafeDaysCompared(stats, Base, Normal));
     }
 
     [Theory, MemberData(nameof(Golden))]
@@ -108,10 +111,10 @@ public class WeatherTextsTests
         var actual = new List<string>();
         foreach (var c in stats.Timeline)
         {
-            actual.Add(WeatherTexts.TemperateTip(c));
+            actual.Add(Weather.TemperateTip(c));
             if (c.Cycle.HazardAvg > 0 && c.HazardStart < WeatherStats.Days)
             {
-                actual.Add(WeatherTexts.HazardTip(c));
+                actual.Add(Weather.HazardTip(c));
             }
         }
         Assert.Equal(expected, actual);
@@ -126,9 +129,9 @@ public class WeatherTextsTests
         foreach (var (hazard, key) in new[] { (Hazard.Drought, "droughtBarTips"), (Hazard.Badtide, "badtideBarTips") })
         {
             var text = charts[(int)hazard - 1];
-            var heading = WeatherTexts.ChartHeading(hazard);
+            var heading = Weather.ChartHeading(hazard);
             var bars = mode.GetProperty(key).EnumerateArray().Select(e => e.GetString()!).ToList();
-            var off = WeatherTexts.ChartOff(hazard, values);
+            var off = Weather.ChartOff(hazard, values);
             if (off != null)
             {
                 Assert.Equal(heading + off, text);
@@ -138,7 +141,7 @@ public class WeatherTextsTests
             {
                 Assert.StartsWith(heading + " ", text);
                 Assert.NotEmpty(bars);
-                Assert.Equal(bars, Enumerable.Range(1, bars.Count).Select(k => WeatherTexts.LengthTip(hazard, k, stats)).ToList());
+                Assert.Equal(bars, Enumerable.Range(1, bars.Count).Select(k => Weather.LengthTip(hazard, k, stats)).ToList());
             }
         }
     }
@@ -149,7 +152,7 @@ public class WeatherTextsTests
         var (_, stats) = Load(index);
         var expected = Modes.Value[index].GetProperty("helpRows").EnumerateArray()
             .Select(r => r.EnumerateArray().Select(e => e.GetString()!).ToArray()).ToList();
-        var actual = WeatherTexts.HelpRows(stats).Select(r => r.DryDays == "" && r.Hazards.Count == 0
+        var actual = Weather.HelpRows(stats).Select(r => r.DryDays == "" && r.Hazards.Count == 0
             ? new[] { r.Cycle, r.From, r.Days, r.DryFrom }
             : new[] { r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, string.Join(" ", r.Hazards.Select(h => h.Text)) }).ToList();
         Assert.Equal(expected.Count, actual.Count);
@@ -165,14 +168,14 @@ public class WeatherTextsTests
         var (values, stats) = Load(index);
         var tip = Modes.Value[index].GetProperty("tip").EnumerateArray().Select(e => e.GetString()!).ToList();
         // The first paragraph is fixed text owned by the view; the rest is generated.
-        var actual = WeatherTexts.StreakTips(values, stats).Append(WeatherTexts.EarlyLengthsTip(values, stats)).ToList();
+        var actual = Weather.StreakTips(values, stats).Append(Weather.EarlyLengthsTip(values, stats)).ToList();
         Assert.Equal(tip.Skip(1).ToList(), actual);
     }
 
     [Fact]
     public void HelpRowListsTheDroughtBeforeTheBadtide()
     {
-        var row = WeatherTexts.HelpRows(Load(0).Stats).First(r => r.Hazards.Count == 2);
+        var row = Weather.HelpRows(Load(0).Stats).First(r => r.Hazards.Count == 2);
         Assert.Equal(new[] { Hazard.Drought, Hazard.Badtide }, row.Hazards.Select(h => h.Hazard));
         Assert.EndsWith("drought)", row.Hazards[0].Text);
         Assert.EndsWith("badtide)", row.Hazards[1].Text);
@@ -181,10 +184,10 @@ public class WeatherTextsTests
     [Fact]
     public void CycleSplitAndSafeDaysValue()
     {
-        Assert.Equal("15 wet | 2.6 dry", WeatherTexts.CycleSplit(15, 2.6));
-        Assert.Equal("15 wet", WeatherTexts.CycleSplit(15, 0));
-        Assert.Equal(("77", "days"), WeatherTexts.SafeDaysValue(Base));
-        Assert.Equal(("Never", ""), WeatherTexts.SafeDaysValue(WeatherStats.For(NoBadtides)));
+        Assert.Equal("15 wet | 2.6 dry", Weather.CycleSplit(15, 2.6));
+        Assert.Equal("15 wet", Weather.CycleSplit(15, 0));
+        Assert.Equal(("77", "days"), Weather.SafeDaysValue(Base));
+        Assert.Equal(("Never", ""), Weather.SafeDaysValue(WeatherStats.For(NoBadtides)));
     }
 
     private static readonly GameModeValues NoBadtides = Presets.Normal with
@@ -207,18 +210,18 @@ public class WeatherTextsTests
             BadtideDurationHandicapCycles = 0,
         };
         var stats = WeatherStats.For(values);
-        Assert.Contains("cycle 2147483648.", WeatherTexts.SafeDaysDetail(stats));
-        Assert.Equal("Cycle 2147483648 onward", WeatherTexts.SettledTitle(stats));
-        Assert.Contains("by cycle 2147483648:", WeatherTexts.SettledTip(stats));
-        Assert.Contains("Cycle 2147483648, the first", WeatherTexts.StreakTips(values, stats)[0]);
+        Assert.Contains("cycle 2147483648.", Weather.SafeDaysDetail(stats));
+        Assert.Equal("Cycle 2147483648 onward", Weather.SettledTitle(stats));
+        Assert.Contains("by cycle 2147483648:", Weather.SettledTip(stats));
+        Assert.Contains("Cycle 2147483648, the first", Weather.StreakTips(values, stats)[0]);
     }
 
     [Fact]
     public void ChartOffWhenEveryDrySeasonIsABadtide()
     {
         var values = Presets.Normal with { ChanceForBadtide = 1, CyclesBeforeRandomizingBadtide = 0 };
-        Assert.Equal("Every dry season is a badtide, so there are no droughts.", WeatherTexts.ChartOff(Hazard.Drought, values));
-        Assert.Null(WeatherTexts.ChartOff(Hazard.Badtide, values));
+        Assert.Equal("Every dry season is a badtide, so there are no droughts.", Weather.ChartOff(Hazard.Drought, values));
+        Assert.Null(Weather.ChartOff(Hazard.Badtide, values));
     }
 
     [Fact]
@@ -226,17 +229,17 @@ public class WeatherTextsTests
     {
         var values = Presets.Normal with { ChanceForBadtide = 1, CyclesBeforeRandomizingBadtide = 0 };
         Assert.Equal(new[] { "The chance is 100%: every dry season is a badtide." },
-            WeatherTexts.StreakTips(values, WeatherStats.For(values)));
+            Weather.StreakTips(values, WeatherStats.For(values)));
         var gated = values with { CyclesBeforeRandomizingBadtide = 3 };
         Assert.Equal(new[] { "The chance is 100%: every dry season from cycle 4 is a badtide." },
-            WeatherTexts.StreakTips(gated, WeatherStats.For(gated)));
+            Weather.StreakTips(gated, WeatherStats.For(gated)));
     }
 
     [Fact]
     public void StreakTipsWithoutGateStartWithTheRuns()
     {
         var values = Presets.Normal with { CyclesBeforeRandomizingBadtide = 0 };
-        var tips = WeatherTexts.StreakTips(values, WeatherStats.For(values));
+        var tips = Weather.StreakTips(values, WeatherStats.For(values));
         Assert.Equal("After 5 droughts in a row, the chance of another is halved. After 7 in a row, the next is always a badtide.", tips[0]);
         Assert.Equal("After 3 badtides in a row, the chance of another is halved. After 4 in a row, the next is always a drought.", tips[1]);
         Assert.Equal("In the long run about 40% of dry seasons are badtides.", tips[2]);
@@ -248,16 +251,16 @@ public class WeatherTextsTests
     public void SafeDaysComparedWithABaselineWithoutBadtides()
     {
         var never = WeatherStats.For(NoBadtides);
-        Assert.Equal("Normal: never", WeatherTexts.SafeDaysCompared(Base, never, "Normal"));
-        Assert.Equal("Same as Normal", WeatherTexts.SafeDaysCompared(never, never, "Normal"));
-        Assert.Equal("Normal: 77 days", WeatherTexts.SafeDaysCompared(never, Base, "Normal"));
+        Assert.Equal("Normal: never", Weather.SafeDaysCompared(Base, never, "Normal"));
+        Assert.Equal("Same as Normal", Weather.SafeDaysCompared(never, never, "Normal"));
+        Assert.Equal("Normal: 77 days", Weather.SafeDaysCompared(never, Base, "Normal"));
     }
 
     [Fact]
     public void HelpRowForACycleWithoutDrySeasonHasTheSentenceOnly()
     {
         var (_, stats) = Load(14);
-        var row = WeatherTexts.HelpRows(stats)[0];
+        var row = Weather.HelpRows(stats)[0];
         Assert.Equal("No dry season this cycle", row.DryFrom);
         Assert.Equal("", row.DryDays);
         Assert.Empty(row.Hazards);
@@ -267,7 +270,7 @@ public class WeatherTextsTests
     [InlineData(1, "1st"), InlineData(2, "2nd"), InlineData(3, "3rd"), InlineData(4, "4th"), InlineData(11, "11th"),
      InlineData(12, "12th"), InlineData(13, "13th"), InlineData(21, "21st"), InlineData(22, "22nd"),
      InlineData(111, "111th"), InlineData(112, "112th"), InlineData(113, "113th"), InlineData(121, "121st")]
-    public void Ordinal(int n, string expected) => Assert.Equal(expected, WeatherTexts.Ordinal(n));
+    public void Ordinal(int n, string expected) => Assert.Equal(expected, Weather.Ordinal(Hazard.Drought, n));
 
     [Theory]
     [InlineData(0.05, "0.1"), InlineData(0.04, "0"), InlineData(0.15, "0.2"), InlineData(2.5, "2.5"), InlineData(17.25, "17.3"),
@@ -278,7 +281,7 @@ public class WeatherTextsTests
 
     [Theory]
     [InlineData(0.4000000059604645, "40%"), InlineData(0.005, "1%"), InlineData(0.004, "0%"), InlineData(1, "100%"), InlineData(0.695, "70%")]
-    public void Percent(double share, string expected) => Assert.Equal(expected, WeatherTexts.Percent(share));
+    public void Percent(double share, string expected) => Assert.Equal(expected, Weather.Percent(share));
 
     [Fact]
     public void RangeCollapsesEqualEnds()
@@ -291,27 +294,27 @@ public class WeatherTextsTests
     [Fact]
     public void BlocksNamesTheUnit()
     {
-        Assert.Equal("0 blocks", WeatherTexts.Blocks(0));
-        Assert.Equal("1 block", WeatherTexts.Blocks(1));
-        Assert.Equal("2 blocks", WeatherTexts.Blocks(2));
+        Assert.Equal("0 blocks", Weather.Blocks(0));
+        Assert.Equal("1 block", Weather.Blocks(1));
+        Assert.Equal("2 blocks", Weather.Blocks(2));
     }
 
     [Fact]
     public void HazardMixNamesTheSingleHazardAtTheEnds()
     {
-        Assert.Equal("drought", WeatherTexts.HazardMix(0));
-        Assert.Equal("badtide", WeatherTexts.HazardMix(1));
-        Assert.Equal("60% drought, 40% badtide", WeatherTexts.HazardMix(0.4));
+        Assert.Equal("drought", Weather.HazardMix(0));
+        Assert.Equal("badtide", Weather.HazardMix(1));
+        Assert.Equal("60% drought, 40% badtide", Weather.HazardMix(0.4));
     }
 
     [Fact]
     public void BaselineNameReplacesNormalInComparisonsOnly()
     {
         var easy = WeatherStats.For(Presets.Easy);
-        Assert.Equal("Same as Mine", WeatherTexts.DepthCompared(Base, Base, "Mine"));
-        Assert.StartsWith("Mine: ", WeatherTexts.SafeDaysCompared(easy, Base, "Mine"));
-        Assert.Equal("Mine: 15 wet, 2.6 dry", WeatherTexts.CycleCompared(17.5, 1, 15, 2.6, "Mine"));
-        Assert.Equal("Same as Mine", WeatherTexts.CycleCompared(15.04, 2.6, 15, 2.64, "Mine"));
+        Assert.Equal("Same as Mine", Weather.DepthCompared(Base, Base, "Mine"));
+        Assert.StartsWith("Mine: ", Weather.SafeDaysCompared(easy, Base, "Mine"));
+        Assert.Equal("Mine: 15 wet, 2.6 dry", Weather.CycleCompared(17.5, 1, 15, 2.6, "Mine"));
+        Assert.Equal("Same as Mine", Weather.CycleCompared(15.04, 2.6, 15, 2.64, "Mine"));
     }
 
     [Fact]
@@ -323,9 +326,9 @@ public class WeatherTextsTests
             BadtideDuration = new IntRange(2_000_000_000, int.MaxValue),
         };
         var stats = WeatherStats.For(huge);
-        var text = WeatherTexts.LongestDry(stats);
+        var text = Weather.LongestDry(stats);
         Assert.Equal("Longest drought: 2147483648 days (badtide 2147483648).", text);
-        foreach (var row in WeatherTexts.HelpRows(stats))
+        foreach (var row in Weather.HelpRows(stats))
         {
             Assert.DoesNotContain("E", row.DryDays + row.Days + row.From + row.DryFrom);
             Assert.DoesNotContain(",", row.Days + row.From + row.DryFrom);
@@ -344,9 +347,9 @@ public class WeatherTextsTests
             Assert.Equal("1000000", WeatherTexts.Number(1_000_000));
             Assert.Equal("17.5 wet", WeatherTexts.Number(17.5) + " wet");
             var (_, stats) = Load(0);
-            Assert.Equal("Normal: 15 wet, 2.6 dry", WeatherTexts.CycleCompared(17.5, 1, 15, 2.6, Normal));
-            Assert.Equal("Cycle 2 temperate: 17.5 days from about day 20", WeatherTexts.TemperateTip(stats.Timeline[1]));
-            Assert.Equal("40%", WeatherTexts.Percent(0.4));
+            Assert.Equal("Normal: 15 wet, 2.6 dry", Weather.CycleCompared(17.5, 1, 15, 2.6, Normal));
+            Assert.Equal("Cycle 2 temperate: 17.5 days from about day 20", Weather.TemperateTip(stats.Timeline[1]));
+            Assert.Equal("40%", Weather.Percent(0.4));
         }
         finally
         {
@@ -388,5 +391,18 @@ public class WeatherTextsTests
             InjuryChance = Float("InjuryChance"),
             DemolishableRecoveryRate = Float("DemolishableRecoveryRate"),
         };
+    }
+
+    [Fact]
+    public void LongestDryUsesTheFormOfTheLanguage()
+    {
+        var russian = new WeatherTexts(new Texts(_ => "a {0}|b {0}|c {0}|d {0}", "ruRU", _ => { }));
+        var stats = WeatherStats.For(Presets.Normal with
+        {
+            DroughtDuration = new IntRange(9, 9),
+            BadtideDuration = new IntRange(0, 0),
+            ChanceForBadtide = 0f,
+        });
+        Assert.Equal("c 9", russian.LongestDry(stats));
     }
 }

@@ -28,10 +28,15 @@ internal sealed class TimelineView
     private readonly List<VisualElement> _hazardWindows = new();
     private readonly List<VisualElement> _temperateWindows = new();
     private WeatherStats? _last;
+    private readonly Texts _texts;
+    private readonly WeatherTexts _weather;
 
-    public TimelineView(StockInputs inputs, ITooltipRegistrar tooltips, Action onTip, Action onHelp)
+    public TimelineView(StockInputs inputs, ITooltipRegistrar tooltips, Texts texts, WeatherTexts weather,
+        Action onTip, Action onHelp)
     {
         _tooltips = tooltips;
+        _texts = texts;
+        _weather = weather;
         Root.style.backgroundColor = Ui.Panel;
         Ui.Border(Root, Ui.Plaque, 4, 2);
         Ui.Padding(Root, 14, 14);
@@ -58,7 +63,7 @@ internal sealed class TimelineView
         _track.style.flexShrink = 0;
         SetTrackWidth(3 * DefaultViewportWidth);
         _scroller.contentContainer.Add(_track);
-        _track.Add(BuildRuler());
+        _track.Add(BuildRuler(texts.T("Timeline.DayOne")));
         _band = Ui.Box("TimelineBand");
         _band.style.position = Position.Absolute;
         _band.style.top = 30;
@@ -70,8 +75,7 @@ internal sealed class TimelineView
         _range.style.top = 100;
         _range.style.height = 44;
         _range.style.left = _range.style.right = 0;
-        var rangeLabel = Ui.PlainText("TimelineRangeLabel",
-            "Possible start windows: dry season (orange), next temperate (green)", 11, Ui.Mute);
+        var rangeLabel = Ui.PlainText("TimelineRangeLabel", texts.T("Timeline.Windows"), 11, Ui.Mute);
         rangeLabel.style.position = Position.Absolute;
         rangeLabel.style.left = 6;
         rangeLabel.style.top = 32;
@@ -116,7 +120,7 @@ internal sealed class TimelineView
             Place(block.Element, c.Start, temperateDays);
             block.Cycle = c;
             block.Element.text = temperateDays > 8
-                ? "Cycle #" + c.Cycle.Number.ToString(CultureInfo.InvariantCulture)
+                ? _texts.T("Timeline.Cycle", c.Cycle.Number.ToString(CultureInfo.InvariantCulture))
                 : temperateDays > 3.2 ? "#" + c.Cycle.Number.ToString(CultureInfo.InvariantCulture) : "";
 
             if (c.Cycle.HazardAvg > 0 && c.HazardStart < Days)
@@ -159,19 +163,19 @@ internal sealed class TimelineView
         top.style.alignItems = Align.Center;
         top.style.marginBottom = 10;
 
-        var title = Ui.PlainText("TimelineTitle", "Expected weather, first 300 days", 17);
+        var title = Ui.PlainText("TimelineTitle", _texts.T("Timeline.Title"), 17);
         title.style.flexGrow = 1;
         title.style.marginRight = 16;
         top.Add(title);
 
         var legend = Ui.Row("TimelineLegend");
         legend.style.marginRight = 16;
-        AddLegend(legend, "Temperate", Ui.Temperate);
-        AddLegend(legend, "Drought", Ui.Drought);
-        AddLegend(legend, "Badtide", Ui.Badtide);
+        AddLegend(legend, "Temperate", _texts.T("Timeline.Temperate"), Ui.Temperate);
+        AddLegend(legend, "Drought", _texts.Full(GameKeys.Drought), Ui.Drought);
+        AddLegend(legend, "Badtide", _texts.Full(GameKeys.Badtide), Ui.Badtide);
         top.Add(legend);
 
-        var tip = inputs.Button("TimelineTipButton", "Tip", onTip, "wide-menu-button");
+        var tip = inputs.Button("TimelineTipButton", _texts.T("Timeline.Tip"), onTip, "wide-menu-button");
         tip.style.minWidth = 0;
         // The bulb is 15 wide from 9 on; the text is centred in what is left of it.
         tip.style.width = 66;
@@ -185,7 +189,7 @@ internal sealed class TimelineView
         bulb.style.top = 8;
         bulb.pickingMode = PickingMode.Ignore;
         tip.Add(bulb);
-        _tooltips.Register(tip, "How the game breaks up weather streaks");
+        _tooltips.Register(tip, _texts.T("Timeline.TipTooltip"));
         top.Add(tip);
 
         var help = inputs.Button("TimelineHelpButton", "?", onHelp, "wide-menu-button");
@@ -193,20 +197,21 @@ internal sealed class TimelineView
         help.style.width = 32;
         help.style.height = 32;
         Ui.Padding(help, 0, 0);
-        _tooltips.Register(help, "How to read the timeline");
+        _tooltips.Register(help, _texts.T("Timeline.HelpTooltip"));
         top.Add(help);
         return top;
     }
 
-    private static void AddLegend(VisualElement legend, string text, Color color)
+    // id names the elements and stays the same in every language.
+    private static void AddLegend(VisualElement legend, string id, string text, Color color)
     {
-        var item = Ui.Row("TimelineLegend" + text);
+        var item = Ui.Row("TimelineLegend" + id);
         item.style.alignItems = Align.Center;
         item.style.marginRight = 12;
-        var square = Ui.Swatch("TimelineLegendSquare" + text, 12, color);
+        var square = Ui.Swatch("TimelineLegendSquare" + id, 12, color);
         square.style.marginRight = 4;
         item.Add(square);
-        item.Add(Ui.PlainText("TimelineLegendText" + text, text, 13, Ui.Mute));
+        item.Add(Ui.PlainText("TimelineLegendText" + id, text, 13, Ui.Mute));
         legend.Add(item);
     }
 
@@ -216,15 +221,15 @@ internal sealed class TimelineView
         nav.style.justifyContent = Justify.FlexEnd;
         nav.style.marginTop = 8;
         // Plain text: the game's font may lack the arrow glyphs.
-        var prev = inputs.Button("TimelinePrevButton", "< 50 days", () => Step(-1), "wide-menu-button");
+        var prev = inputs.Button("TimelinePrevButton", _texts.T("Timeline.Previous"), () => Step(-1), "wide-menu-button");
         prev.style.marginRight = 8;
         nav.Add(prev);
-        nav.Add(inputs.Button("TimelineNextButton", "50 days >", () => Step(1), "wide-menu-button"));
+        nav.Add(inputs.Button("TimelineNextButton", _texts.T("Timeline.Next"), () => Step(1), "wide-menu-button"));
         return nav;
     }
 
     // One tick per day, longer every 5, a label every 10. Built once: 301 elements.
-    private static VisualElement BuildRuler()
+    private static VisualElement BuildRuler(string dayOne)
     {
         var ruler = Ui.Box("TimelineRuler");
         ruler.style.position = Position.Absolute;
@@ -239,7 +244,7 @@ internal sealed class TimelineView
             VisualElement element;
             if (day % 10 == 0)
             {
-                var label = Ui.PlainText("TimelineTick" + day, day == 0 ? "Day 1" : day.ToString(CultureInfo.InvariantCulture), 11,
+                var label = Ui.PlainText("TimelineTick" + day, day == 0 ? dayOne : day.ToString(CultureInfo.InvariantCulture), 11,
                     day == 100 ? Ui.Gold : Color.white);
                 label.style.top = 0;
                 label.style.height = Ui.PercentLength(100);
@@ -297,7 +302,7 @@ internal sealed class TimelineView
         var block = new Block(label);
         // One registration for the life of the element; the getter reads whichever cycle it shows now.
         _tooltips.Register(label, () => ModLog.GuardText("Timeline tooltip", () => block.Cycle is null ? ""
-            : temperate ? WeatherTexts.TemperateTip(block.Cycle) : WeatherTexts.HazardTip(block.Cycle)));
+            : temperate ? _weather.TemperateTip(block.Cycle) : _weather.HazardTip(block.Cycle)));
         pool.Add(block);
         _band.Add(label);
         return block;

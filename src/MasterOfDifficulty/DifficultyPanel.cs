@@ -25,8 +25,6 @@ namespace MasterOfDifficulty;
 // The screen that replaces the game's difficulty screen: frame, footer, Start, and the wiring of every part.
 public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnloadableSingleton
 {
-    private const string StartLocKey = "NewGameConfigurationPanel.Start";
-    private const string TutorialLocKey = "Tutorial.Tutorial";
     private const string DataDirArgument = "modDataDir";
     private const string DataFolderName = "MasterOfDifficulty";
     private const long ToastMilliseconds = 3200;
@@ -39,6 +37,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     private readonly GameSceneLoader _gameSceneLoader;
     private readonly PanelStack _panelStack;
     private readonly ILoc _loc;
+    private readonly ILocalizationService _localizationService;
     private readonly GameModeSpecService _specService;
     private readonly ICommandLineArguments _arguments;
     private readonly TutorialSettings _tutorialSettings;
@@ -48,6 +47,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private readonly Dictionary<string, GameModeSpec> _specsById = new();
 
+    private Texts _texts = null!;
+    private WeatherTexts _weather = null!;
     private VisualElement _root = null!;
     private Label _crumb = null!;
     private Button _start = null!;
@@ -74,7 +75,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     public DifficultyPanel(VisualElementLoader loader, GameSceneLoader gameSceneLoader, PanelStack panelStack, ILoc loc,
         GameModeSpecService specService, ICommandLineArguments arguments, TutorialSettings tutorialSettings,
-        ITooltipRegistrar tooltips, InputService input, ScrollBarInitializationService scrollBars)
+        ITooltipRegistrar tooltips, InputService input, ScrollBarInitializationService scrollBars,
+        ILocalizationService localizationService)
     {
         _loader = loader;
         _gameSceneLoader = gameSceneLoader;
@@ -86,6 +88,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         _tooltips = tooltips;
         _input = input;
         _scrollBars = scrollBars;
+        _localizationService = localizationService;
     }
 
     public void Load()
@@ -93,11 +96,15 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         Instance = null;
         try
         {
+            // Only the one-argument T: the game's versions with values cache by type and allow at most three.
+            // A language change reloads the main menu, so nothing on the screen has to update live.
+            _texts = new Texts(key => _loc.T(key), _localizationService.CurrentLanguage, ModLog.Error);
+            _weather = new WeatherTexts(_texts);
             GameModeMapper.VerifyFields();
             var presets = CreatePresets(out var defaultId);
             var store = new DifficultyStore(ResolveDataFolder(), ModLog.Info);
             store.Load();
-            Editor = new DifficultyEditor(presets, defaultId, store);
+            Editor = new DifficultyEditor(presets, defaultId, store, _texts);
             Build(store.UnreadableFiles);
             Instance = this;
             ModLog.Info($"Screen built: {presets.Count} presets, {Editor.Customs.Count} customs.");
@@ -126,7 +133,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         }
         _faction = faction;
         _map = map;
-        _crumb.text = $"Faction  {faction.DisplayName.Value}  ·  Map  {map.DisplayName}";
+        _crumb.text = _texts.T("Header.Crumb", faction.DisplayName.Value, map.DisplayName);
         _tutorialWrapper.ToggleDisplayStyle(faction.HasSpec<StartingFactionSpec>());
         _tutorialToggle.SetValueWithoutNotify(!_tutorialSettings.DisableTutorial);
         // Strict: a failure here must reach the patch, which then opens the stock screen.
@@ -194,15 +201,15 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     private void Build(int unreadableFiles)
     {
         var inputs = new StockInputs(_loader, _scrollBars);
-        var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, ShowToast);
+        var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, ShowToast, _texts);
         dialogs.Verify();
-        _help = new HelpDialogs(dialogs, inputs);
-        _side = new SidePanel(Editor, inputs, dialogs, _tooltips, unreadableFiles);
-        _head = new HeadPanel(Editor, inputs, dialogs, _input, _tooltips);
-        _tiles = new StatTiles(_tooltips);
-        _timeline = new TimelineView(inputs, _tooltips, ShowTip, ShowHelp);
-        _form = new SettingsForm(Editor, inputs, _tooltips);
-        _charts = new LengthCharts(_form.DroughtChartSlot, _form.BadtideChartSlot, _tooltips);
+        _help = new HelpDialogs(dialogs, inputs, _texts, _weather);
+        _side = new SidePanel(Editor, inputs, dialogs, _tooltips, _texts, unreadableFiles);
+        _head = new HeadPanel(Editor, inputs, dialogs, _input, _tooltips, _texts);
+        _tiles = new StatTiles(_tooltips, _texts, _weather);
+        _timeline = new TimelineView(inputs, _tooltips, _texts, _weather, ShowTip, ShowHelp);
+        _form = new SettingsForm(Editor, inputs, _tooltips, _texts);
+        _charts = new LengthCharts(_form.DroughtChartSlot, _form.BadtideChartSlot, _tooltips, _weather);
 
         _root = Ui.Box("MasterOfDifficultyRoot");
         _root.style.flexGrow = 1;
@@ -232,7 +239,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         var plaque = Ui.Box("HeaderPlaque");
         plaque.style.backgroundColor = Ui.Plaque;
         Ui.Padding(plaque, 6, 28);
-        plaque.Add(Ui.Label("HeaderTitle", "Choose difficulty", 18));
+        plaque.Add(Ui.Label("HeaderTitle", _texts.T("Header.Title"), 18));
         header.Add(plaque);
 
         _crumb = Ui.PlainText("HeaderCrumb", "", 14, Ui.Mute);
@@ -296,10 +303,10 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         _tutorialToggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Tutorial switch",
             e => _tutorialSettings.DisableTutorial = !e.newValue));
         _tutorialWrapper.Add(_tutorialToggle);
-        _tutorialWrapper.Add(Ui.Label("TutorialLabel", _loc.T(TutorialLocKey), 14));
+        _tutorialWrapper.Add(Ui.Label("TutorialLabel", _texts.Full(GameKeys.Tutorial), 14));
         footer.Add(_tutorialWrapper);
 
-        _start = inputs.Button("StartButton", _loc.T(StartLocKey), StartNewGame, "menu-button", "menu-button--large-text");
+        _start = inputs.Button("StartButton", _texts.Full(GameKeys.Start), StartNewGame, "menu-button", "menu-button--large-text");
         footer.Add(_start);
         return footer;
     }

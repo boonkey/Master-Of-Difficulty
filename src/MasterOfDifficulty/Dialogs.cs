@@ -12,29 +12,29 @@ internal sealed class Dialogs
 {
     private const string Template = "Core/DialogBox";
     private const float WideWidth = 900;
-    private const string NotAnExport = "That is not a difficulty export.";
-    private const string NotSaved = "Could not save the imported difficulty.";
 
     private readonly PanelStack _stack;
     private readonly VisualElementLoader _loader;
     private readonly StockInputs _inputs;
     private readonly InputService _input;
     private readonly Action<string> _toast;
+    private readonly Texts _texts;
 
-    public Dialogs(PanelStack stack, VisualElementLoader loader, StockInputs inputs, InputService input, Action<string> toast)
+    public Dialogs(PanelStack stack, VisualElementLoader loader, StockInputs inputs, InputService input, Action<string> toast, Texts texts)
     {
         _stack = stack;
         _loader = loader;
         _inputs = inputs;
         _input = input;
         _toast = toast;
+        _texts = texts;
     }
 
     public void Ask(string title, string message, string ok, Action onOk)
     {
         var parts = Load(title, message);
         parts.Confirm.text = ok;
-        parts.Cancel.text = "Cancel";
+        parts.Cancel.text = _texts.Full(GameKeys.Cancel);
         parts.Info.ToggleDisplayStyle(false);
         var dialog = new Dialog(_stack, parts.Root, () => true, onOk);
         parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
@@ -44,7 +44,7 @@ internal sealed class Dialogs
 
     // The question every switch away from unsaved changes asks: selecting another entry, and importing.
     public void AskDiscard(string name, Action onDiscard) =>
-        Ask("Unsaved changes", $"Discard your changes to “{name}”?", "Discard", onDiscard);
+        Ask(_texts.T("Head.Unsaved"), _texts.T("Dialog.DiscardQuestion", name), _texts.T("Dialog.Discard"), onDiscard);
 
     public void AskName(string title, string initial, Func<string, string?> error, Action<string> onOk)
     {
@@ -54,14 +54,14 @@ internal sealed class Dialogs
         field.SetValueWithoutNotify(initial);
         field.style.marginBottom = 4;
         var errorLine = Line("NameError", Ui.ErrorInk);
-        var label = Ui.Label("NameLabel", "Name", 13, Ui.Mute);
+        var label = Ui.Label("NameLabel", _texts.T("Dialog.Name"), 13, Ui.Mute);
         label.style.marginBottom = 4;
         label.style.alignSelf = Align.FlexStart;
         parts.Content.Add(label);
         parts.Content.Add(field);
         parts.Content.Add(errorLine);
-        parts.Confirm.text = "OK";
-        parts.Cancel.text = "Cancel";
+        parts.Confirm.text = _texts.Full(GameKeys.Ok);
+        parts.Cancel.text = _texts.Full(GameKeys.Cancel);
         parts.Info.ToggleDisplayStyle(false);
 
         string? current = null;
@@ -97,7 +97,7 @@ internal sealed class Dialogs
     // so it asks first (on top of this dialog) and Cancel there leaves this dialog and its text as they were.
     public void ImportExport(string json, Func<string, ImportResult> import, Func<string?>? unsavedName = null)
     {
-        var parts = Load("Import / export", "This difficulty as JSON. Paste another one here to import it.");
+        var parts = Load(_texts.T("Side.ImportExport"), _texts.T("Dialog.ImportInfo"));
         parts.Box.style.maxWidth = 700;
         parts.Message.style.alignSelf = Align.FlexStart;
 
@@ -119,9 +119,9 @@ internal sealed class Dialogs
         field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Import text typed", _ => line.text = ""));
 
         // The order of the mockup: Copy, Close, Import pasted.
-        parts.Info.text = "Copy";
-        parts.Cancel.text = "Close";
-        parts.Confirm.text = "Import pasted";
+        parts.Info.text = _texts.T("Dialog.Copy");
+        parts.Cancel.text = _texts.T("Dialog.Close");
+        parts.Confirm.text = _texts.T("Dialog.ImportPasted");
         parts.Buttons.Clear();
         parts.Buttons.Add(parts.Info);
         parts.Buttons.Add(parts.Cancel);
@@ -134,8 +134,8 @@ internal sealed class Dialogs
         {
             GUIUtility.systemCopyBuffer = field.value;
             line.style.color = Ui.Mute;
-            line.text = "Copied.";
-            _toast("Copied.");
+            line.text = _texts.T("Dialog.Copied");
+            _toast(_texts.T("Dialog.Copied"));
         }));
         void RunImport()
         {
@@ -150,7 +150,8 @@ internal sealed class Dialogs
                 return;
             }
             line.style.color = Ui.ErrorInk;
-            line.text = result == ImportResult.NotSaved ? NotSaved : NotAnExport;
+            line.text = result == ImportResult.NotSaved
+                ? _texts.T("Dialog.ImportNotSaved") : _texts.T("Dialog.NotAnExport");
         }
         parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Import pasted", _ =>
         {
@@ -179,7 +180,7 @@ internal sealed class Dialogs
         parts.Box.style.width = WideWidth;
         parts.Box.style.maxWidth = WideWidth;
         parts.Content.Add(content);
-        parts.Confirm.text = "Close";
+        parts.Confirm.text = _texts.T("Dialog.Close");
         parts.Cancel.ToggleDisplayStyle(false);
         parts.Info.ToggleDisplayStyle(false);
         var dialog = new Dialog(_stack, parts.Root, () => true, () => { });

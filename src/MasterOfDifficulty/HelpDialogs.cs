@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using MasterOfDifficulty.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Length = UnityEngine.UIElements.Length;
 
 namespace MasterOfDifficulty;
 
@@ -20,16 +22,20 @@ internal sealed class HelpDialogs
     private const float DryFromWidth = 190;
     private const float DryDaysWidth = 75;
 
-    // Marks the striped swatch in the part lists.
-    private static readonly object MixMarker = new();
+    // The colour markers a text can hold. Each becomes a square.
+    private static readonly Regex Markers = new(@"(\[temperate\]|\[drought\]|\[badtide\]|\[mix\])");
 
     private readonly Dialogs _dialogs;
     private readonly StockInputs _inputs;
+    private readonly Texts _texts;
+    private readonly WeatherTexts _weather;
 
-    public HelpDialogs(Dialogs dialogs, StockInputs inputs)
+    public HelpDialogs(Dialogs dialogs, StockInputs inputs, Texts texts, WeatherTexts weather)
     {
         _dialogs = dialogs;
         _inputs = inputs;
+        _texts = texts;
+        _weather = weather;
     }
 
     public void ShowHelp(WeatherStats s)
@@ -37,18 +43,14 @@ internal sealed class HelpDialogs
         var scroll = NewScroll("HelpScroll");
         var content = scroll.contentContainer;
 
-        // Parts are plain text or a colour square placed in front of the next word.
-        Bullet(content, "Each cycle is a ", Ui.Temperate,
-            "temperate season followed by a dry season. Blocks are drawn at their average length, so the edges are the expected change-over days.");
-        Bullet(content, "A dry season is ", Ui.Drought, "orange when it can only be a drought, ", Ui.Badtide,
-            "red when it can only be a badtide, and ", MixMarker,
-            "striped when it could be either. Hover it for the chance of each. The chance is the real one for that cycle, after the game's streak rule (see Tip).");
-        Bullet(content, "Early droughts and badtides are shorter. Each hazard counts its own: “3rd drought” is the third drought of the game, however many badtides came between. Once badtides start, droughts reach full length later than the cycle number suggests.");
-        Bullet(content, "The thin lines under the bar run from the earliest to the latest day that season could start. They widen as the random lengths add up.");
-        Bullet(content, "Hover a block for its numbers, or see every cycle below. Days are game days, starting at day 1. Lengths and “which drought” are what most games see in that cycle.");
+        Bullet(content, _texts.T("Help.Cycle"));
+        Bullet(content, _texts.T("Help.Colours"));
+        Bullet(content, _texts.T("Help.Early"));
+        Bullet(content, _texts.T("Help.Lines"));
+        Bullet(content, _texts.T("Help.Hover"));
 
         content.Add(BuildTable(s));
-        _dialogs.Show("Reading the timeline", scroll);
+        _dialogs.Show(_texts.T("Help.Title"), scroll);
     }
 
     public void ShowTip(GameModeValues effective, WeatherStats s)
@@ -56,16 +58,15 @@ internal sealed class HelpDialogs
         var scroll = NewScroll("TipScroll");
         var content = scroll.contentContainer;
 
-        Paragraph(content, "TipIntro",
-            "“Chance of badtide” is only the starting point. Before each dry season the game looks at how many of the same hazard came in a row. If one more would make that run less than 5% likely, it halves the chance of another. Under 2.5%, it rules another out. Droughts from before badtides can start count toward the run.");
-        Heading(content, "With this difficulty");
-        foreach (var item in WeatherTexts.StreakTips(effective, s))
+        Paragraph(content, "TipIntro", _texts.T("Tip.Intro"));
+        Heading(content, _texts.T("Tip.WithThis"));
+        foreach (var item in _weather.StreakTips(effective, s))
         {
             Bullet(content, item);
         }
-        Heading(content, "Early lengths count each hazard on its own");
-        Paragraph(content, "TipEarlyLengths", WeatherTexts.EarlyLengthsTip(effective, s));
-        _dialogs.Show("Tip: the game breaks up long streaks", scroll);
+        Heading(content, _texts.T("Tip.EarlyLengths"));
+        Paragraph(content, "TipEarlyLengths", _weather.EarlyLengthsTip(effective, s));
+        _dialogs.Show(_texts.T("Tip.Title"), scroll);
     }
 
     // The one scroll view of a dialog: texts and table together, so title and Close stay on screen.
@@ -77,15 +78,16 @@ internal sealed class HelpDialogs
         return scroll;
     }
 
-    private static VisualElement BuildTable(WeatherStats s)
+    private VisualElement BuildTable(WeatherStats s)
     {
         var table = Ui.Box("HelpTable");
         table.style.marginTop = 8;
         table.style.backgroundColor = Ui.Panel;
         Ui.Border(table, Ui.Frame, 2, 4);
 
-        var header = Row("HelpTableHeader", "Cycle", "Temperate from", "Days", "Dry season from (range)", "Avg days",
-            Cell("HelpTableHeaderHazards", "Drought / badtide", 0, false));
+        var header = Row("HelpTableHeader", _texts.T("Table.Cycle"), _texts.T("Table.TemperateFrom"), _texts.T("Table.Days"),
+            _texts.T("Table.DryFrom"), _texts.T("Table.AvgDays"),
+            Cell("HelpTableHeaderHazards", _texts.T("Table.Hazards"), 0, false));
         header.style.backgroundColor = Ui.Hex(0x62, 0x53, 0x42);
         foreach (var cell in header.Children().OfType<Label>())
         {
@@ -93,7 +95,7 @@ internal sealed class HelpDialogs
         }
         table.Add(header);
 
-        var rows = WeatherTexts.HelpRows(s);
+        var rows = _weather.HelpRows(s);
         for (var i = 0; i < rows.Count; i++)
         {
             var r = rows[i];
@@ -176,8 +178,9 @@ internal sealed class HelpDialogs
         parent.Add(paragraph);
     }
 
-    // A list item: a small dot, then text. Colour squares (Color) and the striped one go in front of the following word.
-    private static void Bullet(VisualElement parent, params object[] parts)
+    // A list item: a small dot, then text. A colour marker such as [drought] becomes a square in front of the word
+    // after it. Only our own texts come here, so a name the player typed is never read for markers.
+    private static void Bullet(VisualElement parent, string text)
     {
         var index = parent.childCount;
         var item = Ui.Row("HelpBullet" + index);
@@ -192,12 +195,14 @@ internal sealed class HelpDialogs
         Ui.Corners(dot, 2);
         item.Add(dot);
 
-        if (parts.Length == 1 && parts[0] is string only)
+        // Text at the even places, markers at the odd ones.
+        var parts = Markers.Split(text);
+        if (parts.Length == 1)
         {
-            var text = Ui.PlainText("HelpBulletText" + parent.childCount, only, TextSize);
-            text.style.flexShrink = 1;
-            text.style.flexGrow = 1;
-            item.Add(text);
+            var label = Ui.PlainText("HelpBulletText" + parent.childCount, text, TextSize);
+            label.style.flexShrink = 1;
+            label.style.flexGrow = 1;
+            item.Add(label);
         }
         else
         {
@@ -209,39 +214,31 @@ internal sealed class HelpDialogs
             flow.style.flexGrow = 1;
             VisualElement? pending = null;
             var n = 0;
-            foreach (var part in parts)
+            for (var p = 0; p < parts.Length; p++)
             {
-                if (part is string words)
+                if (p % 2 == 1)
                 {
-                    foreach (var word in words.Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
-                    {
-                        var label = Ui.PlainText("HelpWord" + index + "_" + n++, word, TextSize);
-                        label.style.marginRight = 4;
-                        if (pending is not null)
-                        {
-                            var group = Ui.Row("HelpGroup" + index + "_" + n);
-                            group.style.flexShrink = 0;
-                            group.Add(pending);
-                            group.Add(label);
-                            flow.Add(group);
-                            pending = null;
-                        }
-                        else
-                        {
-                            flow.Add(label);
-                        }
-                    }
+                    pending = Square("HelpSwatch" + index + "_" + n++, parts[p]);
+                    continue;
                 }
-                else
+                foreach (var word in parts[p].Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var swatch = Ui.Swatch("HelpSwatch" + index + "_" + n++, 12, part is Color color ? color : Ui.Drought);
-                    if (part == MixMarker)
+                    var label = Ui.PlainText("HelpWord" + index + "_" + n++, word, TextSize);
+                    label.style.marginRight = 4;
+                    Fit(label);
+                    if (pending is not null)
                     {
-                        Ui.PaintDry(swatch, true, true);
+                        var group = Ui.Row("HelpGroup" + index + "_" + n);
+                        Fit(group);
+                        group.Add(pending);
+                        group.Add(label);
+                        flow.Add(group);
+                        pending = null;
                     }
-                    swatch.style.marginTop = 4;
-                    swatch.style.marginRight = 4;
-                    pending = swatch;
+                    else
+                    {
+                        flow.Add(label);
+                    }
                 }
             }
             if (pending is not null)
@@ -251,5 +248,25 @@ internal sealed class HelpDialogs
             item.Add(flow);
         }
         parent.Add(item);
+    }
+
+    // Some languages have no spaces: a long run then wraps inside its own label instead of leaving the dialog.
+    private static void Fit(VisualElement e)
+    {
+        e.style.maxWidth = new StyleLength(Length.Percent(100));
+        e.style.flexShrink = 1;
+    }
+
+    private static VisualElement Square(string name, string marker)
+    {
+        var color = marker == "[temperate]" ? Ui.Temperate : marker == "[badtide]" ? Ui.Badtide : Ui.Drought;
+        var square = Ui.Swatch(name, 12, color);
+        if (marker == "[mix]")
+        {
+            Ui.PaintDry(square, true, true);
+        }
+        square.style.marginTop = 4;
+        square.style.marginRight = 4;
+        return square;
     }
 }

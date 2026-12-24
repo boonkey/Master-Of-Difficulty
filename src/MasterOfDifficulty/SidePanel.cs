@@ -16,14 +16,13 @@ internal sealed class SidePanel
     private const float DropLineHeight = 3;
     private const float RowGap = 4;
     private const float IconSize = 18;
-    private const string EmptyText = "None yet. Pick any difficulty and press New copy.";
-    private const string HintText = "Drag to reorder, or Alt + arrow keys.";
 
     private static readonly Color StarOff = new(1f, 1f, 1f, 0.38f);
 
     private readonly DifficultyEditor _editor;
     private readonly Dialogs _dialogs;
     private readonly ITooltipRegistrar _tooltips;
+    private readonly Texts _texts;
 
     private readonly ScrollView _scroll;
     private readonly VisualElement _stockList;
@@ -60,11 +59,12 @@ internal sealed class SidePanel
         public int To { get; set; }
     }
 
-    public SidePanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, ITooltipRegistrar tooltips, int unreadableFiles)
+    public SidePanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, ITooltipRegistrar tooltips, Texts texts, int unreadableFiles)
     {
         _editor = editor;
         _dialogs = dialogs;
         _tooltips = tooltips;
+        _texts = texts;
 
         Root = Ui.Box("SidePanel");
         Root.style.flexGrow = 1;
@@ -85,10 +85,10 @@ internal sealed class SidePanel
         _scroll.style.minHeight = 0;
         frame.Add(_scroll);
 
-        _scroll.Add(Heading("OriginalHeading", "Original", 4));
+        _scroll.Add(Heading("OriginalHeading", texts.T("Side.Original"), 4));
         _stockList = Ui.Box("OriginalList");
         _scroll.Add(_stockList);
-        _scroll.Add(Heading("CustomHeading", "Custom", 12));
+        _scroll.Add(Heading("CustomHeading", texts.T("Side.Custom"), 12));
         _customList = Ui.Box("CustomList");
         _customList.RegisterCallback(ModLog.On<PointerDownEvent>("Pointer down in the list", e => DragSafe("Pointer down", () => OnPointerDown(e))));
         _customList.RegisterCallback(ModLog.On<PointerMoveEvent>("Pointer move in the list", e => DragSafe("Pointer move", () => OnPointerMove(e))));
@@ -115,19 +115,18 @@ internal sealed class SidePanel
         })));
         _scroll.Add(_customList);
 
-        _empty = Ui.Label("CustomEmpty", EmptyText, 13, Ui.Mute);
+        _empty = Ui.Label("CustomEmpty", texts.T("Side.Empty"), 13, Ui.Mute);
         Ui.Padding(_empty, 4, 4);
         _scroll.Add(_empty);
-        _hint = Ui.Label("CustomHint", HintText, 12, Ui.Mute);
+        _hint = Ui.Label("CustomHint", texts.T("Side.Hint"), 12, Ui.Mute);
         _hint.style.marginTop = 6;
         _hint.style.marginLeft = _hint.style.marginRight = 4;
         _scroll.Add(_hint);
 
         if (unreadableFiles > 0)
         {
-            var unreadable = Ui.Label("UnreadableFiles", unreadableFiles == 1
-                ? "1 file could not be read. See Player.log."
-                : $"{unreadableFiles} files could not be read. See Player.log.", 12, Ui.Mute);
+            var unreadable = Ui.Label("UnreadableFiles",
+                texts.Plural("Side.Unreadable", unreadableFiles, unreadableFiles), 12, Ui.Mute);
             unreadable.style.marginTop = 8;
             unreadable.style.marginLeft = unreadable.style.marginRight = 4;
             _scroll.Add(unreadable);
@@ -145,16 +144,16 @@ internal sealed class SidePanel
         actions.style.flexShrink = 0;
         actions.style.marginTop = 12;
         var pair = Ui.Row("SideActionsPair");
-        var newCopy = ActionButton(inputs, "NewCopyButton", "New copy", NewCopy);
+        var newCopy = ActionButton(inputs, "NewCopyButton", texts.T("Side.NewCopy"), NewCopy);
         newCopy.style.marginRight = 6;
-        _delete = ActionButton(inputs, "DeleteButton", "Delete", Delete);
+        _delete = ActionButton(inputs, "DeleteButton", texts.T("Side.Delete"), Delete);
         // The danger colour of the mockup, only while Delete works; the game's hover turns the text black, so hand it back while hovered.
         _delete.RegisterCallback(ModLog.On<PointerEnterEvent>("Delete hover", _ => _delete.style.color = StyleKeyword.Null));
         _delete.RegisterCallback(ModLog.On<PointerLeaveEvent>("Delete leave", _ => ShowDeleteColor()));
         pair.Add(newCopy);
         pair.Add(_delete);
         actions.Add(pair);
-        var io = ActionButton(inputs, "ImportExportButton", "Import / export", ImportExport);
+        var io = ActionButton(inputs, "ImportExportButton", texts.T("Side.ImportExport"), ImportExport);
         // It sits in a column, where the zero basis of the paired buttons would be its height.
         io.style.flexGrow = 0;
         io.style.flexShrink = 0;
@@ -270,7 +269,7 @@ internal sealed class SidePanel
 
         if (entry.IsPreset)
         {
-            var tag = Ui.Label("Locked_" + entry.Id, "locked", 11, Ui.Mute);
+            var tag = Ui.Label("Locked_" + entry.Id, _texts.T("Side.Locked"), 11, Ui.Mute);
             tag.style.marginLeft = 8;
             tag.style.flexShrink = 0;
             tag.style.paddingLeft = tag.style.paddingRight = 5;
@@ -286,7 +285,7 @@ internal sealed class SidePanel
             dot.style.marginLeft = 8;
             dot.style.backgroundColor = Ui.Gold;
             Ui.Corners(dot, 4);
-            _tooltips.Register(dot, "Unsaved changes");
+            _tooltips.Register(dot, _texts.T("Head.Unsaved"));
             item.Add(dot);
         }
 
@@ -344,8 +343,8 @@ internal sealed class SidePanel
             _editor.ToggleStar(entry.Id);
         }));
         _tooltips.Register(star, filled
-            ? "Selected when this screen opens. Click to clear."
-            : "Select this when the screen opens");
+            ? _texts.T("Side.StarOn")
+            : _texts.T("Side.StarOff"));
         return star;
     }
 
@@ -570,7 +569,7 @@ internal sealed class SidePanel
     }
 
     private void NewCopy() =>
-        _dialogs.AskName("New difficulty", _editor.SuggestCopyName(), name => _editor.NameError(name, false),
+        _dialogs.AskName(_texts.T("Dialog.NewTitle"), _editor.SuggestCopyName(), name => _editor.NameError(name, false),
             name => _editor.NewCopy(name));
 
     private void Delete()
@@ -579,8 +578,8 @@ internal sealed class SidePanel
         {
             return;
         }
-        _dialogs.Ask("Delete difficulty",
-            $"Delete “{_editor.Selected.Name}”? This removes its file and can’t be undone.", "Delete",
+        _dialogs.Ask(_texts.T("Dialog.DeleteTitle"),
+            _texts.T("Dialog.DeleteQuestion", _editor.Selected.Name), _texts.T("Side.Delete"),
             () => _editor.Delete());
     }
 

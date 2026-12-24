@@ -13,19 +13,18 @@ public enum ImportResult { Imported, NotAnExport, NotSaved }
 // The caller loads the store before creating the editor.
 public sealed class DifficultyEditor
 {
-    private const string SaveFailed = "Could not save. Your changes are still here.";
-    private const string ChangeFailed = "Could not save the change.";
-
     private readonly IReadOnlyList<Entry> _presets;
     private readonly Entry _default;
     private readonly DifficultyStore _store;
+    private readonly Texts _texts;
     private IReadOnlyList<Entry> _customs = Array.Empty<Entry>();
     private string _selectedId;
 
-    public DifficultyEditor(IReadOnlyList<Entry> presets, string defaultPresetId, DifficultyStore store)
+    public DifficultyEditor(IReadOnlyList<Entry> presets, string defaultPresetId, DifficultyStore store, Texts texts)
     {
         _presets = presets;
         _store = store;
+        _texts = texts;
         _default = presets.FirstOrDefault(p => p.Id == defaultPresetId)
             ?? throw new ArgumentException("The default preset is not among the presets: " + defaultPresetId, nameof(defaultPresetId));
         RefreshCustoms();
@@ -39,7 +38,7 @@ public sealed class DifficultyEditor
     public Entry Baseline => _default;
     public Difficulty Draft { get; private set; }
     public bool IsDirty => Draft != Selected.Saved;
-    public IReadOnlyList<string> Errors => DifficultyRules.Errors(Draft);
+    public IReadOnlyList<string> Errors => DifficultyRules.Errors(Draft, _texts);
     public bool CanSave => IsDirty && Errors.Count == 0;
     public bool CanRevert => IsDirty;
     public bool CanDelete => !Selected.IsPreset;
@@ -106,14 +105,14 @@ public sealed class DifficultyEditor
         }
         var entry = Selected;
         var saved = Draft;
-        return TryStore(() => _store.Save(new CustomDifficulty(entry.Id, entry.Name, saved)), "Saved.");
+        return TryStore(() => _store.Save(new CustomDifficulty(entry.Id, entry.Name, saved)), _texts.T("Toast.Saved"));
     }
 
     public bool SaveAs(string name) =>
-        CreateFromDraft(name, clean => $"Saved as “{clean}”. {Selected.Name} is unchanged.");
+        CreateFromDraft(name, clean => _texts.T("Toast.SavedAs", clean, Selected.Name));
 
     public bool NewCopy(string name) =>
-        CreateFromDraft(name, clean => $"Created “{clean}”.");
+        CreateFromDraft(name, clean => _texts.T("Toast.Created", clean));
 
     // Stores the name only; unsaved value edits stay in the draft.
     public bool Rename(string name)
@@ -128,7 +127,7 @@ public sealed class DifficultyEditor
         {
             return true;
         }
-        return TryStore(() => _store.Save(new CustomDifficulty(entry.Id, clean, entry.Saved)), $"Renamed to “{clean}”.");
+        return TryStore(() => _store.Save(new CustomDifficulty(entry.Id, clean, entry.Saved)), _texts.T("Toast.Renamed", clean));
     }
 
     public bool Delete()
@@ -138,7 +137,7 @@ public sealed class DifficultyEditor
             return false;
         }
         var entry = Selected;
-        if (!TryWrite(ChangeFailed, () => _store.Delete(entry.Id)))
+        if (!TryWrite("Toast.ChangeFailed", () => _store.Delete(entry.Id)))
         {
             return false;
         }
@@ -146,7 +145,7 @@ public sealed class DifficultyEditor
         var next = StarredId != null ? Find(StarredId) : null;
         _selectedId = (next ?? _default).Id;
         Draft = Selected.Saved;
-        Done($"Deleted “{entry.Name}”.");
+        Done(_texts.T("Toast.Deleted", entry.Name));
         return true;
     }
 
@@ -154,13 +153,13 @@ public sealed class DifficultyEditor
     // NotAnExport for text that is not a difficulty export; NotSaved when the file could not be written (a toast says so).
     public ImportResult Import(string json)
     {
-        if (!DifficultyJson.TryImport(json, _default.Saved.Values, out var name, out var difficulty))
+        if (!DifficultyJson.TryImport(json, _default.Saved.Values, _texts.T("Name.Imported"), out var name, out var difficulty))
         {
             return ImportResult.NotAnExport;
         }
         var unique = Names.Unique(name, AllNames());
         var custom = new CustomDifficulty(NewId(), unique, difficulty);
-        return TryStore(() => _store.Save(custom), $"Imported “{unique}”.", custom.Id)
+        return TryStore(() => _store.Save(custom), _texts.T("Toast.Imported", unique), custom.Id)
             ? ImportResult.Imported
             : ImportResult.NotSaved;
     }
@@ -170,7 +169,7 @@ public sealed class DifficultyEditor
     public void Move(string id, int toIndex)
     {
         var before = _customs.Select(c => c.Id).ToList();
-        if (!TryWrite(ChangeFailed, () => _store.Move(id, toIndex)))
+        if (!TryWrite("Toast.ChangeFailed", () => _store.Move(id, toIndex)))
         {
             return;
         }
@@ -185,18 +184,18 @@ public sealed class DifficultyEditor
     {
         var entry = Find(id) ?? throw new ArgumentException("Unknown difficulty: " + id, nameof(id));
         var next = StarredId == id ? null : id;
-        if (!TryWrite(ChangeFailed, () => _store.SetStar(next)))
+        if (!TryWrite("Toast.ChangeFailed", () => _store.SetStar(next)))
         {
             return;
         }
         Done(next != null
-            ? $"“{entry.Name}” will be selected when this screen opens."
-            : $"No starred difficulty: the screen opens on {_default.Name}.");
+            ? _texts.T("Toast.Starred", entry.Name)
+            : _texts.T("Toast.Unstarred", _default.Name));
     }
 
-    public string SuggestCopyName() => Names.Unique("Copy of " + Selected.Name, AllNames());
+    public string SuggestCopyName() => Names.Unique(_texts.T("Name.CopyOf", Selected.Name), AllNames());
 
-    public string SuggestSaveAsName() => Names.Unique(Selected.Name + " (custom)", AllNames());
+    public string SuggestSaveAsName() => Names.Unique(_texts.T("Name.CustomOf", Selected.Name), AllNames());
 
     // Null when the name is fine. When renaming, the selected entry's own name is allowed.
     public string? NameError(string name, bool renaming)
@@ -204,7 +203,7 @@ public sealed class DifficultyEditor
         var others = renaming
             ? _presets.Concat(_customs).Where(e => e.Id != _selectedId).Select(e => e.Name)
             : AllNames();
-        return Names.Error(name, others);
+        return Names.Error(name, others, _texts);
     }
 
     // False while there are errors; values are then the default preset's, which must not be started.
@@ -233,7 +232,7 @@ public sealed class DifficultyEditor
     }
 
     // Runs a store write; a disk failure is announced and gives false.
-    private bool TryWrite(string failure, Action write)
+    private bool TryWrite(string failureKey, Action write)
     {
         try
         {
@@ -242,7 +241,7 @@ public sealed class DifficultyEditor
         }
         catch (Exception e) when (FileErrors.IsFileError(e))
         {
-            Notified?.Invoke(failure);
+            Notified?.Invoke(_texts.T(failureKey));
             return false;
         }
     }
@@ -250,7 +249,7 @@ public sealed class DifficultyEditor
     // Saves a difficulty. On success refreshes, selects selectId (or keeps the selection), and announces.
     private bool TryStore(Action write, string message, string? selectId = null)
     {
-        if (!TryWrite(SaveFailed, write))
+        if (!TryWrite("Toast.SaveFailed", write))
         {
             return false;
         }

@@ -32,9 +32,13 @@ internal sealed class StatTiles
     private readonly Label _safeSub;
     private readonly Label _safeCompare;
     private string _settledTip = "";
+    private readonly Texts _texts;
+    private readonly WeatherTexts _weather;
 
-    public StatTiles(ITooltipRegistrar tooltips)
+    public StatTiles(ITooltipRegistrar tooltips, Texts texts, WeatherTexts weather)
     {
+        _texts = texts;
+        _weather = weather;
         var row = Ui.Row("StatTilesRow");
         row.style.flexWrap = Wrap.Wrap;
         // Tiles have a right and bottom margin instead of a gap; this takes the last one back.
@@ -79,7 +83,7 @@ internal sealed class StatTiles
         var text = Ui.Box("DepthText");
         text.style.flexGrow = 1;
         text.style.flexShrink = 1;
-        text.Add(Ui.PlainText("DepthLabel", "Water depth to outlast dry spells for a 3×3 pool", 12, Ui.Mute));
+        text.Add(Ui.PlainText("DepthLabel", texts.T("Tile.Depth"), 12, Ui.Mute));
         (_depthValue, _depthUnit) = AddValue(text, "DepthValue");
         _depthSub = Ui.PlainText("DepthSub", "", 12, Ui.Mute);
         _depthCompare = Ui.PlainText("DepthCompare", "", 12, Ui.Mute);
@@ -89,13 +93,13 @@ internal sealed class StatTiles
         depth.Add(text);
         row.Add(depth);
 
-        _first = new CycleTile("FirstCycleTile", tooltips, null);
-        _later = new CycleTile("LaterCyclesTile", tooltips, () => _settledTip);
+        _first = new CycleTile("FirstCycleTile", tooltips, weather, null);
+        _later = new CycleTile("LaterCyclesTile", tooltips, weather, () => _settledTip);
         row.Add(_first.Root);
         row.Add(_later.Root);
 
         var safe = Tile("SafeDaysTile", 170, 1);
-        safe.Add(Ui.PlainText("SafeDaysLabel", "Minimum days until badtides", 12, Ui.Mute));
+        safe.Add(Ui.PlainText("SafeDaysLabel", texts.T("Tile.SafeDays"), 12, Ui.Mute));
         (_safeValue, _safeUnit) = AddValue(safe, "SafeDaysValue");
         _safeSub = Ui.PlainText("SafeDaysSub", "", 12, Ui.Mute);
         _safeCompare = Ui.PlainText("SafeDaysCompare", "", 12, Ui.Mute);
@@ -142,25 +146,25 @@ internal sealed class StatTiles
             Ui.Show(mark, visible);
         }
 
-        SetValue(_depthValue, _depthUnit, WeatherTexts.Number(s.Depth), s.Depth == 1 ? "block" : "blocks");
-        _depthSub.text = WeatherTexts.LongestDry(s);
-        _depthCompare.text = WeatherTexts.DepthCompared(s, baseline, baselineName);
+        SetValue(_depthValue, _depthUnit, WeatherTexts.Number(s.Depth), _weather.BlocksUnit(s.Depth));
+        _depthSub.text = _weather.LongestDry(s);
+        _depthCompare.text = _weather.DepthCompared(s, baseline, baselineName);
 
         var c = s.FirstCycle;
         var bc = baseline.FirstCycle;
-        _first.Update("First cycle", c.TemperateAvg, c.HazardAvg, c.BadtideChance,
-            WeatherTexts.CycleCompared(c.TemperateAvg, c.HazardAvg, bc.TemperateAvg, bc.HazardAvg, baselineName));
-        _settledTip = WeatherTexts.SettledTip(s);
-        _later.Update(WeatherTexts.SettledTitle(s), s.SettledTemperateAvg, s.SettledHazardAvg, s.LongRunShare,
-            WeatherTexts.CycleCompared(s.SettledTemperateAvg, s.SettledHazardAvg,
+        _first.Update(_texts.T("Tile.FirstCycle"), c.TemperateAvg, c.HazardAvg, c.BadtideChance,
+            _weather.CycleCompared(c.TemperateAvg, c.HazardAvg, bc.TemperateAvg, bc.HazardAvg, baselineName));
+        _settledTip = _weather.SettledTip(s);
+        _later.Update(_weather.SettledTitle(s), s.SettledTemperateAvg, s.SettledHazardAvg, s.LongRunShare,
+            _weather.CycleCompared(s.SettledTemperateAvg, s.SettledHazardAvg,
                 baseline.SettledTemperateAvg, baseline.SettledHazardAvg, baselineName));
 
-        var (safeNumber, safeUnit) = WeatherTexts.SafeDaysValue(s);
+        var (safeNumber, safeUnit) = _weather.SafeDaysValue(s);
         SetValue(_safeValue, _safeUnit, safeNumber, safeUnit);
-        var detail = WeatherTexts.SafeDaysDetail(s);
+        var detail = _weather.SafeDaysDetail(s);
         _safeSub.text = detail;
         Ui.Show(_safeSub, detail.Length > 0);
-        _safeCompare.text = WeatherTexts.SafeDaysCompared(s, baseline, baselineName);
+        _safeCompare.text = _weather.SafeDaysCompared(s, baseline, baselineName);
     }
 
     private static VisualElement Tile(string name, float basis, float grow)
@@ -216,9 +220,11 @@ internal sealed class StatTiles
         private readonly Label _dryKeyText;
         private readonly Label _compare;
         private string _dryTip = "";
+        private readonly WeatherTexts _weather;
 
-        public CycleTile(string name, ITooltipRegistrar tooltips, Func<string>? tileTip)
+        public CycleTile(string name, ITooltipRegistrar tooltips, WeatherTexts weather, Func<string>? tileTip)
         {
+            _weather = weather;
             Root = Tile(name, 170, 1);
             _title = Ui.PlainText(name + "Title", "", 12, Ui.Mute);
             Root.Add(_title);
@@ -287,7 +293,7 @@ internal sealed class StatTiles
             }
             _title.text = title;
             _value.text = WeatherTexts.Number(wet + dry);
-            _valueUnit.text = "days";
+            _valueUnit.text = _weather.DaysUnit(wet + dry);
             _wetFill.style.width = Ui.PercentLength(wet / total * 100);
             var hasDry = dry > 0;
             Ui.Show(_dryFill, hasDry);
@@ -295,9 +301,9 @@ internal sealed class StatTiles
             _dryFill.style.width = Ui.PercentLength(dry / total * 100);
             Ui.PaintDry(_dryFill, badtideShare);
             Ui.PaintDry(_drySquare, badtideShare);
-            _wetKeyText.text = WeatherTexts.Number(wet) + " wet";
-            _dryKeyText.text = WeatherTexts.Number(dry) + " dry";
-            _dryTip = hasDry ? "Dry season: " + WeatherTexts.HazardMix(badtideShare) : "";
+            _wetKeyText.text = _weather.Wet(wet);
+            _dryKeyText.text = _weather.Dry(dry);
+            _dryTip = hasDry ? _weather.DryTip(badtideShare) : "";
             _compare.text = compare;
         }
     }

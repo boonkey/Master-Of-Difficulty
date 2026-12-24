@@ -30,8 +30,8 @@ public static class DifficultyJson
         Write(c.Name, c.Difficulty.DroughtsOn, c.Difficulty.BadtidesOn, c.Difficulty.Values);
 
     // Missing settings come from fallback. The name is returned as given (trimmed, at most
-    // 40 characters), not made unique.
-    public static bool TryImport(string json, GameModeValues fallback, out string name, out Difficulty d)
+    // 40 characters), not made unique; unnamed is the name of an export that has none.
+    public static bool TryImport(string json, GameModeValues fallback, string unnamed, out string name, out Difficulty d)
     {
         name = "";
         d = null!;
@@ -51,7 +51,7 @@ public static class DifficultyJson
             return false;
         }
         var imported = root["name"] is JValue { Type: JTokenType.String } n ? Names.Clean((string?)n.Value) : "";
-        name = imported.Length == 0 ? "Imported" : imported;
+        name = imported.Length == 0 ? unnamed : imported;
         d = new Difficulty(
             !(root["droughtEnabled"] is JValue { Type: JTokenType.Boolean } dv) || (bool)dv.Value!,
             !(root["badtideEnabled"] is JValue { Type: JTokenType.Boolean } bv) || (bool)bv.Value!,

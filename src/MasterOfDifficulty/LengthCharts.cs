@@ -13,19 +13,22 @@ internal sealed class LengthCharts
 {
     private readonly Chart _drought;
     private readonly Chart _badtide;
+    private readonly WeatherTexts _weather;
 
-    public LengthCharts(VisualElement droughtSlot, VisualElement badtideSlot, ITooltipRegistrar tooltips)
+    public LengthCharts(VisualElement droughtSlot, VisualElement badtideSlot, ITooltipRegistrar tooltips,
+        WeatherTexts weather)
     {
-        _drought = new Chart(Hazard.Drought, tooltips);
-        _badtide = new Chart(Hazard.Badtide, tooltips);
+        _weather = weather;
+        _drought = new Chart(Hazard.Drought, tooltips, weather);
+        _badtide = new Chart(Hazard.Badtide, tooltips, weather);
         droughtSlot.Add(_drought.Root);
         badtideSlot.Add(_badtide.Root);
     }
 
     public void Refresh(GameModeValues effective, WeatherStats s)
     {
-        var droughtOff = WeatherTexts.ChartOff(Hazard.Drought, effective);
-        var badtideOff = WeatherTexts.ChartOff(Hazard.Badtide, effective);
+        var droughtOff = _weather.ChartOff(Hazard.Drought, effective);
+        var badtideOff = _weather.ChartOff(Hazard.Badtide, effective);
         // Both charts share one height scale: the longest hazard that can happen (at least 1).
         double top = Math.Max(1, Math.Max(
             droughtOff is null ? effective.DroughtDuration.Max : 0,
@@ -63,9 +66,11 @@ internal sealed class LengthCharts
         private readonly Column[] _columns = new Column[MaxBars];
         private readonly Label[] _axisLabels = new Label[MaxBars];
         private WeatherStats? _stats;
+        private readonly WeatherTexts _weather;
 
-        public Chart(Hazard hazard, ITooltipRegistrar tooltips)
+        public Chart(Hazard hazard, ITooltipRegistrar tooltips, WeatherTexts weather)
         {
+            _weather = weather;
             _hazard = hazard;
             _kind = hazard == Hazard.Drought ? "Drought" : "Badtide";
             var name = _kind + "Chart";
@@ -76,7 +81,7 @@ internal sealed class LengthCharts
             Ui.Border(Root, Ui.Frame, 2, 4);
             Ui.Padding(Root, 8, 10);
 
-            var heading = Ui.PlainText(name + "Heading", WeatherTexts.ChartHeading(hazard), 12, Ui.Mute);
+            var heading = Ui.PlainText(name + "Heading", weather.ChartHeading(hazard), 12, Ui.Mute);
             heading.style.unityFontStyleAndWeight = FontStyle.Bold;
             heading.style.marginBottom = 4;
             Root.Add(heading);
@@ -121,7 +126,7 @@ internal sealed class LengthCharts
                 var k = i + 1;
                 // Registered once; the getter reads the stats of the last refresh, and a hidden bar has none.
                 tooltips.Register(column.Root, () => ModLog.GuardText("Length chart tooltip",
-                    () => _stats is null || !column.Shown ? "" : WeatherTexts.LengthTip(_hazard, k, _stats)));
+                    () => _stats is null || !column.Shown ? "" : _weather.LengthTip(_hazard, k, _stats)));
 
                 var label = Ui.PlainText(name + "AxisLabel" + (i + 1), "", 10, Ui.Mute);
                 label.style.flexGrow = 1;
@@ -153,7 +158,7 @@ internal sealed class LengthCharts
             }
 
             _fullLine.style.bottom = Ui.PercentLength(fullMax / top * 100);
-            _fullLabel.text = WeatherTexts.Number(fullMin) + "–" + WeatherTexts.Number(fullMax) + " d";
+            _fullLabel.text = _weather.ShortDays(WeatherTexts.Number(fullMin) + "–" + WeatherTexts.Number(fullMax));
 
             var longest = (firstIndex + (long)bars).ToString(CultureInfo.InvariantCulture).Length;
             var stride = Math.Max(1, (int)Math.Ceiling(longest * DigitWidth / ColumnWidth));

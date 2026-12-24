@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using MasterOfDifficulty.Core.Tests.Localization;
 using Xunit;
 
 namespace MasterOfDifficulty.Core.Tests;
@@ -55,7 +56,7 @@ public sealed class DifficultyEditorTests : IDisposable
         return store;
     }
 
-    private static DifficultyEditor EditorOn(DifficultyStore store) => new(PresetList, "normal", store);
+    private static DifficultyEditor EditorOn(DifficultyStore store) => new(PresetList, "normal", store, TestTexts.English);
 
     private DifficultyEditor Editor(string? star = null, params (string Id, string Name, Difficulty D)[] customs) =>
         EditorOn(StoreWith(star, customs));
@@ -63,6 +64,20 @@ public sealed class DifficultyEditorTests : IDisposable
     private static int Value(DifficultyEditor e, string input) => InputCatalog.ByName(input).Get(e.Draft.Values);
 
     private static string FileOf(string folder, string id) => Path.Combine(folder, id + ".json");
+
+    [Fact]
+    public void ANameWithBracesIsShownAsTyped()
+    {
+        var notes = new List<string>();
+        var e = Editor();
+        e.Notified += notes.Add;
+        Assert.True(e.NewCopy("{0}|{1}"));
+        e.SetInput("StartingAdults", 3);
+        Assert.True(e.Save());
+        Assert.True(e.Rename("[drought] {0}|{1}"));
+        Assert.True(e.Delete());
+        Assert.Equal(new[] { "Created “{0}|{1}”.", "Saved.", "Renamed to “[drought] {0}|{1}”.", "Deleted “[drought] {0}|{1}”." }, notes);
+    }
 
     [Fact]
     public void OpensOnStarred()
@@ -119,7 +134,7 @@ public sealed class DifficultyEditorTests : IDisposable
         Assert.Equal(InputCatalog.ByName("StartingAdults").Min, Value(e, "StartingAdults"));
         e.SetInput("StartingAdults", int.MaxValue);
         Assert.Equal(InputCatalog.ByName("StartingAdults").Max, Value(e, "StartingAdults"));
-        Assert.Empty(DifficultyRules.Errors(e.Draft));
+        Assert.Empty(DifficultyRules.Errors(e.Draft, TestTexts.English));
     }
 
     [Fact]

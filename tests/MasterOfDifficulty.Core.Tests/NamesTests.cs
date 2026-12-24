@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using MasterOfDifficulty.Core.Tests.Localization;
 using Xunit;
 
 namespace MasterOfDifficulty.Core.Tests;
@@ -10,29 +11,29 @@ public class NamesTests
     [InlineData("")]
     [InlineData("   ")]
     public void BlankNameNeedsAName(string name) =>
-        Assert.Equal("Give it a name.", Names.Error(name, Array.Empty<string>()));
+        Assert.Equal("Give it a name.", Names.Error(name, Array.Empty<string>(), TestTexts.English));
 
     [Fact]
     public void ControlCharactersAndLineBreaksBecomeSpaces()
     {
         Assert.Equal("a b  c d", Names.Clean("a\tb\r\nc\nd"));
         Assert.Equal("a b", Names.Clean("\na\u0001b\n"));
-        Assert.Null(Names.Error("Hard\nMode", new[] { "Easy" }));
-        Assert.Equal("Give it a name.", Names.Error("\n\u0007\t", Array.Empty<string>()));
+        Assert.Null(Names.Error("Hard\nMode", new[] { "Easy" }, TestTexts.English));
+        Assert.Equal("Give it a name.", Names.Error("\n\u0007\t", Array.Empty<string>(), TestTexts.English));
     }
 
     [Fact]
     public void TakenIgnoresCase() =>
-        Assert.Equal("That name is taken.", Names.Error("easy", new[] { "Easy" }));
+        Assert.Equal("That name is taken.", Names.Error("easy", new[] { "Easy" }, TestTexts.English));
 
     [Fact]
     public void FreeNameHasNoError() =>
-        Assert.Null(Names.Error("Mine", new[] { "Easy" }));
+        Assert.Null(Names.Error("Mine", new[] { "Easy" }, TestTexts.English));
 
     [Fact]
     public void FortyCharactersAllowedFortyOneCut()
     {
-        Assert.Null(Names.Error(new string('a', 40), Array.Empty<string>()));
+        Assert.Null(Names.Error(new string('a', 40), Array.Empty<string>(), TestTexts.English));
         Assert.Equal(40, Names.Clean(new string('a', 41)).Length);
         Assert.Equal(new string('a', 40), Names.Clean("  " + new string('a', 45)));
     }
