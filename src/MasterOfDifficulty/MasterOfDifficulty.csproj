@@ -20,5 +20,9 @@
     <RemoveDir Directories="$(MSBuildProjectDirectory)\bin\dist" />
     <Copy SourceFiles="manifest.json" DestinationFolder="$(DistDir)" />
     <Copy SourceFiles="$(TargetDir)MasterOfDifficulty.dll;$(TargetDir)MasterOfDifficulty.Core.dll" DestinationFolder="$(DistDir)\Scripts" />
+    <ItemGroup>
+      <Texts Include="Localizations\*.csv" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Texts)" DestinationFolder="$(DistDir)\Localizations" />
   </Target>
 </Project>
