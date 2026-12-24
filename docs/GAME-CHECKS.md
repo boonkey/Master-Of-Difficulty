@@ -1,13 +1,15 @@
 # Game checks
 
-The QA driver played these checks in the real game on 2026-12-19: it clicked and typed in the screen like a player and compared the result.
+The QA driver played these checks in the real game on 2026-12-24, after the translations: it clicked and typed in the screen like a player and compared the result.
 
 - Game version: Timberborn 1.1.2.9.
 - Forced error: create an empty file `force-error.txt` beside `manifest.json` in the installed mod folder. Delete it when done.
 - Separate data folder: start the game with the argument `-modDataDir <path>`. Customs are then kept in that folder instead of `Documents\Timberborn\MasterOfDifficulty`.
+- Check 6 ran with mod list `baseline`, check 7 with `no-harmony`, check 19 with `user`.
+- Check 14 was done with 2000000000, also ten digits.
 - The 19 values: the game writes them to Player.log on the line `Starting new game at`. Compare that line with the screen.
 
-Results, 2026-12-19: all 19 checks below pass, with no errors from `[MasterOfDifficulty]` in Player.log.
+Results, 2026-12-24: all 19 checks below pass, with no errors from `[MasterOfDifficulty]` in Player.log.
 
 ## 1. Opening the screen and starting a game
 
@@ -58,11 +60,17 @@ Results, 2026-12-19: all 19 checks below pass, with no errors from `[MasterOfDif
 |---|---|---|---|
 | 19 | Turn on the mods you usually play with. Open the screen and start a game. | Nothing is missing. Player.log has no error from `[MasterOfDifficulty]`. | pass |
 
+## Tooltips
+
+Checked in English on 2026-12-24 with the `mod-tooltips` scenario: the star, the Tip and ? buttons, a timeline block, the dry season key, the later-cycles tile, one bar of each length chart and the setting names that have a tooltip. All showed. The driver sends the mouse-enter events and moves the tooltip beside the element, so where the game itself places it was not checked.
+
+Known wording fault: a count of one reads "1 days" in the badtide bar tooltip.
+
 ## Languages
 
 Checked on 2026-12-24 with Timberborn 1.1.2.9. The QA driver ran the `mod-language` scenario once in each language and took 17 screenshots, which were looked through for cut-off text, missing characters, raw keys, leftover English and errors from `[MasterOfDifficulty]` in Player.log. No native speaker has checked the wording.
 
-Not covered: tooltips, and messages the scenario does not bring up (for example a failed save or an unreadable file).
+Not covered per language: tooltips, and messages the scenario does not bring up (for example a failed save or an unreadable file).
 
 | Language | Result |
 |---|---|
