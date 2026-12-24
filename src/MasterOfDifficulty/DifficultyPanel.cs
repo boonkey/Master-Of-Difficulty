@@ -43,7 +43,6 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     private readonly ScrollBarInitializationService _scrollBars;
 
     private readonly Dictionary<string, GameModeSpec> _specsById = new();
-    private readonly Toast _toast = new(TitleFooterHeight + 84);
 
     private Texts _texts = null!;
     private WeatherTexts _weather = null!;
@@ -52,6 +51,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     private Button _start = null!;
     private VisualElement _tutorialWrapper = null!;
     private Toggle _tutorialToggle = null!;
+    private Toast _toast = null!;
 
     private SidePanel _side = null!;
     private HeadPanel _head = null!;
@@ -199,6 +199,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private void BuildParts(StockInputs inputs, int unreadableFiles)
     {
+        _toast = new Toast(TitleFooterHeight + 84);
         var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, _toast.Show, _texts);
         dialogs.Verify();
         _help = new HelpDialogs(dialogs, inputs, _texts, _weather);
