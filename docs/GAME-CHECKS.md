@@ -5,7 +5,10 @@ The QA driver played these checks in the real game on 2026-12-24, after the tran
 - Game version: Timberborn 1.1.2.9.
 - Forced error: create an empty file `force-error.txt` beside `manifest.json` in the installed mod folder. Delete it when done.
 - Separate data folder: start the game with the argument `-modDataDir <path>`. Customs are then kept in that folder instead of `Documents\Timberborn\MasterOfDifficulty`.
-- Check 6 ran with mod list `baseline`, check 7 with `no-harmony`, check 19 with `user`.
+- Check 6 ran with mod list `baseline` and the mod installed but switched off, check 7 with `no-harmony`, check 19 with `user`.
+- A check of a started game compares all 19 values with the chosen preset, not only the starting adults.
+- The `negative-mode` and `negative-tooltip` scenarios hold a wrong expectation on purpose and must fail.
+- Checks 8, 17 and 18 rest on a person or Claude looking at the files or screenshots.
 - Check 14 was done with 2000000000, also ten digits.
 - The 19 values: the game writes them to Player.log on the line `Starting new game at`. Compare that line with the screen.
 
@@ -62,9 +65,9 @@ Results, 2026-12-24: all 19 checks below pass, with no errors from `[MasterOfDif
 
 ## Tooltips
 
-Checked in English on 2026-12-24 with the `mod-tooltips` scenario: the star, the Tip and ? buttons, a timeline block, the dry season key, the later-cycles tile, one bar of each length chart and the setting names that have a tooltip. All showed. The driver sends the mouse-enter events and moves the tooltip beside the element, so where the game itself places it was not checked.
+Checked in English on 2026-12-24 with the `mod-tooltips` scenario: the star, the Tip and ? buttons, a timeline block, the dry season key, the later-cycles tile, one bar of each length chart and the setting names that have a tooltip. All showed, and the run fails if one does not. The driver sends the mouse-enter events and moves the tooltip beside the element, so where the game itself places it was not checked.
 
-A count of one first read "1 days" in the badtide bar tooltip; it now reads "1 day".
+A count of one first read "1 days" in the badtide bar tooltip; it now reads "1 day", and a range such as "0–1 days" stays plural. The language runs below were made before this change.
 
 ## Languages
 
