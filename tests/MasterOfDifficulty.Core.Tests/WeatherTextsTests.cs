@@ -61,7 +61,8 @@ public class WeatherTextsTests
         var first = Tile(mode, "firstCycle");
         var c1 = stats.FirstCycle;
         var b1 = Base.FirstCycle;
-        Assert.Equal(first.GetProperty("value").GetString(), WeatherTexts.Number(c1.TemperateAvg + c1.HazardAvg) + " days");
+        Assert.Equal(English(first.GetProperty("value").GetString()!),
+            WeatherTexts.Number(c1.TemperateAvg + c1.HazardAvg) + " " + Weather.DaysUnit(c1.TemperateAvg + c1.HazardAvg));
         Assert.Equal(first.GetProperty("comparison").GetString(),
             Weather.CycleCompared(c1.TemperateAvg, c1.HazardAvg, b1.TemperateAvg, b1.HazardAvg, Normal));
         Assert.Equal(first.GetProperty("detail").GetString(), Weather.CycleSplit(c1.TemperateAvg, c1.HazardAvg));
@@ -70,8 +71,8 @@ public class WeatherTextsTests
         var later = Tile(mode, "laterCycles");
         Assert.Equal(later.GetProperty("label").GetString(), Weather.SettledTitle(stats));
         Assert.Equal(later.GetProperty("title").GetString(), Weather.SettledTip(stats));
-        Assert.Equal(later.GetProperty("value").GetString(),
-            WeatherTexts.Number(stats.SettledTemperateAvg + stats.SettledHazardAvg) + " days");
+        var settled = stats.SettledTemperateAvg + stats.SettledHazardAvg;
+        Assert.Equal(English(later.GetProperty("value").GetString()!), WeatherTexts.Number(settled) + " " + Weather.DaysUnit(settled));
         Assert.Equal(later.GetProperty("comparison").GetString(),
             Weather.CycleCompared(stats.SettledTemperateAvg, stats.SettledHazardAvg,
                 Base.SettledTemperateAvg, Base.SettledHazardAvg, Normal));
@@ -85,7 +86,7 @@ public class WeatherTextsTests
         var titles = tile.GetProperty("detailTitles").EnumerateArray().Select(Str).ToArray();
         if (hazardAvg > 0)
         {
-            Assert.Equal(new[] { null, "Dry season: " + Weather.HazardMix(share) }, titles);
+            Assert.Equal(new[] { null, Weather.DryTip(share) }, titles);
         }
         else
         {
@@ -100,18 +101,19 @@ public class WeatherTextsTests
         var tile = Tile(Modes.Value[index], "badtides");
         var (number, unit) = Weather.SafeDaysValue(stats);
         Assert.Equal(tile.GetProperty("value").GetString(), unit.Length == 0 ? number : number + " " + unit);
-        Assert.Equal(Str(tile.GetProperty("detail")) ?? "", Weather.SafeDaysDetail(stats));
+        Assert.Equal(English(Str(tile.GetProperty("detail")) ?? ""), Weather.SafeDaysDetail(stats));
         Assert.Equal(tile.GetProperty("comparison").GetString(), Weather.SafeDaysCompared(stats, Base, Normal));
     }
 
-    // The mockup writes "1 days"; the mod says "1 day".
-    private static string OneDay(string golden) => Regex.Replace(golden, @"(?<![\d.])1 days", "1 day");
+    // Where the mockup's English is wrong: it writes "1 days", and "0–1 day" for a range.
+    private static string English(string golden) =>
+        Regex.Replace(golden, @"(?<![\d.–])1 days", "1 day").Replace("0–1 day.", "0–1 days.");
 
     [Theory, MemberData(nameof(Golden))]
     public void TimelineTips(int index)
     {
         var (_, stats) = Load(index);
-        var expected = Modes.Value[index].GetProperty("segmentTips").EnumerateArray().Select(e => OneDay(e.GetString()!)).ToList();
+        var expected = Modes.Value[index].GetProperty("segmentTips").EnumerateArray().Select(e => English(e.GetString()!)).ToList();
         var actual = new List<string>();
         foreach (var c in stats.Timeline)
         {
@@ -134,7 +136,7 @@ public class WeatherTextsTests
         {
             var text = charts[(int)hazard - 1];
             var heading = Weather.ChartHeading(hazard);
-            var bars = mode.GetProperty(key).EnumerateArray().Select(e => OneDay(e.GetString()!)).ToList();
+            var bars = mode.GetProperty(key).EnumerateArray().Select(e => English(e.GetString()!)).ToList();
             var off = Weather.ChartOff(hazard, values);
             if (off != null)
             {
@@ -295,6 +297,33 @@ public class WeatherTextsTests
         Assert.Equal("2000000000–4294967296", WeatherTexts.Range(new Length(2e9, 4294967296.0, 3e9)));
     }
 
+    private static WeatherStats DroughtsOf(int min, int max) => WeatherStats.For(Presets.Normal with
+    {
+        DroughtDuration = new IntRange(min, max),
+        DroughtDurationHandicapCycles = 0,
+        BadtideDuration = new IntRange(0, 0),
+        ChanceForBadtide = 0f,
+    });
+
+    [Fact]
+    public void ACountOfOneDayIsSingular()
+    {
+        var stats = DroughtsOf(1, 1);
+        Assert.Equal("Longest drought: 1 day.", Weather.LongestDry(stats));
+        Assert.Contains(": 1 day,", Weather.LengthTip(Hazard.Drought, 1, stats));
+        Assert.Contains("drought 1 day (", Weather.HazardTip(stats.Timeline[0]));
+        Assert.Equal("day", Weather.DaysUnit(1));
+        Assert.Equal("days", Weather.DaysUnit(0));
+    }
+
+    [Fact]
+    public void ARangeFromZeroToOneIsPlural()
+    {
+        var stats = DroughtsOf(0, 1);
+        Assert.Contains("0–1 days", Weather.LengthTip(Hazard.Drought, 1, stats));
+        Assert.Contains("drought 0–1 days (", Weather.HazardTip(stats.Timeline[0]));
+    }
+
     [Fact]
     public void BlocksNamesTheUnit()
     {
@@ -332,6 +361,7 @@ public class WeatherTextsTests
         var stats = WeatherStats.For(huge);
         var text = Weather.LongestDry(stats);
         Assert.Equal("Longest drought: 2147483648 days (badtide 2147483648).", text);
+        Assert.NotEmpty(Weather.HelpRows(stats));
         foreach (var row in Weather.HelpRows(stats))
         {
             Assert.DoesNotContain("E", row.DryDays + row.Days + row.From + row.DryFrom);

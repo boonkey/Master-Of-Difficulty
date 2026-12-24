@@ -151,6 +151,7 @@ public sealed class DifficultyStoreTests : IDisposable
     {
         Directory.CreateDirectory(Folder);
         var json = DifficultyJson.ToFile(Custom("x", "X")).Replace("\"schema\": 1,", "\"schema\": 1, \"future\": {\"a\": [1]},");
+        Assert.Contains("\"future\"", json);
         File.WriteAllText(FileOf("x"), json);
         var s = NewStore();
         s.Load();

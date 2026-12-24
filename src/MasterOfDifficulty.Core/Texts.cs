@@ -32,6 +32,11 @@ public sealed class Texts
         return Format(Prefix + key, forms[Math.Min(forms.Length - 1, PluralIndex(forms.Length, count, _language))], args);
     }
 
+    // Plural for a count shown as a range. "0–1" is plural in English and most languages of two forms, though its
+    // end is 1; 0 as the count gives that, and keeps the singular for French and Portuguese.
+    public string PluralRange(string key, double min, double max, params object[] args) =>
+        Plural(key, min != max && max == 1 && _lookup(Prefix + key).Split('|').Length == 2 ? 0 : max, args);
+
     public string Ordinal(string key, int n)
     {
         var forms = _lookup(Prefix + key).Split('|');

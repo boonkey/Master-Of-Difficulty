@@ -17,6 +17,17 @@ public class LocalizationFilesTests
         ["jaJP"] = 1, ["koKR"] = 1, ["zhCN"] = 1, ["zhTW"] = 1, ["thTH"] = 1, ["trTR"] = 1,
     };
 
+    // Plural texts whose wording is the same for every count; any other one needs all the forms of its language.
+    private static bool SameForEveryCount(string language, string id) => id.Substring("MasterOfDifficulty.".Length) switch
+    {
+        "Streak.AlwaysAfterDroughts" or "Streak.AlwaysAfterBadtides" => true,
+        // "file" does not change in Italian; the Slavic texts put the count after a colon.
+        "Side.Unreadable" => language is "itIT" or "plPL" or "ruRU" or "ukUA",
+        // "siccità" is the same for one and for many.
+        "Streak.Gate" or "Streak.GateNot" or "Streak.HalvedDrought" => language == "itIT",
+        _ => false,
+    };
+
     private static readonly string[] Markers = { "[temperate]", "[drought]", "[badtide]", "[mix]" };
 
     public static IEnumerable<object[]> Languages() =>
@@ -114,7 +125,7 @@ public class LocalizationFilesTests
             Assert.All(forms, f => Assert.True(f.Trim().Length > 0, "empty form: " + id));
             if (comment.StartsWith("[plural]"))
             {
-                Assert.True(forms.Length == 1 || forms.Length == PluralForms[language], id + ": " + text);
+                Assert.True(forms.Length == PluralForms[language] || (forms.Length == 1 && SameForEveryCount(language, id)), id + ": " + text);
             }
             else if (comment.StartsWith("[ordinal]"))
             {

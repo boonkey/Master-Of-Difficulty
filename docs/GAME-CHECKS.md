@@ -64,7 +64,7 @@ Results, 2026-12-24: all 19 checks below pass, with no errors from `[MasterOfDif
 
 Checked in English on 2026-12-24 with the `mod-tooltips` scenario: the star, the Tip and ? buttons, a timeline block, the dry season key, the later-cycles tile, one bar of each length chart and the setting names that have a tooltip. All showed. The driver sends the mouse-enter events and moves the tooltip beside the element, so where the game itself places it was not checked.
 
-Known wording fault: a count of one reads "1 days" in the badtide bar tooltip.
+A count of one first read "1 days" in the badtide bar tooltip; it now reads "1 day".
 
 ## Languages
 

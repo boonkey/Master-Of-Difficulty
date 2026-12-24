@@ -28,7 +28,7 @@ public class KeyUsageTests
     [Fact]
     public void EveryKeyInTheSourceExists()
     {
-        var used = Regex.Matches(Source, @"\b(?:T|Plural|Ordinal)\(\s*""([^""]*)""").Select(m => m.Groups[1].Value).ToList();
+        var used = Regex.Matches(Source, @"\b(?:T|Plural|PluralRange|Ordinal)\(\s*""([^""]*)""").Select(m => m.Groups[1].Value).ToList();
         Assert.NotEmpty(used);
         Assert.Equal(Array.Empty<string>(), used.Where(k => !Ids.Contains(Texts.Prefix + k)).ToArray());
     }

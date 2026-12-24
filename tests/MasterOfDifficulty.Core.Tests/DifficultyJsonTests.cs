@@ -146,7 +146,9 @@ public class DifficultyJsonTests
     [Fact]
     public void WholeNumberWrittenAsFloatIsAcceptedForInts()
     {
-        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal)).Replace("\"StartingAdults\": 9", "\"StartingAdults\": 9.0");
+        var written = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal));
+        Assert.Contains("\"StartingAdults\": 9", written);
+        var json = written.Replace("\"StartingAdults\": 9", "\"StartingAdults\": 9.0");
         Assert.True(DifficultyJson.TryReadFile("a", json, out var c, out var problem), problem);
         Assert.Equal(9, c.Difficulty.Values.StartingAdults);
     }

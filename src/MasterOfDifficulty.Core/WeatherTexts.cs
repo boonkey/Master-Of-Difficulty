@@ -147,7 +147,7 @@ public sealed class WeatherTexts
             return "";
         }
         var length = s.FirstBadtideLength;
-        return _texts.Plural("Tile.FirstBadtide", length.Max, Range(length), Percent(s.FirstBadtideChance), cycle.ToString(Inv));
+        return _texts.PluralRange("Tile.FirstBadtide", length.Min, length.Max, Range(length), Percent(s.FirstBadtideChance), cycle.ToString(Inv));
     }
 
     public string SafeDaysCompared(WeatherStats s, WeatherStats b, string baselineName)
@@ -174,13 +174,13 @@ public sealed class WeatherTexts
         var drought = c.Cycle.Drought;
         if (drought.Mass > 0)
         {
-            text = _texts.T("Format.List", text, _texts.Plural("Timeline.DryTipDrought", drought.Max,
+            text = _texts.T("Format.List", text, _texts.PluralRange("Timeline.DryTipDrought", drought.Min, drought.Max,
                 Percent(drought.Mass), Range(Span(drought)), Occurrences(drought, Hazard.Drought)));
         }
         var badtide = c.Cycle.Badtide;
         if (badtide.Mass > 0)
         {
-            text = _texts.T("Format.List", text, _texts.Plural("Timeline.DryTipBadtide", badtide.Max,
+            text = _texts.T("Format.List", text, _texts.PluralRange("Timeline.DryTipBadtide", badtide.Min, badtide.Max,
                 Percent(badtide.Mass), Range(Span(badtide)), Occurrences(badtide, Hazard.Badtide)));
         }
         return text;
@@ -205,7 +205,7 @@ public sealed class WeatherTexts
     public string LengthTip(Hazard h, int k, WeatherStats s)
     {
         var length = s.Model.LengthOf(h, k);
-        return _texts.Plural("Chart.BarTip", length.Max,
+        return _texts.PluralRange("Chart.BarTip", length.Min, length.Max,
             Occurrence(h, k), Range(length), When(s.Model.When(h, k), s.Model.Horizon));
     }
 

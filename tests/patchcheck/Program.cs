@@ -184,6 +184,10 @@ void CheckGameKeys(MetadataLoadContext loadContext)
     using var reader = new StreamReader(entry.Open());
     var ids = reader.ReadToEnd().Split('\n').Select(line => line.Split(',')[0]).ToHashSet();
     Console.WriteLine($"game text keys: {keys.Count}");
+    if (keys.Count == 0)
+    {
+        failures.Add("no game text keys were found, so none were checked");
+    }
     foreach (var key in keys.Where(k => !ids.Contains(k)))
     {
         failures.Add("game text key not found: " + key);
