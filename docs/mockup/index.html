@@ -79,9 +79,9 @@ button.icon:hover:not(:disabled){background:transparent;color:var(--ink)}
 .cmp{font-size:12px;color:var(--mute);margin-top:2px}
 .delta{font-size:12px;margin-left:6px;white-space:nowrap}
 .up{color:var(--bad-ink)}.dn{color:var(--ok)}
-.gauge{flex:none;width:44px;height:66px;border:2px solid var(--frame);border-top:0;border-radius:0 0 8px 8px;position:relative;background:#1b2630;overflow:hidden}
+.gauge{box-sizing:content-box;flex:none;border:2px solid var(--frame);border-radius:2px;position:relative;background:#1b2630;overflow:hidden}
 .gauge i{position:absolute;left:0;right:0;bottom:0;background:var(--water)}
-.gauge span{position:absolute;left:0;right:0;border-top:1px dashed #ffffff55;font-size:10px;color:#fff;padding-left:3px}
+.gauge span{position:absolute;left:0;right:0;border-top:1px dashed #ffffff55;line-height:12px;font-size:10px;color:#fff;padding-left:3px}
 .tl-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
 .tl-top h3{font-size:17px;flex:1 1 auto}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
@@ -547,10 +547,12 @@ function cycleTile(title,c,b,info){
 }
 function renderStats(st,base){
   const lvl=Math.max(st.depth,1);
-  const marks=[...Array(lvl+1).keys()].map(i=>`<span style="bottom:${i/lvl*100}%">${i||''}</span>`).join('');
+  // one square per block; above 12 blocks, 12 squares with rounded numbers
+  const n=Math.min(lvl,12), side=Math.floor(Math.max(22,Math.min(44,132/n)));
+  const marks=[...Array(n).keys()].map(i=>`<span style="top:${side*(n-i-1)}px${i===n-1?';border-top:0':''}">${lvl<=12?i+1:Math.round(lvl*(i+1)/n)}</span>`).join('');
   const which=st.D===0?'No dry seasons at all':st.maxD>=st.maxB?`Longest drought: ${st.maxD} days${st.maxB?` (badtide ${st.maxB})`:''}`:`Longest badtide: ${st.maxB} days${st.maxD?` (drought ${st.maxD})`:''}`;
   $('stats').innerHTML=`
-  <div class="stat big"><div class="gauge" aria-hidden="true"><i style="height:${st.depth?Math.min(100,st.h/lvl*100):0}%"></i>${marks}</div>
+  <div class="stat big"><div class="gauge" aria-hidden="true" style="width:${side}px;height:${side*n}px"><i style="height:${st.depth?Math.min(100,st.h/lvl*100):0}%"></i>${marks}</div>
    <div><div class="lb">Water depth to outlast dry spells for a 3×3 pool</div>
    <div class="v">${st.depth} <small>${st.depth===1?'block':'blocks'}</small></div>
    <div class="sub">${which}.</div>

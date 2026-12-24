@@ -6,14 +6,19 @@ using UnityEngine.UIElements;
 
 namespace MasterOfDifficulty;
 
-// The four tiles above the timeline. Built once; Refresh only changes texts, widths and colours.
+// The four tiles above the timeline. Built once; Refresh only changes texts, sizes and colours.
 internal sealed class StatTiles
 {
     private const int MaxMarks = 12;
-    private const float GaugeInnerHeight = 64;
+    // Each block in the gauge is a square: 44 px for up to 3 blocks, then smaller, never under 22 px.
+    private const float MaxBlockSide = 44;
+    private const float MinBlockSide = 22;
+    private const float GaugeStackHeight = 132;
+    private const float GaugeBorder = 2;
     private const float MarkHeight = 12;
     private static readonly Color GaugeBackground = Ui.Hex(0x1b, 0x26, 0x30);
 
+    private readonly VisualElement _gauge;
     private readonly VisualElement _gaugeFill;
     private readonly Label[] _marks = new Label[MaxMarks];
     private readonly Label _depthValue;
@@ -41,16 +46,11 @@ internal sealed class StatTiles
         depth.style.flexDirection = FlexDirection.Row;
         depth.style.alignItems = Align.Center;
         var gauge = Ui.Box("DepthGauge");
-        gauge.style.width = 44;
-        gauge.style.height = 66;
         gauge.style.flexShrink = 0;
         gauge.style.marginRight = 12;
         gauge.style.backgroundColor = GaugeBackground;
         gauge.style.overflow = Overflow.Hidden;
-        Ui.Border(gauge, Ui.Frame, 2);
-        gauge.style.borderTopWidth = 0;
-        gauge.style.borderTopLeftRadius = gauge.style.borderTopRightRadius = 0;
-        gauge.style.borderBottomLeftRadius = gauge.style.borderBottomRightRadius = 8;
+        Ui.Border(gauge, Ui.Frame, GaugeBorder, 2);
         _gaugeFill = Ui.Box("DepthGaugeFill");
         _gaugeFill.style.position = Position.Absolute;
         _gaugeFill.style.left = _gaugeFill.style.right = _gaugeFill.style.bottom = 0;
@@ -74,6 +74,7 @@ internal sealed class StatTiles
             gauge.Add(mark);
         }
         depth.Add(gauge);
+        _gauge = gauge;
 
         var text = Ui.Box("DepthText");
         text.style.flexGrow = 1;
@@ -112,6 +113,10 @@ internal sealed class StatTiles
         var scale = Math.Max(s.Depth, 1);
         _gaugeFill.style.height = Ui.PercentLength(s.Depth > 0 ? s.WaterNeeded / scale * 100 : 0);
         var shown = scale <= MaxMarks ? (int)scale : MaxMarks;
+        var side = Mathf.Floor(Mathf.Clamp(GaugeStackHeight / shown, MinBlockSide, MaxBlockSide));
+        var inner = side * shown;
+        _gauge.style.width = side + 2 * GaugeBorder;
+        _gauge.style.height = inner + 2 * GaugeBorder;
         // From the top down: a number is labelled only when it is at least a text height below the last one shown.
         var lastY = float.NegativeInfinity;
         for (var i = MaxMarks - 1; i >= 0; i--)
@@ -122,14 +127,16 @@ internal sealed class StatTiles
             {
                 // Every block up to 12; above that 12 evenly spaced whole numbers, the last one the full depth.
                 var level = scale <= MaxMarks ? i + 1 : Math.Round(scale * (i + 1) / MaxMarks);
-                // The line sits at the level, the number just under it; the lowest stays inside the gauge.
-                var y = (float)Math.Min(GaugeInnerHeight - MarkHeight, GaugeInnerHeight * (1 - Math.Min(1, level / scale)));
+                // The line sits on top of its square, the number just under it.
+                var y = inner - side * (i + 1);
                 if (y - lastY >= MarkHeight)
                 {
                     visible = true;
                     lastY = y;
                     mark.text = WeatherTexts.Number(level);
                     mark.style.top = y;
+                    // The top square's line is the gauge's own border.
+                    mark.style.borderTopWidth = i == shown - 1 ? 0 : 1;
                 }
             }
             Ui.Show(mark, visible);
