@@ -18,37 +18,53 @@ public sealed class WeatherTexts
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+    // The text keys that come once per hazard. Whole sentences, because the word order and form differ by language.
+    private sealed record HazardKeys(string Ordinal, string One, string Range, string ChartHeading, string TimelineTip,
+        string Longest, string LongestOfBoth, string Halved, string AlwaysAfterOne, string AlwaysAfterMany,
+        string EarlyLengths, string EarlyLengthsHere);
+
+    private static readonly HazardKeys DroughtKeys = new("Ordinal.Drought", "Occurrence.Drought", "Occurrence.DroughtRange",
+        "Chart.DroughtHeading", "Timeline.DryTipDrought", "Tile.LongestDrought", "Tile.LongestDroughtBoth",
+        "Streak.HalvedDrought", "Streak.AlwaysAfterDrought", "Streak.AlwaysAfterDroughts",
+        "EarlyLengths.Drought", "EarlyLengths.DroughtHere");
+
+    private static readonly HazardKeys BadtideKeys = new("Ordinal.Badtide", "Occurrence.Badtide", "Occurrence.BadtideRange",
+        "Chart.BadtideHeading", "Timeline.DryTipBadtide", "Tile.LongestBadtide", "Tile.LongestBadtideBoth",
+        "Streak.HalvedBadtide", "Streak.AlwaysAfterBadtide", "Streak.AlwaysAfterBadtides",
+        "EarlyLengths.Badtide", "EarlyLengths.BadtideHere");
+
     private readonly Texts _texts;
 
     public WeatherTexts(Texts texts) => _texts = texts;
 
+    private static HazardKeys KeysOf(Hazard h) => h == Hazard.Drought ? DroughtKeys : BadtideKeys;
+
     // A whole or decimal number in plain digits: no exponent, no group separators (JavaScript below 1e21).
     private static string Plain(double d)
     {
+        // Also for -0, which would print its sign.
         if (d == 0)
         {
             return "0";
         }
-        var r = d.ToString("R", Inv);
-        int e = r.IndexOf('E');
-        if (e < 0)
+        var text = d.ToString("R", Inv);
+        int e = text.IndexOf('E');
+        return e < 0 ? text : MovePoint(text.Substring(0, e), int.Parse(text.Substring(e + 1), NumberStyles.AllowLeadingSign, Inv));
+    }
+
+    // "-1.25" with places 3 is "-1250"; with places -3 it is "-0.00125".
+    private static string MovePoint(string number, int places)
+    {
+        string sign = number.StartsWith("-", StringComparison.Ordinal) ? "-" : "";
+        var parts = number.TrimStart('-').Split('.');
+        var digits = string.Concat(parts);
+        int point = parts[0].Length + places;
+        return sign + point switch
         {
-            return r;
-        }
-        int exponent = int.Parse(r.Substring(e + 1), NumberStyles.AllowLeadingSign, Inv);
-        var mantissa = r.Substring(0, e);
-        string sign = mantissa.StartsWith("-", StringComparison.Ordinal) ? "-" : "";
-        mantissa = mantissa.TrimStart('-');
-        int point = mantissa.IndexOf('.');
-        var digits = mantissa.Replace(".", "");
-        point = (point < 0 ? mantissa.Length : point) + exponent;
-        if (point >= digits.Length)
-        {
-            return sign + digits + new string('0', point - digits.Length);
-        }
-        return point <= 0
-            ? sign + "0." + new string('0', -point) + digits
-            : sign + digits.Substring(0, point) + "." + digits.Substring(point);
+            _ when point >= digits.Length => digits.PadRight(point, '0'),
+            <= 0 => "0." + new string('0', -point) + digits,
+            _ => digits.Insert(point, "."),
+        };
     }
 
     // A day count rounded to one decimal; whole numbers have no ".0".
@@ -66,8 +82,7 @@ public sealed class WeatherTexts
     public string ShortDays(string range) => _texts.T("Format.ShortDays", range);
 
     // "9th": which drought or badtide of the game. The word differs by hazard in some languages.
-    public string Ordinal(Hazard h, int n) =>
-        h == Hazard.Drought ? _texts.Ordinal("Ordinal.Drought", n) : _texts.Ordinal("Ordinal.Badtide", n);
+    public string Ordinal(Hazard h, int n) => _texts.Ordinal(KeysOf(h).Ordinal, n);
 
     public string Blocks(double depth) => _texts.Plural("Tile.Blocks", depth, Plain(depth));
 
@@ -90,16 +105,11 @@ public sealed class WeatherTexts
         {
             return _texts.T("Tile.NoDry");
         }
-        string drought = Plain(s.LongestDrought), badtide = Plain(s.LongestBadtide);
-        if (s.LongestDrought >= s.LongestBadtide)
-        {
-            return s.LongestBadtide != 0
-                ? _texts.Plural("Tile.LongestDroughtBoth", s.LongestDrought, drought, badtide)
-                : _texts.Plural("Tile.LongestDrought", s.LongestDrought, drought);
-        }
-        return s.LongestDrought != 0
-            ? _texts.Plural("Tile.LongestBadtideBoth", s.LongestBadtide, badtide, drought)
-            : _texts.Plural("Tile.LongestBadtide", s.LongestBadtide, badtide);
+        var keys = KeysOf(s.LongestDrought >= s.LongestBadtide ? Hazard.Drought : Hazard.Badtide);
+        double other = Math.Min(s.LongestDrought, s.LongestBadtide);
+        return other != 0
+            ? _texts.Plural(keys.LongestOfBoth, s.LongestDry, Plain(s.LongestDry), Plain(other))
+            : _texts.Plural(keys.Longest, s.LongestDry, Plain(s.LongestDry));
     }
 
     public string DepthCompared(WeatherStats s, WeatherStats b, string baselineName) =>
@@ -119,12 +129,12 @@ public sealed class WeatherTexts
             : _texts.T("Tile.LaterTip");
 
     // What a dry season is: "drought", "badtide" or "60% drought, 40% badtide".
-    public string HazardMix(double badtideShare)
+    public string HazardMix(double badtideShare) => badtideShare switch
     {
-        if (badtideShare >= 1 - 1e-9) return _texts.T("Mix.Badtide");
-        if (badtideShare <= 1e-9) return _texts.T("Mix.Drought");
-        return _texts.T("Mix.Both", Percent(1 - badtideShare), Percent(badtideShare));
-    }
+        >= 1 - 1e-9 => _texts.T("Mix.Badtide"),
+        <= 1e-9 => _texts.T("Mix.Drought"),
+        _ => _texts.T("Mix.Both", Percent(1 - badtideShare), Percent(badtideShare)),
+    };
 
     // "15 wet | 2.6 dry", or "15 wet" when there is no dry season.
     public string CycleSplit(double wet, double dry) => Wet(wet) + (dry > 0 ? " | " + Dry(dry) : "");
@@ -169,37 +179,28 @@ public sealed class WeatherTexts
 
     public string HazardTip(TimelineCycle c)
     {
-        var text = _texts.Plural("Timeline.DryTip", Shown(c.Cycle.HazardAvg),
+        var season = _texts.Plural("Timeline.DryTip", Shown(c.Cycle.HazardAvg),
             c.Cycle.Number.ToString(Inv), Number(c.Cycle.HazardAvg), Day(c.HazardStart));
-        var drought = c.Cycle.Drought;
-        if (drought.Mass > 0)
-        {
-            text = _texts.T("Format.List", text, _texts.PluralRange("Timeline.DryTipDrought", drought.Min, drought.Max,
-                Percent(drought.Mass), Range(Span(drought)), Occurrences(drought, Hazard.Drought)));
-        }
-        var badtide = c.Cycle.Badtide;
-        if (badtide.Mass > 0)
-        {
-            text = _texts.T("Format.List", text, _texts.PluralRange("Timeline.DryTipBadtide", badtide.Min, badtide.Max,
-                Percent(badtide.Mass), Range(Span(badtide)), Occurrences(badtide, Hazard.Badtide)));
-        }
-        return text;
+        return Possible(c.Cycle).Aggregate(season, (text, hazard) => _texts.T("Format.List", text, HazardTip(hazard.Hazard, hazard.Share)));
     }
+
+    private string HazardTip(Hazard h, HazardShare share) =>
+        _texts.PluralRange(KeysOf(h).TimelineTip, share.Min, share.Max, Percent(share.Mass), Range(Span(share)), Occurrences(share, h));
+
+    // The hazards that can happen in a cycle, the drought first.
+    private static IEnumerable<(Hazard Hazard, HazardShare Share)> Possible(Cycle cycle) =>
+        new[] { (Hazard.Drought, cycle.Drought), (Hazard.Badtide, cycle.Badtide) }.Where(hazard => hazard.Item2.Mass > 0);
 
     private static Length Span(HazardShare share) => new(share.Min, share.Max, share.Avg);
 
     // "9th–12th drought": which one of the game it is in most games.
     private string Occurrences(HazardShare share, Hazard h) =>
-        share.OccHi == share.OccLo ? Occurrence(h, share.OccLo)
-        : h == Hazard.Drought
-            ? _texts.T("Occurrence.DroughtRange", Ordinal(h, share.OccLo), Ordinal(h, share.OccHi))
-            : _texts.T("Occurrence.BadtideRange", Ordinal(h, share.OccLo), Ordinal(h, share.OccHi));
+        share.OccHi == share.OccLo
+            ? Occurrence(h, share.OccLo)
+            : _texts.T(KeysOf(h).Range, Ordinal(h, share.OccLo), Ordinal(h, share.OccHi));
 
     // "6th drought"
-    private string Occurrence(Hazard h, int n) =>
-        h == Hazard.Drought
-            ? _texts.T("Occurrence.Drought", Ordinal(h, n))
-            : _texts.T("Occurrence.Badtide", Ordinal(h, n));
+    private string Occurrence(Hazard h, int n) => _texts.T(KeysOf(h).One, Ordinal(h, n));
 
     // Tooltip of one bar of a length chart: "6th drought: 1–3 days, usually cycle 7, most games 6–9".
     public string LengthTip(Hazard h, int k, WeatherStats s)
@@ -209,106 +210,91 @@ public sealed class WeatherTexts
             Occurrence(h, k), Range(length), When(s.Model.When(h, k), s.Model.Horizon));
     }
 
-    private string When(Occurrence w, int horizon)
+    private string When(Occurrence w, int horizon) => w switch
     {
-        if (w.Mass < 0.1)
-        {
-            return _texts.T("When.Rarely", horizon.ToString(Inv));
-        }
-        if (w.Med is null)
-        {
-            return _texts.T("When.Sometimes", Cycle(w.Lo));
-        }
-        if (w.Lo == w.Hi)
-        {
-            return _texts.T("When.At", Cycle(w.Med));
-        }
-        return _texts.T("When.Usually", Cycle(w.Med), Cycle(w.Lo), w.Hi is { } hi ? hi.ToString(Inv) : Cycle(w.Lo) + "+");
-    }
+        { Mass: < 0.1 } => _texts.T("When.Rarely", horizon.ToString(Inv)),
+        { Med: null } => _texts.T("When.Sometimes", Cycle(w.Lo)),
+        _ when w.Lo == w.Hi => _texts.T("When.At", Cycle(w.Med)),
+        _ => _texts.T("When.Usually", Cycle(w.Med), Cycle(w.Lo), w.Hi is { } hi ? hi.ToString(Inv) : Cycle(w.Lo) + "+"),
+    };
 
     private static string Cycle(int? n) => n?.ToString(Inv) ?? "null";
 
-    public string ChartHeading(Hazard h) =>
-        h == Hazard.Drought ? _texts.T("Chart.DroughtHeading") : _texts.T("Chart.BadtideHeading");
+    public string ChartHeading(Hazard h) => _texts.T(KeysOf(h).ChartHeading);
 
     // Takes effective values (DifficultyRules.Effective). The sentence shown instead of the bars, or null when the chart has bars.
-    public string? ChartOff(Hazard h, GameModeValues v)
+    public string? ChartOff(Hazard h, GameModeValues v) => (h, HasLength: v.Of(h).Duration.Max > 0) switch
     {
-        double p = v.ChanceForBadtide;
-        if (h == Hazard.Drought)
-        {
-            if (v.DroughtDuration.Max > 0 && (p < 1 || v.CyclesBeforeRandomizingBadtide > 0))
-            {
-                return null;
-            }
-            return v.DroughtDuration.Max > 0 ? _texts.T("Chart.AllBadtides") : _texts.T("Chart.DroughtsOff");
-        }
-        return v.BadtideDuration.Max > 0 && p > 0 ? null : _texts.T("Chart.BadtidesOff");
-    }
+        (Hazard.Drought, true) => v.ChanceForBadtide < 1 || v.CyclesBeforeRandomizingBadtide > 0 ? null : _texts.T("Chart.AllBadtides"),
+        (Hazard.Drought, false) => _texts.T("Chart.DroughtsOff"),
+        (_, true) when v.ChanceForBadtide > 0 => null,
+        _ => _texts.T("Chart.BadtidesOff"),
+    };
 
     // The items under "With this difficulty" in the Tip dialog. Takes effective values (DifficultyRules.Effective).
-    public IReadOnlyList<string> StreakTips(GameModeValues v, WeatherStats s)
+    public IReadOnlyList<string> StreakTips(GameModeValues v, WeatherStats s) => v.ChanceForBadtide switch
     {
-        double p = v.ChanceForBadtide;
+        <= 0 => new[] { _texts.T("Streak.BadtidesOff") },
+        >= 1 => new[] { CertainTip(v.CyclesBeforeRandomizingBadtide) },
+        _ => new[]
+        {
+            GateTip(v, s),
+            RunTip(Hazard.Drought, s.DroughtStreak),
+            RunTip(Hazard.Badtide, s.BadtideStreak),
+            _texts.T("Streak.LongRun", Percent(s.LongRunShare)),
+            GateIsShortTip(v, s),
+        }.OfType<string>().ToList(),
+    };
+
+    private string CertainTip(int gate) =>
+        gate > 0 ? _texts.T("Streak.CertainFrom", (gate + 1L).ToString(Inv)) : _texts.T("Streak.Certain");
+
+    // The chance in the first cycle that can have a badtide. Null when every cycle can.
+    private string? GateTip(GameModeValues v, WeatherStats s)
+    {
         int gate = v.CyclesBeforeRandomizingBadtide;
-        if (p <= 0)
+        if (gate <= 0)
         {
-            return new[] { _texts.T("Streak.BadtidesOff") };
+            return null;
         }
-        if (p >= 1)
-        {
-            return new[] { gate > 0 ? _texts.T("Streak.CertainFrom", (gate + 1L).ToString(Inv)) : _texts.T("Streak.Certain") };
-        }
-        var items = new List<string>();
-        if (gate > 0)
-        {
-            string first = (gate + 1L).ToString(Inv), run = gate.ToString(Inv), chance = Percent(s.FirstBadtideChance);
-            items.Add(Math.Abs(s.FirstBadtideChance - p) > 0.005
-                ? _texts.Plural("Streak.GateNot", gate, first, run, chance, Percent(p))
-                : _texts.Plural("Streak.Gate", gate, first, run, chance));
-        }
-        AddRun(items, s.DroughtStreak, Hazard.Drought);
-        AddRun(items, s.BadtideStreak, Hazard.Badtide);
-        items.Add(_texts.T("Streak.LongRun", Percent(s.LongRunShare)));
-        if (s.DroughtStreak.Stop is { } stop && gate < stop)
-        {
-            items.Add(_texts.T("Streak.Setting", stop.ToString(Inv)));
-        }
-        return items;
+        double p = v.ChanceForBadtide;
+        string first = (gate + 1L).ToString(Inv), run = gate.ToString(Inv), chance = Percent(s.FirstBadtideChance);
+        return Math.Abs(s.FirstBadtideChance - p) > 0.005
+            ? _texts.Plural("Streak.GateNot", gate, first, run, chance, Percent(p))
+            : _texts.Plural("Streak.Gate", gate, first, run, chance);
     }
 
-    // What a run of one hazard does to the chance of another of the same.
-    private void AddRun(List<string> items, StreakLimit limit, Hazard h)
+    // What a run of one hazard does to the chance of another of the same. Null when no run changes it.
+    private string? RunTip(Hazard h, StreakLimit limit)
     {
-        if (limit.Never || limit.Endless || limit.Stop is not { } stop)
+        if (limit.Stop is not { } stop)
         {
-            return;
+            return null;
         }
-        var drought = h == Hazard.Drought;
-        var always = stop == 1
-            ? drought ? _texts.T("Streak.AlwaysAfterDrought") : _texts.T("Streak.AlwaysAfterBadtide")
-            : drought ? _texts.Plural("Streak.AlwaysAfterDroughts", stop, stop.ToString(Inv))
-                : _texts.Plural("Streak.AlwaysAfterBadtides", stop, stop.ToString(Inv));
-        if (limit.Half is { } half && half < stop)
-        {
-            var halved = drought ? _texts.Plural("Streak.HalvedDrought", half, half.ToString(Inv))
-                : _texts.Plural("Streak.HalvedBadtide", half, half.ToString(Inv));
-            always = _texts.T("Format.Sentences", halved, always);
-        }
-        items.Add(always);
+        var keys = KeysOf(h);
+        var always = stop == 1 ? _texts.T(keys.AlwaysAfterOne) : _texts.Plural(keys.AlwaysAfterMany, stop, stop.ToString(Inv));
+        return limit.Half is { } half && half < stop
+            ? _texts.T("Format.Sentences", _texts.Plural(keys.Halved, half, half.ToString(Inv)), always)
+            : always;
     }
+
+    private string? GateIsShortTip(GameModeValues v, WeatherStats s) =>
+        s.DroughtStreak.Stop is { } stop && v.CyclesBeforeRandomizingBadtide < stop
+            ? _texts.T("Streak.Setting", stop.ToString(Inv))
+            : null;
 
     // The last paragraph of the Tip dialog. Takes effective values (DifficultyRules.Effective).
     public string EarlyLengthsTip(GameModeValues v, WeatherStats s)
     {
-        var drought = v.DroughtDuration.Max > 0
-            ? _texts.T("EarlyLengths.DroughtHere", ShortDays(Range(s.Model.LengthOf(Hazard.Drought, 1))))
-            : _texts.T("EarlyLengths.Drought");
-        var badtide = v.ChanceForBadtide > 0 && v.BadtideDuration.Max > 0
-            ? _texts.T("EarlyLengths.BadtideHere", ShortDays(Range(s.Model.LengthOf(Hazard.Badtide, 1))))
-            : _texts.T("EarlyLengths.Badtide");
+        var drought = EarlyLength(Hazard.Drought, s, v.DroughtDuration.Max > 0);
+        var badtide = EarlyLength(Hazard.Badtide, s, v.ChanceForBadtide > 0 && v.BadtideDuration.Max > 0);
         return _texts.T("Format.Sentences", _texts.T("Format.Sentences", drought, badtide), _texts.T("EarlyLengths.Runs"));
     }
+
+    private string EarlyLength(Hazard h, WeatherStats s, bool happens) =>
+        happens
+            ? _texts.T(KeysOf(h).EarlyLengthsHere, ShortDays(Range(s.Model.LengthOf(h, 1))))
+            : _texts.T(KeysOf(h).EarlyLengths);
 
     // Rows of the "Reading the timeline" table: the cycles that start within the 300 days shown.
     public IReadOnlyList<HelpRow> HelpRows(WeatherStats s) =>
@@ -322,20 +308,12 @@ public sealed class WeatherTexts
         {
             return new HelpRow(number, from, days, _texts.T("Table.NoDry"), "", Array.Empty<HazardText>());
         }
-        var hazards = new List<HazardText>();
-        AddHazard(hazards, Hazard.Drought, cycle.Drought);
-        AddHazard(hazards, Hazard.Badtide, cycle.Badtide);
         return new HelpRow(number, from, days,
             $"{Day(c.HazardStart)} ({Day(c.HazardStartLo)}–{Day(c.HazardStartHi)})",
             Number(cycle.HazardAvg),
-            hazards);
+            Possible(cycle).Select(hazard => new HazardText(hazard.Hazard, HazardCell(hazard.Hazard, hazard.Share))).ToList());
     }
 
-    private void AddHazard(List<HazardText> hazards, Hazard hazard, HazardShare share)
-    {
-        if (share.Mass > 0)
-        {
-            hazards.Add(new HazardText(hazard, _texts.T("Table.Hazard", Percent(share.Mass), ShortDays(Range(Span(share))), Occurrences(share, hazard))));
-        }
-    }
+    private string HazardCell(Hazard h, HazardShare share) =>
+        _texts.T("Table.Hazard", Percent(share.Mass), ShortDays(Range(Span(share))), Occurrences(share, h));
 }
