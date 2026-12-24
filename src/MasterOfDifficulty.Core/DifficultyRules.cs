@@ -43,28 +43,8 @@ public static class DifficultyRules
     public static IReadOnlyCollection<string> InvalidInputs(Difficulty d) =>
         Problems(d).SelectMany(p => new[] { p.MinName, p.MaxName }).ToList();
 
-    public static GameModeValues Clamp(GameModeValues v) => v with
-    {
-        StartingAdults = ClampInt(v.StartingAdults, "StartingAdults"),
-        AdultAgeProgress = ClampFractionRange(v.AdultAgeProgress, "AdultAgeProgress"),
-        StartingChildren = ClampInt(v.StartingChildren, "StartingChildren"),
-        ChildAgeProgress = ClampFractionRange(v.ChildAgeProgress, "ChildAgeProgress"),
-        FoodConsumption = ClampFraction(v.FoodConsumption, "FoodConsumption"),
-        WaterConsumption = ClampFraction(v.WaterConsumption, "WaterConsumption"),
-        StartingFood = ClampInt(v.StartingFood, "StartingFood"),
-        StartingWater = ClampInt(v.StartingWater, "StartingWater"),
-        TemperateWeatherDuration = ClampIntRange(v.TemperateWeatherDuration, "TemperateWeatherDuration"),
-        DroughtDuration = ClampIntRange(v.DroughtDuration, "DroughtDuration"),
-        DroughtDurationHandicapMultiplier = ClampFraction(v.DroughtDurationHandicapMultiplier, "DroughtDurationHandicapMultiplier"),
-        DroughtDurationHandicapCycles = ClampInt(v.DroughtDurationHandicapCycles, "DroughtDurationHandicapCycles"),
-        CyclesBeforeRandomizingBadtide = ClampInt(v.CyclesBeforeRandomizingBadtide, "CyclesBeforeRandomizingBadtide"),
-        ChanceForBadtide = ClampFraction(v.ChanceForBadtide, "ChanceForBadtide"),
-        BadtideDuration = ClampIntRange(v.BadtideDuration, "BadtideDuration"),
-        BadtideDurationHandicapMultiplier = ClampFraction(v.BadtideDurationHandicapMultiplier, "BadtideDurationHandicapMultiplier"),
-        BadtideDurationHandicapCycles = ClampInt(v.BadtideDurationHandicapCycles, "BadtideDurationHandicapCycles"),
-        InjuryChance = ClampFraction(v.InjuryChance, "InjuryChance"),
-        DemolishableRecoveryRate = ClampFraction(v.DemolishableRecoveryRate, "DemolishableRecoveryRate"),
-    };
+    public static GameModeValues Clamp(GameModeValues values) =>
+        GameModeSettings.All.Aggregate(values, (v, setting) => setting.Clamp(v));
 
     // Mirrors the mockup's errors(): a range whose min is above its max, for each range that is in use.
     private static List<Problem> Problems(Difficulty d)
@@ -88,30 +68,6 @@ public static class DifficultyRules
             problems.Add(new Problem(labelKey, "Min" + key, "Max" + key));
         }
     }
-
-    private static int ClampInt(int value, string name)
-    {
-        var input = InputCatalog.ByName(name);
-        return Math.Clamp(value, input.Min, input.Max);
-    }
-
-    private static Range<int> ClampIntRange(Range<int> range, string key) =>
-        new(ClampInt(range.Min, "Min" + key), ClampInt(range.Max, "Max" + key));
-
-    // Stored fractions are compared with their percent limits. NaN counts as the minimum.
-    private static float ClampFraction(float value, string name)
-    {
-        var input = InputCatalog.ByName(name);
-        var min = InputCatalog.Fraction(input.Min);
-        if (float.IsNaN(value))
-        {
-            return min;
-        }
-        return Math.Clamp(value, min, InputCatalog.Fraction(input.Max));
-    }
-
-    private static Range<float> ClampFractionRange(Range<float> range, string key) =>
-        new(ClampFraction(range.Min, "Min" + key), ClampFraction(range.Max, "Max" + key));
 
     private sealed record Problem(string LabelKey, string MinName, string MaxName);
 }

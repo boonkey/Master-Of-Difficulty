@@ -31,6 +31,9 @@ public abstract class Setting
 
     // One number box, or a min and a max box for a range.
     public abstract IEnumerable<InputDef> Inputs { get; }
+
+    // The same values with this one pulled into its limits.
+    internal abstract GameModeValues Clamp(GameModeValues values);
 }
 
 internal sealed class Setting<T> : Setting
@@ -48,4 +51,6 @@ internal sealed class Setting<T> : Setting
     }
 
     public override IEnumerable<InputDef> Inputs => _kind.Inputs(this, "", _get, _with);
+
+    internal override GameModeValues Clamp(GameModeValues values) => _with(values, _kind.Clamp(_get(values), Limits));
 }

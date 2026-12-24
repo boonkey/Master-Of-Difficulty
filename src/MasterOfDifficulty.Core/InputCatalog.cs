@@ -30,6 +30,4 @@ public static class InputCatalog
 
     public static InputDef ByName(string name) =>
         All.Single(input => input.Name == name);
-
-    internal static float Fraction(int percent) => percent / 100f;
 }
