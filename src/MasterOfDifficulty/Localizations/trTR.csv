@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,Zorluk seç,Title of the screen
+MasterOfDifficulty.Header.Crumb,Grup  {0}  ·  Harita  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,Yeniden adlandır,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,Geri al,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,Farklı kaydet…,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,Farklı kaydet,Dialog title
+MasterOfDifficulty.Head.Original,Oyunun kendi zorluğu,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,Asıl zorluk değişti: saklamak için “Farklı kaydet”,State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,Kaydedildi,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,Kaydedilmemiş değişiklikler,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,Asıl,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,Özel,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,Henüz yok. Bir zorluk seçip “Yeni kopya” düğmesine bas.,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,Sıralamak için sürükle ya da Alt + ok tuşları.,
+MasterOfDifficulty.Side.Unreadable,{0} dosya okunamadı. Player.log dosyasına bak.,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,kilitli,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,Bu ekran açılınca seçilir. Kaldırmak için tıkla.,Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,Ekran açılınca bunu seç,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,Yeni kopya,Button. Keep short
+MasterOfDifficulty.Side.Delete,Sil,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,İçe / dışa aktar,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,Kapat,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,Vazgeç,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,“{0}” üzerindeki değişikliklerden vazgeçilsin mi?,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,İsim,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,Yeni zorluk,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,Zorluğu sil,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,“{0}” silinsin mi? Dosyası kaldırılır ve bu geri alınamaz.,{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,Bu zorluğun JSON hâli. İçe aktarmak için buraya başka bir tane yapıştır.,JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,Kopyala,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,Kopyalandı.,
+MasterOfDifficulty.Dialog.ImportPasted,İçe aktar,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,"Bu, dışa aktarılmış bir zorluk değil.",Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,İçe aktarılan zorluk kaydedilemedi.,Error under the import box
+MasterOfDifficulty.Name.Empty,Bir isim ver.,Error under the name box
+MasterOfDifficulty.Name.Taken,Bu isim kullanılıyor.,Error under the name box
+MasterOfDifficulty.Name.CopyOf,{0} kopyası,Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0} (özel),Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,İçe aktarılan,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,Kaydedildi.,Short message
+MasterOfDifficulty.Toast.SavedAs,“{0}” olarak kaydedildi. {1} değişmedi.,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,“{0}” oluşturuldu.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,Yeni isim: “{0}”.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,“{0}” silindi.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,“{0}” içe aktarıldı.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,Bu ekran açılınca “{0}” seçilecek.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,Yıldızlı zorluk yok: ekran şununla açılır: {0}.,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,Kaydedilemedi. Değişikliklerin hâlâ burada.,
+MasterOfDifficulty.Toast.ChangeFailed,Değişiklik kaydedilemedi.,
+MasterOfDifficulty.Group.Weather,Hava,Heading above a group of settings
+MasterOfDifficulty.Group.Population,Nüfus,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,Kaynaklar,Heading above a group of settings
+MasterOfDifficulty.Group.Other,Diğer,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,Ilıman mevsim (gün),Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,Kuraklık süresi (gün),Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,İlk kuraklığın süresi,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,Tam süreden önceki kuraklıklar,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,Bulantıdan önceki döngüler,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,Bulantı mevsimi ihtimali,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,Bulantı süresi (gün),Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,İlk bulantının süresi,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,Tam süreden önceki bulantılar,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,Yetişkin yaşında ilerleme,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,Çocukluk yaşında ilerleme,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,Yıkımda geri kazanılan,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,"Oyundaki 1. kuraklığın süresi, tam sürenin oranı olarak.",Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,Döngüler değil kuraklıklar sayılır: 5 ise kuraklıklar adım adım uzar ve 6. kuraklık tam süreli olur. Bulantılar sayılmaz.,Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,"Her kurak mevsim için başlangıç ihtimali. Oyun, aynı havanın uzun serilerini bölmek için bunu artırır ya da azaltır (zaman çizelgesinin yanındaki “İpucu” düğmesine bak).",Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,"Oyundaki 1. bulantının süresi, ne kadar geç gelirse gelsin, tam sürenin oranı olarak.",Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,Döngüler değil bulantılar sayılır: 5 ise bulantılar adım adım uzar ve 6. bulantı tam süreli olur. Kuraklıklar sayılmaz.,Tooltip
+MasterOfDifficulty.Error.MinAboveMax,"{0}: en az, en çoktan büyük",{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,Ilıman mevsim,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,Kuraklık süresi,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,Bulantı süresi,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,%{0},A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0} g,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,"{0}, {1}",Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0} {1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,blok,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,gün,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,{0}.,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,{0}.,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0} kuraklık,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}–{1} kuraklık,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0} bulantı,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}–{1} bulantı,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,3×3 havuzun kurak günleri atlatacağı su derinliği,Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0} blok,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,İlk döngü,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,Sonraki döngüler,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,{0}. döngüden itibaren,Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,Bulantıya kadar en az gün,Title of a tile
+MasterOfDifficulty.Tile.Never,Asla,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,Hiç kurak mevsim yok.,
+MasterOfDifficulty.Tile.LongestDrought,En uzun kuraklık: {0} gün.,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,En uzun kuraklık: {0} gün (bulantı {1}).,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,En uzun bulantı: {0} gün.,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,En uzun bulantı: {0} gün (kuraklık {1}).,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,"Tam süreli hava, uzun vadeli ortalama.",Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,"Tam süreli hava, uzun vadeli ortalama. 10 oyunun 9’u şu döngüde oraya varır: {0}. Kuraklıklar ve bulantılar ayrı ayrı sayılır.",Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,{0} sulu,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,{0} kuru,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,Kurak mevsim: {0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,İlki {0} gün sürer. {2}. döngüde ihtimal {1}.,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,kuraklık,What a dry season is
+MasterOfDifficulty.Mix.Badtide,bulantı,What a dry season is
+MasterOfDifficulty.Mix.Both,"{0} kuraklık, {1} bulantı",What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,{0} ile aynı,{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0}: {1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,"{0}: {1} sulu, {2} kuru",{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0}: {1} gün,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0}: asla,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,"Beklenen hava, ilk 300 gün",
+MasterOfDifficulty.Timeline.Temperate,Ilıman,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,İpucu,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,Oyun hava serilerini nasıl böler,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,Zaman çizelgesi nasıl okunur,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50 gün,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50 gün >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,1. gün,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,{0}. döngü,{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,"Olası başlangıçlar: kurak mevsim (turuncu), sonraki ılıman (yeşil)",
+MasterOfDifficulty.Timeline.TemperateTip,{0}. döngü ılıman: yaklaşık {2}. günden itibaren {1} gün,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,{0}. döngü kurak mevsimi: yaklaşık {2}. günden itibaren {1} gün,[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,"{0} kuraklık, {1} gün ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,"{0} bulantı, {1} gün ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,"Her kuraklığın süresi: 1., 2., 3.…",
+MasterOfDifficulty.Chart.BadtideHeading,"Her bulantının süresi, en erken döngüye göre",
+MasterOfDifficulty.Chart.AllBadtides,"Her kurak mevsim bir bulantı, yani kuraklık yok.",
+MasterOfDifficulty.Chart.DroughtsOff,Kuraklıklar kapalı.,
+MasterOfDifficulty.Chart.BadtidesOff,Bulantı mevsimleri kapalı.,
+MasterOfDifficulty.Chart.BarTip,"{0}: {1} gün, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,{0} döngü içinde nadiren,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,"bazı oyunlarda, yaklaşık {0}. döngüden itibaren",Continues Chart.BarTip
+MasterOfDifficulty.When.At,{0}. döngüde,Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,"genellikle {0}. döngü, çoğu oyunda {1}–{2}",Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,"Bulantı mevsimleri kapalı, yani her kurak mevsim kuraklık olur ve bu kural hiç işlemez.",
+MasterOfDifficulty.Streak.Certain,İhtimal %100: her kurak mevsim bulantıdır.,
+MasterOfDifficulty.Streak.CertainFrom,İhtimal %100: {0}. döngüden itibaren her kurak mevsim bulantıdır.,{0} cycle number
+MasterOfDifficulty.Streak.Gate,Bulantı görülebilecek ilk döngü olan {0}. döngüden önce art arda {1} kuraklık gelir: bulantı ihtimali {2}.,[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,"Bulantı görülebilecek ilk döngü olan {0}. döngüden önce art arda {1} kuraklık gelir: bulantı ihtimali {3} değil, {2}.",[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,Art arda {0} kuraklıktan sonra bir yenisinin ihtimali yarıya iner.,[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,Art arda {0} bulantıdan sonra bir yenisinin ihtimali yarıya iner.,[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,Kuraklığın ardından her zaman bulantı gelir.,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,Bulantının ardından her zaman kuraklık gelir.,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,Art arda {0} taneden sonra sıradaki her zaman bulantıdır.,[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,Art arda {0} taneden sonra sıradaki her zaman kuraklıktır.,[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,Uzun vadede kurak mevsimlerin yaklaşık {0} kadarı bulantıdır.,{0} percentage
+MasterOfDifficulty.Streak.Setting,“Bulantıdan önceki döngüler” {0} ya da daha fazla olursa o ilk olası döngü kesin bulantıdır.,Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,“İlk kuraklığın süresi” oyundaki 1. kuraklıktır; sonraki her kuraklık tam süreye doğru uzar.,Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,“İlk kuraklığın süresi” oyundaki 1. kuraklıktır (burada {0}); sonraki her kuraklık tam süreye doğru uzar.,Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,"Bulantılar ayrı sayılır, yani 1. bulantı ne kadar geç gelirse gelsin kısadır.",
+MasterOfDifficulty.EarlyLengths.BadtideHere,"Bulantılar ayrı sayılır, yani 1. bulantı ne kadar geç gelirse gelsin kısadır (burada {0}).",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,Art arda bulantılar kuraklıkları tam süreye yaklaştırmaz.,
+MasterOfDifficulty.Tip.Title,İpucu: oyun uzun serileri böler,Dialog title
+MasterOfDifficulty.Tip.Intro,"“Bulantı mevsimi ihtimali” yalnızca başlangıç noktasıdır. Her kurak mevsimden önce oyun aynı tehlikenin art arda kaç kez geldiğine bakar. Bir tane daha gelmesi o seriyi %5’ten az olası yapacaksa yenisinin ihtimalini yarıya indirir. %2,5’in altındaysa yenisini hiç getirmez. Bulantı mümkün olmadan önceki kuraklıklar da seriye sayılır.",Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,Bu zorlukta,Heading
+MasterOfDifficulty.Tip.EarlyLengths,İlk süreler her tehlikeyi ayrı sayar,Heading
+MasterOfDifficulty.Help.Title,Zaman çizelgesini okumak,Dialog title
+MasterOfDifficulty.Help.Cycle,"Her döngü bir [temperate] ılıman mevsim ve ardından gelen kurak mevsimden oluşur. Bloklar ortalama uzunluklarıyla çizilir, yani kenarlar beklenen değişim günleridir.",[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,"Kurak mevsim yalnızca kuraklık olabiliyorsa [drought] turuncu, yalnızca bulantı olabiliyorsa [badtide] kırmızı, ikisi de olabiliyorsa [mix] çizgilidir. İhtimalleri görmek için üzerine gel. Bu, oyunun seri kuralından sonraki, o döngünün gerçek ihtimalidir (“İpucu” bölümüne bak).",The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,"İlk kuraklıklar ve bulantılar daha kısadır. Her tehlike ayrı sayılır: “3. kuraklık”, arada kaç bulantı olursa olsun oyunun üçüncü kuraklığıdır. Bulantılar başlayınca kuraklıklar tam süreye döngü numarasının düşündürdüğünden daha geç ulaşır.",
+MasterOfDifficulty.Help.Lines,Çubuğun altındaki ince çizgiler mevsimin başlayabileceği en erken günden en geç güne uzanır. Rastgele süreler toplandıkça genişlerler.,
+MasterOfDifficulty.Help.Hover,"Sayıları görmek için bloğun üzerine gel ya da aşağıdaki tüm döngülere bak. Günler 1. günden başlayan oyun günleridir. Süreler ve kuraklığın sırası, o döngüde çoğu oyunda görülenlerdir.",
+MasterOfDifficulty.Table.Cycle,Döngü,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,Ilıman başlangıcı,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,Gün,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,Kurak başlangıcı (aralık),Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,Ort. gün,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,Kuraklık / bulantı,Column heading
+MasterOfDifficulty.Table.NoDry,Bu döngüde kurak mevsim yok,
+MasterOfDifficulty.Table.Hazard,{0} · {1} ({2}),{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
