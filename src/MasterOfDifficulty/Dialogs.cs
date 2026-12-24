@@ -2,15 +2,13 @@ using System;
 using MasterOfDifficulty.Core;
 using Timberborn.CoreUI;
 using Timberborn.InputSystem;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace MasterOfDifficulty;
 
-// Dialogs on the game's Core/DialogBox template, pushed on the panel stack like the game's own DialogBox and InputBox.
+// Opens the dialogs, pushed on the panel stack like the game's own DialogBox and InputBox.
 internal sealed class Dialogs
 {
-    private const string Template = "Core/DialogBox";
     private const float WideWidth = 900;
 
     private readonly PanelStack _stack;
@@ -32,14 +30,9 @@ internal sealed class Dialogs
 
     public void Ask(string title, string message, string ok, Action onOk)
     {
-        var parts = Load(title, message);
-        parts.Confirm.text = ok;
-        parts.Cancel.text = _texts.Full(GameKeys.Cancel);
-        parts.Info.ToggleDisplayStyle(false);
-        var dialog = new Dialog(_stack, parts.Root, () => true, onOk);
-        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
-        parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
-        _stack.PushDialog(dialog);
+        var box = new DialogBox(_loader, title, message);
+        box.SetButtons(ok, _texts.Full(GameKeys.Cancel));
+        _stack.PushDialog(WithButtons(box, () => true, onOk));
     }
 
     // The question every switch away from unsaved changes asks: selecting another entry, and importing.
@@ -48,246 +41,65 @@ internal sealed class Dialogs
 
     public void AskName(string title, string initial, Func<string, string?> error, Action<string> onOk)
     {
-        var parts = Load(title, null);
-        var field = _inputs.Text("NameInput");
-        field.maxLength = Names.MaxLength;
-        field.SetValueWithoutNotify(initial);
-        field.style.marginBottom = 4;
-        var errorLine = Line("NameError", Ui.ErrorInk);
-        var label = Ui.Label("NameLabel", _texts.T("Dialog.Name"), 13, Ui.Mute);
-        label.style.marginBottom = 4;
-        label.style.alignSelf = Align.FlexStart;
-        parts.Content.Add(label);
-        parts.Content.Add(field);
-        parts.Content.Add(errorLine);
-        parts.Confirm.text = _texts.Full(GameKeys.Ok);
-        parts.Cancel.text = _texts.Full(GameKeys.Cancel);
-        parts.Info.ToggleDisplayStyle(false);
-
-        string? current = null;
-        void Update()
-        {
-            current = error(field.value);
-            errorLine.text = current ?? "";
-            parts.Confirm.SetEnabled(current == null);
-        }
-        field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Name typed", _ => Update()));
-        Update();
-
-        var dialog = new Dialog(_stack, parts.Root, () => current == null, () => onOk(field.value));
-        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
-        parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
-        // Enter in the box confirms when the name is fine and otherwise keeps the dialog (and the box) open.
-        // Esc cancels. Leaving the box with the mouse does nothing: the dialog stays, its buttons work.
-        field.Q<TextElement>().SetConfirmCancelActions(_input, () => ModLog.Guard("Confirm name box", () =>
-        {
-            if (!dialog.Confirm() && !dialog.IsClosed)
-            {
-                field.schedule.Execute(() => ModLog.Guard("Refocus name box", () => field.Focus()));
-            }
-        }), () => ModLog.Guard("Cancel name box", dialog.Cancel));
+        var box = new DialogBox(_loader, title, null);
+        box.SetButtons(_texts.Full(GameKeys.Ok), _texts.Full(GameKeys.Cancel));
+        var content = new NameDialog(box, _inputs, _texts, initial, error);
+        var dialog = WithButtons(box, () => content.IsFine, () => onOk(content.Name));
+        content.HandleKeys(_input, dialog);
         _stack.PushDialog(dialog);
-        field.Focus();
-        field.SelectAll();
-        // The text element applies its own selection when it gains focus; select again after that has run.
-        field.schedule.Execute(() => ModLog.Guard("Select name", () => field.SelectAll()));
+        content.SelectName();
     }
 
     // unsavedName gives the name of the entry that has unsaved changes, or null; importing switches to the new entry,
     // so it asks first (on top of this dialog) and Cancel there leaves this dialog and its text as they were.
-    public void ImportExport(string json, Func<string, ImportResult> import, Func<string?>? unsavedName = null)
+    public void ImportExport(string json, Func<string, ImportResult> import, Func<string?> unsavedName)
     {
-        var parts = Load(_texts.T("Side.ImportExport"), _texts.T("Dialog.ImportInfo"));
-        parts.Box.style.maxWidth = 700;
-        parts.Message.style.alignSelf = Align.FlexStart;
-
-        var field = _inputs.Text("ImportExportText");
-        field.multiline = true;
-        field.maxLength = -1;
-        field.verticalScrollerVisibility = ScrollerVisibility.Auto;
-        field.style.width = 560;
-        field.style.height = field.style.minHeight = 300;
-        field.style.flexShrink = 0;
-        field.style.marginBottom = 4;
-        var inner = field.Q<VisualElement>(className: TextField.inputUssClassName);
-        inner.style.unityTextAlign = TextAnchor.UpperLeft;
-        inner.style.fontSize = 13;
-        field.SetValueWithoutNotify(json);
-        var line = Line("ImportExportStatus", Ui.ErrorInk);
-        parts.Content.Add(field);
-        parts.Content.Add(line);
-        field.RegisterValueChangedCallback(ModLog.On<ChangeEvent<string>>("Import text typed", _ => line.text = ""));
-
-        // The order of the mockup: Copy, Close, Import pasted.
-        parts.Info.text = _texts.T("Dialog.Copy");
-        parts.Cancel.text = _texts.T("Dialog.Close");
-        parts.Confirm.text = _texts.T("Dialog.ImportPasted");
-        parts.Buttons.Clear();
-        parts.Buttons.Add(parts.Info);
-        parts.Buttons.Add(parts.Cancel);
-        parts.Buttons.Add(parts.Confirm);
-
+        var box = new DialogBox(_loader, _texts.T("Side.ImportExport"), _texts.T("Dialog.ImportInfo"));
+        var content = new ImportExportDialog(box, _inputs, _texts, json);
         // Enter must not confirm here: in the box it adds a line, elsewhere it does nothing.
-        var dialog = new Dialog(_stack, parts.Root, () => false, () => { });
-        parts.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
-        parts.Info.RegisterCallback(ModLog.On<ClickEvent>("Copy export", _ =>
-        {
-            GUIUtility.systemCopyBuffer = field.value;
-            line.style.color = Ui.Mute;
-            line.text = _texts.T("Dialog.Copied");
-            _toast(_texts.T("Dialog.Copied"));
-        }));
-        void RunImport()
-        {
-            if (dialog.IsClosed)
-            {
-                return;
-            }
-            var result = import(field.value);
-            if (result == ImportResult.Imported)
-            {
-                dialog.Cancel();
-                return;
-            }
-            line.style.color = Ui.ErrorInk;
-            line.text = result == ImportResult.NotSaved
-                ? _texts.T("Dialog.ImportNotSaved") : _texts.T("Dialog.NotAnExport");
-        }
-        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Import pasted", _ =>
-        {
-            if (dialog.IsClosed)
-            {
-                return;
-            }
-            var unsaved = unsavedName?.Invoke();
-            if (unsaved == null)
-            {
-                RunImport();
-            }
-            else
-            {
-                AskDiscard(unsaved, RunImport);
-            }
-        }));
-        // Esc in the box restores its text and leaves it; the focus-out then closes the dialog.
-        field.Q<TextElement>().SetConfirmCancelActions(_input, () => { }, () => ModLog.Guard("Cancel import box", dialog.Cancel));
+        var dialog = new OpenDialog(_stack, box.Root, () => false, () => { });
+        content.Connect(_input, dialog, () => ImportIfAllowed(dialog, unsavedName, () => content.Import(dialog, import)), _toast);
         _stack.PushDialog(dialog);
+    }
+
+    private void ImportIfAllowed(OpenDialog dialog, Func<string?> unsavedName, Action import)
+    {
+        if (dialog.IsClosed)
+        {
+            return;
+        }
+        if (unsavedName() is { } unsaved)
+        {
+            AskDiscard(unsaved, import);
+        }
+        else
+        {
+            import();
+        }
     }
 
     public void Show(string title, VisualElement content)
     {
-        var parts = Load(title, null);
-        parts.Box.style.width = WideWidth;
-        parts.Box.style.maxWidth = WideWidth;
-        parts.Content.Add(content);
-        parts.Confirm.text = _texts.T("Dialog.Close");
-        parts.Cancel.ToggleDisplayStyle(false);
-        parts.Info.ToggleDisplayStyle(false);
-        var dialog = new Dialog(_stack, parts.Root, () => true, () => { });
-        parts.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
-        _stack.PushDialog(dialog);
+        var box = new DialogBox(_loader, title, null);
+        box.Box.style.width = WideWidth;
+        box.Box.style.maxWidth = WideWidth;
+        box.Content.Add(content);
+        box.SetButtons(_texts.T("Dialog.Close"), null);
+        _stack.PushDialog(WithButtons(box, () => true, () => { }));
     }
 
     // Called while the screen is built: a changed game template must lead to the stock screen, not to a failure later.
     public void Verify()
     {
-        Load("Check", "Check");
+        _ = new DialogBox(_loader, "Check", "Check");
         _inputs.Text("VerifyInput");
     }
 
-    // A fresh template for every dialog. The title and the message show player or file text, so no rich text.
-    private Parts Load(string title, string? message)
+    private OpenDialog WithButtons(DialogBox box, Func<bool> canConfirm, Action onConfirm)
     {
-        var root = _loader.LoadVisualElement(Template);
-        var parts = new Parts(
-            root,
-            Need<VisualElement>(root, "Box"),
-            Need<VisualElement>(root, "Content"),
-            Need<Label>(root, "Message"),
-            Need<VisualElement>(root, "Buttons"),
-            Need<Button>(root, "ConfirmButton"),
-            Need<Button>(root, "CancelButton"),
-            Need<Button>(root, "InfoButton"));
-        foreach (var button in new[] { parts.Confirm, parts.Cancel, parts.Info })
-        {
-            button.focusable = false;
-        }
-        var titleLabel = Ui.PlainText("DialogTitle", title, 18);
-        titleLabel.style.marginBottom = 10;
-        titleLabel.style.alignSelf = Align.FlexStart;
-        parts.Content.Insert(0, titleLabel);
-        parts.Message.enableRichText = false;
-        if (string.IsNullOrEmpty(message))
-        {
-            parts.Message.RemoveFromHierarchy();
-        }
-        else
-        {
-            parts.Message.text = message;
-        }
-        return parts;
-    }
-
-    private static T Need<T>(VisualElement root, string name) where T : VisualElement =>
-        root.Q<T>(name) ?? throw new InvalidOperationException("The game's dialog box has no " + typeof(T).Name + " named " + name + ".");
-
-    private static Label Line(string name, Color color)
-    {
-        var line = Ui.PlainText(name, "", 13, color);
-        line.style.minHeight = 20;
-        line.style.marginBottom = 12;
-        return line;
-    }
-
-    private sealed record Parts(
-        VisualElement Root, VisualElement Box, VisualElement Content, Label Message, VisualElement Buttons,
-        Button Confirm, Button Cancel, Button Info);
-
-    // Modelled on the game's DialogBox. It can be closed only once, so a double click or Enter plus a click
-    // cannot run the callback twice. It closes first and then runs the callback, which may open another dialog.
-    private sealed class Dialog : IPanelController
-    {
-        private readonly PanelStack _stack;
-        private readonly VisualElement _root;
-        private readonly Func<bool> _canConfirm;
-        private readonly Action _onConfirm;
-
-        public Dialog(PanelStack stack, VisualElement root, Func<bool> canConfirm, Action onConfirm)
-        {
-            _stack = stack;
-            _root = root;
-            _canConfirm = canConfirm;
-            _onConfirm = onConfirm;
-        }
-
-        public bool IsClosed { get; private set; }
-
-        public VisualElement GetPanel() => _root;
-
-        public bool OnUIConfirmed() => ModLog.Guard("Dialog confirm key", Confirm, false);
-
-        public void OnUICancelled() => ModLog.Guard("Dialog cancel key", Cancel);
-
-        public bool Confirm()
-        {
-            if (IsClosed || !_canConfirm())
-            {
-                return false;
-            }
-            Close();
-            ModLog.Guard("Dialog confirm action", _onConfirm);
-            return true;
-        }
-
-        public void Cancel() => Close();
-
-        private void Close()
-        {
-            if (!IsClosed)
-            {
-                IsClosed = true;
-                _stack.Pop(this);
-            }
-        }
+        var dialog = new OpenDialog(_stack, box.Root, canConfirm, onConfirm);
+        box.Confirm.RegisterCallback(ModLog.On<ClickEvent>("Dialog confirm", _ => dialog.Confirm()));
+        box.Cancel.RegisterCallback(ModLog.On<ClickEvent>("Dialog cancel", _ => dialog.Cancel()));
+        return dialog;
     }
 }
