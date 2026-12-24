@@ -24,6 +24,22 @@ public sealed record GameModeValues
     public int BadtideDurationHandicapCycles { get; init; }
     public float InjuryChance { get; init; }
     public float DemolishableRecoveryRate { get; init; }
+
+    public HazardValues Of(Hazard hazard) => hazard == Hazard.Drought
+        ? new HazardValues(DroughtDuration, DroughtDurationHandicapMultiplier, DroughtDurationHandicapCycles)
+        : new HazardValues(BadtideDuration, BadtideDurationHandicapMultiplier, BadtideDurationHandicapCycles);
+}
+
+// The values droughts and badtides both have. The first EarlyCycles of a hazard are shorter, starting at EarlyMultiplier.
+public readonly record struct HazardValues(Range<int> Duration, float EarlyMultiplier, int EarlyCycles)
+{
+    internal bool StartsShorter => EarlyCycles > 0 && EarlyMultiplier < 1;
+
+    internal Length FullLength => WeatherMath.LenAt(Duration.Min, Duration.Max, 1);
+
+    // k starts at 1: the first one of the game.
+    internal Length LengthOf(double k) =>
+        WeatherMath.LenAt(Duration.Min, Duration.Max, WeatherMath.HandicapMultiplier(k, EarlyMultiplier, EarlyCycles));
 }
 
 // A player's choice of values plus the two hazard switches. The switches are part of
