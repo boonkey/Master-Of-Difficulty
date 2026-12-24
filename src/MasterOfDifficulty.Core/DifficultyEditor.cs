@@ -17,7 +17,7 @@ public sealed class DifficultyEditor
     private readonly Entry _default;
     private readonly DifficultyStore _store;
     private readonly Texts _texts;
-    private IReadOnlyList<Entry> _customs = Array.Empty<Entry>();
+    private List<Entry> _customs = new();
     private string _selectedId;
 
     public DifficultyEditor(IReadOnlyList<Entry> presets, string defaultPresetId, DifficultyStore store, Texts texts)
@@ -158,6 +158,9 @@ public sealed class DifficultyEditor
     }
 
     public string Export() => DifficultyJson.Export(Selected.Name, Draft);
+
+    // The place of a custom in the list; -1 for any other id.
+    public int IndexOfCustom(string id) => _customs.FindIndex(c => c.Id == id);
 
     public void Move(string id, int toIndex)
     {

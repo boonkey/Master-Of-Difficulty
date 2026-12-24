@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 using MasterOfDifficulty.Core;
 using Timberborn.CoreUI;
 using Timberborn.TooltipSystem;
@@ -12,52 +12,25 @@ namespace MasterOfDifficulty;
 // The side column: the original and custom lists (scrolling), the unreadable-files line, and the three buttons.
 internal sealed class SidePanel
 {
-    private const float DragThreshold = 6;
-    private const float DropLineHeight = 3;
-    private const float RowGap = 4;
-    private const float IconSize = 18;
-
-    private static readonly Color StarOff = new(1f, 1f, 1f, 0.38f);
-
     private readonly DifficultyEditor _editor;
     private readonly Dialogs _dialogs;
     private readonly ITooltipRegistrar _tooltips;
     private readonly Texts _texts;
 
     private readonly ScrollView _scroll;
-    private readonly VisualElement _stockList;
-    private readonly VisualElement _customList;
+    private readonly VisualElement _stockList = Ui.Box("OriginalList");
+    private readonly VisualElement _customList = Ui.Box("CustomList");
     private readonly Label _empty;
     private readonly Label _hint;
     private readonly Button _delete;
-    private readonly VisualElement _dropLine;
+    private readonly ListDrag _drag;
 
     // The row elements of the customs, in order, and the clickable part of every row by entry id.
     private readonly List<VisualElement> _customRows = new();
     private readonly Dictionary<string, VisualElement> _items = new();
 
+    // What the rows show now; null makes the next refresh build them again.
     private string? _signature;
-    private Drag? _drag;
-    private bool _staleDuringDrag;
-    private bool _suppressClick;
-
-    private sealed class Drag
-    {
-        public Drag(string id, int pointerId, int button, float startY)
-        {
-            Id = id;
-            PointerId = pointerId;
-            Button = button;
-            StartY = startY;
-        }
-
-        public string Id { get; }
-        public int PointerId { get; }
-        public int Button { get; }
-        public float StartY { get; }
-        public bool Active { get; set; }
-        public int To { get; set; }
-    }
 
     public SidePanel(DifficultyEditor editor, StockInputs inputs, Dialogs dialogs, ITooltipRegistrar tooltips, Texts texts, int unreadableFiles)
     {
@@ -65,128 +38,129 @@ internal sealed class SidePanel
         _dialogs = dialogs;
         _tooltips = tooltips;
         _texts = texts;
+        _drag = new ListDrag(_customList, _customRows, EntryRow.Gap, editor, Refresh, RefreshAllRows);
+
+        _empty = Ui.Label("CustomEmpty", texts.T("Side.Empty"), 13, Ui.Mute);
+        Ui.Padding(_empty, 4, 4);
+        _hint = Note("CustomHint", texts.T("Side.Hint"), 6);
+        _scroll = BuildScroll(inputs, unreadableFiles);
+        _delete = BuildDelete(inputs);
 
         Root = Ui.Box("SidePanel");
         Root.style.flexGrow = 1;
         Root.style.minHeight = 0;
+        Root.Add(BuildFrame(_scroll));
+        Root.Add(BuildActions(inputs));
+    }
 
+    public VisualElement Root { get; }
+
+    private static VisualElement BuildFrame(ScrollView scroll)
+    {
         var frame = Ui.Box("SideListFrame");
-        frame.style.flexGrow = 1;
-        frame.style.flexShrink = 1;
+        Ui.Fill(frame);
         frame.style.minHeight = 0;
         frame.style.backgroundColor = Ui.Panel;
         Ui.Padding(frame, 8, 8);
         Ui.Border(frame, Ui.Plaque, 4);
-        Root.Add(frame);
+        frame.Add(scroll);
+        return frame;
+    }
 
-        _scroll = inputs.Scroll("SideScroll");
-        _scroll.style.flexGrow = 1;
-        _scroll.style.flexShrink = 1;
-        _scroll.style.minHeight = 0;
-        frame.Add(_scroll);
-
-        _scroll.Add(Heading("OriginalHeading", texts.T("Side.Original"), 4));
-        _stockList = Ui.Box("OriginalList");
-        _scroll.Add(_stockList);
-        _scroll.Add(Heading("CustomHeading", texts.T("Side.Custom"), 12));
-        _customList = Ui.Box("CustomList");
-        _customList.RegisterCallback(ModLog.On<PointerDownEvent>("Pointer down in the list", e => DragSafe("Pointer down", () => OnPointerDown(e))));
-        _customList.RegisterCallback(ModLog.On<PointerMoveEvent>("Pointer move in the list", e => DragSafe("Pointer move", () => OnPointerMove(e))));
-        _customList.RegisterCallback(ModLog.On<PointerUpEvent>("Pointer up in the list", e => DragSafe("Pointer up", () =>
-        {
-            if (IsDragButton(e.pointerId, e.button))
-            {
-                EndDrag(commit: true);
-            }
-        })));
-        _customList.RegisterCallback(ModLog.On<PointerCancelEvent>("Pointer cancel in the list", e => DragSafe("Pointer cancel", () =>
-        {
-            if (IsDragPointer(e.pointerId))
-            {
-                EndDrag(commit: false);
-            }
-        })));
-        _customList.RegisterCallback(ModLog.On<PointerCaptureOutEvent>("Pointer capture lost in the list", e => DragSafe("Pointer capture lost", () =>
-        {
-            if (IsDragPointer(e.pointerId))
-            {
-                EndDrag(commit: false);
-            }
-        })));
-        _scroll.Add(_customList);
-
-        _empty = Ui.Label("CustomEmpty", texts.T("Side.Empty"), 13, Ui.Mute);
-        Ui.Padding(_empty, 4, 4);
-        _scroll.Add(_empty);
-        _hint = Ui.Label("CustomHint", texts.T("Side.Hint"), 12, Ui.Mute);
-        _hint.style.marginTop = 6;
-        _hint.style.marginLeft = _hint.style.marginRight = 4;
-        _scroll.Add(_hint);
-
+    private ScrollView BuildScroll(StockInputs inputs, int unreadableFiles)
+    {
+        var scroll = inputs.Scroll("SideScroll");
+        Ui.Fill(scroll);
+        scroll.style.minHeight = 0;
+        scroll.Add(Heading("OriginalHeading", _texts.T("Side.Original"), 4));
+        scroll.Add(_stockList);
+        scroll.Add(Heading("CustomHeading", _texts.T("Side.Custom"), 12));
+        scroll.Add(_customList);
+        scroll.Add(_empty);
+        scroll.Add(_hint);
         if (unreadableFiles > 0)
         {
-            var unreadable = Ui.Label("UnreadableFiles",
-                texts.Plural("Side.Unreadable", unreadableFiles, unreadableFiles), 12, Ui.Mute);
-            unreadable.style.marginTop = 8;
-            unreadable.style.marginLeft = unreadable.style.marginRight = 4;
-            _scroll.Add(unreadable);
+            scroll.Add(Note("UnreadableFiles", _texts.Plural("Side.Unreadable", unreadableFiles, unreadableFiles), 8));
         }
+        return scroll;
+    }
 
-        _dropLine = Ui.Box("DropLine");
-        _dropLine.pickingMode = PickingMode.Ignore;
-        _dropLine.style.position = Position.Absolute;
-        _dropLine.style.left = 0;
-        _dropLine.style.right = 0;
-        _dropLine.style.height = DropLineHeight;
-        _dropLine.style.backgroundColor = Ui.Gold;
-
-        var actions = Ui.Box("SideActions");
-        actions.style.flexShrink = 0;
-        actions.style.marginTop = 12;
-        var pair = Ui.Row("SideActionsPair");
-        var newCopy = ActionButton(inputs, "NewCopyButton", texts.T("Side.NewCopy"), NewCopy);
-        newCopy.style.marginRight = 6;
-        _delete = ActionButton(inputs, "DeleteButton", texts.T("Side.Delete"), Delete);
+    private Button BuildDelete(StockInputs inputs)
+    {
+        var delete = ActionButton(inputs, "DeleteButton", _texts.T("Side.Delete"), Delete);
         // The danger colour of the mockup, only while Delete works; the game's hover turns the text black, so hand it back while hovered.
-        _delete.RegisterCallback(ModLog.On<PointerEnterEvent>("Delete hover", _ => _delete.style.color = StyleKeyword.Null));
-        _delete.RegisterCallback(ModLog.On<PointerLeaveEvent>("Delete leave", _ => ShowDeleteColor()));
+        Ui.OnHover(delete, "Delete", () => delete.style.color = StyleKeyword.Null, ShowDeleteColor);
+        return delete;
+    }
+
+    private VisualElement BuildActions(StockInputs inputs)
+    {
+        var pair = Ui.Row("SideActionsPair");
+        var newCopy = ActionButton(inputs, "NewCopyButton", _texts.T("Side.NewCopy"), NewCopy);
+        newCopy.style.marginRight = 6;
         pair.Add(newCopy);
         pair.Add(_delete);
-        actions.Add(pair);
-        var io = ActionButton(inputs, "ImportExportButton", texts.T("Side.ImportExport"), ImportExport);
+
+        var io = ActionButton(inputs, "ImportExportButton", _texts.T("Side.ImportExport"), ImportExport);
         // It sits in a column, where the zero basis of the paired buttons would be its height.
         io.style.flexGrow = 0;
         io.style.flexShrink = 0;
         io.style.flexBasis = StyleKeyword.Auto;
         io.style.marginTop = 6;
+
+        var actions = Ui.Box("SideActions");
+        actions.style.flexShrink = 0;
+        actions.style.marginTop = 12;
+        actions.Add(pair);
         actions.Add(io);
-        Root.Add(actions);
+        return actions;
     }
 
-    public VisualElement Root { get; }
+    private static Label Heading(string name, string text, float marginTop)
+    {
+        var heading = Note(name, text, marginTop, 14);
+        heading.style.marginBottom = 4;
+        return heading;
+    }
+
+    private static Label Note(string name, string text, float marginTop, int size = 12)
+    {
+        var note = Ui.Label(name, text, size, Ui.Mute);
+        note.style.marginTop = marginTop;
+        note.style.marginLeft = note.style.marginRight = 4;
+        return note;
+    }
+
+    private static Button ActionButton(StockInputs inputs, string name, string text, Action onClick)
+    {
+        var button = inputs.Button(name, text, onClick, "menu-button", "menu-button--medium");
+        button.style.minWidth = 0;
+        button.style.flexGrow = 1;
+        button.style.flexBasis = 0;
+        return button;
+    }
 
     // Runs on every editor change, also on each typed digit: the rows are rebuilt only when something they show changed.
     public void Refresh()
     {
         _delete.SetEnabled(_editor.CanDelete);
         ShowDeleteColor();
-        if (_drag is { Active: true })
+        if (_drag.PutsOffRefresh())
         {
-            _staleDuringDrag = true;
             return;
         }
         var signature = Signature();
-        if (signature == _signature)
+        if (signature != _signature)
         {
-            return;
+            _signature = signature;
+            RebuildKeepingScroll();
         }
-        _signature = signature;
-        _drag = null;
-        var offset = _scroll.scrollOffset;
-        Rebuild();
-        // The new rows have no size yet, so the offset is put back again once they have.
-        _scroll.scrollOffset = offset;
-        _scroll.schedule.Execute(() => ModLog.Guard("Restoring the list scroll", () => _scroll.scrollOffset = offset));
+    }
+
+    private void RefreshAllRows()
+    {
+        _signature = null;
+        Refresh();
     }
 
     private void ShowDeleteColor() =>
@@ -194,19 +168,20 @@ internal sealed class SidePanel
 
     private string Signature()
     {
-        const char Sep = '\u001f';
-        var text = new StringBuilder();
-        text.Append(_editor.Selected.Id).Append(Sep).Append(_editor.StarredId).Append(Sep).Append(_editor.IsDirty);
-        foreach (var entry in _editor.Presets)
-        {
-            text.Append(Sep).Append(entry.Id).Append(Sep).Append(entry.Name);
-        }
-        text.Append(Sep).Append('|');
-        foreach (var entry in _editor.Customs)
-        {
-            text.Append(Sep).Append(entry.Id).Append(Sep).Append(entry.Name);
-        }
-        return text.ToString();
+        var state = new[] { _editor.Selected.Id, _editor.StarredId, _editor.IsDirty.ToString() };
+        return string.Join("\u001f", state.Concat(Shown(_editor.Presets)).Append("|").Concat(Shown(_editor.Customs)));
+
+        static IEnumerable<string> Shown(IEnumerable<Entry> entries) => entries.SelectMany(entry => new[] { entry.Id, entry.Name });
+    }
+
+    private void RebuildKeepingScroll()
+    {
+        _drag.Forget();
+        var offset = _scroll.scrollOffset;
+        Rebuild();
+        // The new rows have no size yet, so the offset is put back again once they have.
+        _scroll.scrollOffset = offset;
+        _scroll.schedule.Execute(() => ModLog.Guard("Restoring the list scroll", () => _scroll.scrollOffset = offset));
     }
 
     private void Rebuild()
@@ -217,140 +192,31 @@ internal sealed class SidePanel
         _items.Clear();
         foreach (var entry in _editor.Presets)
         {
-            _stockList.Add(BuildRow(entry, custom: false));
+            _stockList.Add(BuildRow(entry).Root);
         }
         foreach (var entry in _editor.Customs)
         {
-            var row = BuildRow(entry, custom: true);
-            _customRows.Add(row);
-            _customList.Add(row);
+            var row = BuildRow(entry);
+            row.Item.focusable = true;
+            row.Item.RegisterCallback(ModLog.On<KeyDownEvent>("Key in a row", e => OnItemKeyDown(entry.Id, e)));
+            _customRows.Add(row.Root);
+            _customList.Add(row.Root);
         }
         _empty.ToggleDisplayStyle(_editor.Customs.Count == 0);
         _hint.ToggleDisplayStyle(_editor.Customs.Count > 1);
     }
 
-    private VisualElement BuildRow(Entry entry, bool custom)
+    private EntryRow BuildRow(Entry entry)
     {
-        var selected = entry.Id == _editor.Selected.Id;
-        var row = Ui.Row("Row_" + entry.Id);
-        row.style.alignItems = Align.Center;
-        row.style.marginBottom = RowGap;
-        row.style.flexShrink = 0;
-
-        if (custom)
-        {
-            row.Add(BuildGrip(entry.Id));
-        }
-
-        var item = Ui.Row("Entry_" + entry.Id);
-        item.style.flexGrow = 1;
-        item.style.flexShrink = 1;
-        item.style.minWidth = 0;
-        item.style.alignItems = Align.Center;
-        Ui.Padding(item, 7, 10);
-        Ui.Border(item, selected ? Ui.Frame : Color.clear, 2, 4);
-        item.style.backgroundColor = selected ? Ui.Green : Color.clear;
-        if (!selected)
-        {
-            item.RegisterCallback(ModLog.On<PointerEnterEvent>("Row hover", _ => item.style.backgroundColor = Ui.Panel2));
-            item.RegisterCallback(ModLog.On<PointerLeaveEvent>("Row leave", _ => item.style.backgroundColor = Color.clear));
-        }
-        item.RegisterCallback(ModLog.On<ClickEvent>("Click on a row", _ => OnItemClicked(entry.Id)));
-
-        var name = Ui.PlainText("Name_" + entry.Id, entry.Name, 14);
-        name.style.flexGrow = 1;
-        name.style.flexShrink = 1;
-        name.style.minWidth = 0;
-        name.style.whiteSpace = WhiteSpace.NoWrap;
-        name.style.overflow = Overflow.Hidden;
-        name.style.textOverflow = TextOverflow.Ellipsis;
-        name.pickingMode = PickingMode.Ignore;
-        item.Add(name);
-
-        if (entry.IsPreset)
-        {
-            var tag = Ui.Label("Locked_" + entry.Id, _texts.T("Side.Locked"), 11, Ui.Mute);
-            tag.style.marginLeft = 8;
-            tag.style.flexShrink = 0;
-            tag.style.paddingLeft = tag.style.paddingRight = 5;
-            Ui.Border(tag, Ui.Line, 1, 4);
-            tag.pickingMode = PickingMode.Ignore;
-            item.Add(tag);
-        }
-        if (selected && _editor.IsDirty)
-        {
-            var dot = Ui.Box("Unsaved_" + entry.Id);
-            dot.style.width = dot.style.height = 8;
-            dot.style.flexShrink = 0;
-            dot.style.marginLeft = 8;
-            dot.style.backgroundColor = Ui.Gold;
-            Ui.Corners(dot, 4);
-            _tooltips.Register(dot, _texts.T("Head.Unsaved"));
-            item.Add(dot);
-        }
-
-        if (custom)
-        {
-            item.focusable = true;
-            item.RegisterCallback(ModLog.On<KeyDownEvent>("Key in a row", e => OnItemKeyDown(entry.Id, e)));
-        }
-        _items[entry.Id] = item;
-        row.Add(item);
-        row.Add(BuildStar(entry));
+        var row = new EntryRow(entry, _editor, _tooltips, _texts);
+        row.Item.RegisterCallback(ModLog.On<ClickEvent>("Click on a row", _ => OnItemClicked(entry.Id)));
+        _items[entry.Id] = row.Item;
         return row;
-    }
-
-    private static VisualElement BuildGrip(string id)
-    {
-        var grip = Ui.Box("Grip_" + id);
-        grip.style.width = 22;
-        grip.style.height = 40;
-        grip.style.flexShrink = 0;
-        grip.style.alignItems = Align.Center;
-        grip.style.justifyContent = Justify.Center;
-        grip.style.color = Ui.Mute;
-        var icon = Icons.Grip();
-        icon.pickingMode = PickingMode.Ignore;
-        icon.style.width = 10;
-        icon.style.height = 16;
-        grip.Add(icon);
-        return grip;
-    }
-
-    private VisualElement BuildStar(Entry entry)
-    {
-        var filled = entry.Id == _editor.StarredId;
-        var star = Ui.Box("Star_" + entry.Id);
-        star.style.width = star.style.height = 36;
-        star.style.flexShrink = 0;
-        star.style.alignItems = Align.Center;
-        star.style.justifyContent = Justify.Center;
-        star.style.color = filled ? Ui.Gold : StarOff;
-        var icon = Icons.Star(filled);
-        icon.pickingMode = PickingMode.Ignore;
-        icon.style.width = icon.style.height = IconSize;
-        star.Add(icon);
-        if (!filled)
-        {
-            star.RegisterCallback(ModLog.On<PointerEnterEvent>("Star hover", _ => star.style.color = Ui.Mute));
-            star.RegisterCallback(ModLog.On<PointerLeaveEvent>("Star leave", _ => star.style.color = StarOff));
-        }
-        // A press on the star is not the start of a drag; the click is the star's own and does not reach the row.
-        star.RegisterCallback(ModLog.On<PointerDownEvent>("Press on a star", e => e.StopPropagation()));
-        star.RegisterCallback(ModLog.On<ClickEvent>("Click on a star", e =>
-        {
-            e.StopPropagation();
-            _editor.ToggleStar(entry.Id);
-        }));
-        _tooltips.Register(star, filled
-            ? _texts.T("Side.StarOn")
-            : _texts.T("Side.StarOff"));
-        return star;
     }
 
     private void OnItemClicked(string id)
     {
-        if (_suppressClick || id == _editor.Selected.Id)
+        if (_drag.SwallowsClick || id == _editor.Selected.Id)
         {
             return;
         }
@@ -364,21 +230,27 @@ internal sealed class SidePanel
         }
     }
 
+    // Alt+Up and Alt+Down move the row.
     private void OnItemKeyDown(string id, KeyDownEvent e)
     {
-        if (!e.altKey || (e.keyCode != KeyCode.UpArrow && e.keyCode != KeyCode.DownArrow))
+        var step = (e.altKey, e.keyCode) switch
         {
-            return;
-        }
-        e.StopPropagation();
-        var customs = _editor.Customs;
-        var from = IndexOf(id);
-        if (from < 0)
+            (true, KeyCode.UpArrow) => -1,
+            (true, KeyCode.DownArrow) => 1,
+            _ => 0,
+        };
+        if (step != 0)
         {
-            return;
+            e.StopPropagation();
+            MoveBy(id, step);
         }
-        var to = Mathf.Clamp(from + (e.keyCode == KeyCode.UpArrow ? -1 : 1), 0, customs.Count - 1);
-        if (to == from)
+    }
+
+    private void MoveBy(string id, int step)
+    {
+        var from = _editor.IndexOfCustom(id);
+        var to = Mathf.Clamp(from + step, 0, _editor.Customs.Count - 1);
+        if (from < 0 || to == from)
         {
             return;
         }
@@ -388,178 +260,16 @@ internal sealed class SidePanel
         {
             moved.Focus();
             // The new rows have no layout yet; scroll once they have.
-            var rowId = id;
-            _scroll.schedule.Execute(() => ModLog.Guard("Scrolling to the moved row", () =>
-            {
-                // A later rebuild may have removed the row; look it up again and scroll only to one that is still in the list.
-                if (_items.TryGetValue(rowId, out var current) && _scroll.contentContainer.Contains(current))
-                {
-                    _scroll.ScrollTo(current);
-                }
-            }));
+            _scroll.schedule.Execute(() => ModLog.Guard("Scrolling to the moved row", () => ScrollToRow(id)));
         }
     }
 
-    private int IndexOf(string id)
+    // A later rebuild may have removed the row, so it is looked up again.
+    private void ScrollToRow(string id)
     {
-        for (var index = 0; index < _editor.Customs.Count; index++)
+        if (_items.TryGetValue(id, out var row) && _scroll.contentContainer.Contains(row))
         {
-            if (_editor.Customs[index].Id == id)
-            {
-                return index;
-            }
-        }
-        return -1;
-    }
-
-    private void OnPointerDown(PointerDownEvent e)
-    {
-        if (e.button != 0 || _drag is { Active: true })
-        {
-            return;
-        }
-        var row = e.target as VisualElement;
-        while (row != null && row.parent != _customList)
-        {
-            row = row.parent;
-        }
-        var index = row == null ? -1 : _customRows.IndexOf(row);
-        if (index >= 0)
-        {
-            _drag = new Drag(_editor.Customs[index].Id, e.pointerId, e.button, e.position.y);
-        }
-    }
-
-    private bool IsDragPointer(int pointerId) => _drag != null && _drag.PointerId == pointerId;
-
-    private bool IsDragButton(int pointerId, int button) => IsDragPointer(pointerId) && _drag!.Button == button;
-
-    private void OnPointerMove(PointerMoveEvent e)
-    {
-        // The button was released outside the list before the drag had started: nothing is left to commit.
-        if ((e.pressedButtons & 1) == 0)
-        {
-            EndDrag(commit: false);
-            return;
-        }
-        if (_drag == null || e.pointerId != _drag.PointerId)
-        {
-            return;
-        }
-        if (!_drag.Active)
-        {
-            if (Mathf.Abs(e.position.y - _drag.StartY) < DragThreshold)
-            {
-                return;
-            }
-            _drag.Active = true;
-            _customList.CapturePointer(_drag.PointerId);
-            _customList.Add(_dropLine);
-            var index = IndexOf(_drag.Id);
-            if (index >= 0 && index < _customRows.Count)
-            {
-                _customRows[index].style.opacity = 0.55f;
-            }
-        }
-        _drag.To = DropIndex(e.position.y);
-        PlaceDropLine(_drag.To);
-    }
-
-    // The place before the first row whose middle is below the pointer; after the last row when there is none.
-    private int DropIndex(float y)
-    {
-        for (var index = 0; index < _customRows.Count; index++)
-        {
-            if (y < _customRows[index].worldBound.center.y)
-            {
-                return index;
-            }
-        }
-        return _customRows.Count;
-    }
-
-    private void PlaceDropLine(int to)
-    {
-        if (_customRows.Count == 0)
-        {
-            return;
-        }
-        var top = to < _customRows.Count
-            ? _customRows[to].layout.yMin - (RowGap + DropLineHeight) / 2
-            : _customRows[_customRows.Count - 1].layout.yMax + (RowGap - DropLineHeight) / 2;
-        _dropLine.style.top = top;
-    }
-
-    // Runs a drag handler; a failure ends the drag cleanly: pointer released, drop line and fade gone, rows current.
-    private void DragSafe(string what, Action action)
-    {
-        if (!ModLog.Guard(what, action))
-        {
-            AbortDrag();
-        }
-    }
-
-    private void AbortDrag()
-    {
-        var drag = _drag;
-        _drag = null;
-        _staleDuringDrag = false;
-        _suppressClick = false;
-        ModLog.Guard("Releasing the pointer", () =>
-        {
-            if (drag != null && _customList.HasPointerCapture(drag.PointerId))
-            {
-                _customList.ReleasePointer(drag.PointerId);
-            }
-        });
-        ModLog.Guard("Clearing the drag marks", () =>
-        {
-            _dropLine.RemoveFromHierarchy();
-            foreach (var row in _customRows)
-            {
-                row.style.opacity = 1f;
-            }
-        });
-        _signature = null;
-        ModLog.Guard("Refreshing after a failed drag", Refresh);
-    }
-
-    // Ends a drag however it ended: release, cancel, or the capture being taken away. Only a release moves anything.
-    private void EndDrag(bool commit)
-    {
-        var drag = _drag;
-        if (drag == null)
-        {
-            return;
-        }
-        _drag = null;
-        if (!drag.Active)
-        {
-            return;
-        }
-        if (_customList.HasPointerCapture(drag.PointerId))
-        {
-            _customList.ReleasePointer(drag.PointerId);
-        }
-        _dropLine.RemoveFromHierarchy();
-        foreach (var row in _customRows)
-        {
-            row.style.opacity = 1f;
-        }
-        // The click that follows the release belongs to the drag, not to the row under the pointer.
-        _suppressClick = true;
-        _customList.schedule.Execute(() => ModLog.Guard("Re-enabling row clicks", () => _suppressClick = false));
-
-        var from = IndexOf(drag.Id);
-        if (commit && from >= 0)
-        {
-            // The drop place counts the dragged row itself, which leaves its old place first.
-            _editor.Move(drag.Id, drag.To > from ? drag.To - 1 : drag.To);
-        }
-        if (_staleDuringDrag)
-        {
-            _staleDuringDrag = false;
-            Refresh();
+            _scroll.ScrollTo(row);
         }
     }
 
@@ -569,34 +279,15 @@ internal sealed class SidePanel
 
     private void Delete()
     {
-        if (!_editor.CanDelete)
+        if (_editor.CanDelete)
         {
-            return;
+            _dialogs.Ask(_texts.T("Dialog.DeleteTitle"),
+                _texts.T("Dialog.DeleteQuestion", _editor.Selected.Name), _texts.T("Side.Delete"),
+                () => _editor.Delete());
         }
-        _dialogs.Ask(_texts.T("Dialog.DeleteTitle"),
-            _texts.T("Dialog.DeleteQuestion", _editor.Selected.Name), _texts.T("Side.Delete"),
-            () => _editor.Delete());
     }
 
     private void ImportExport() =>
         _dialogs.ImportExport(_editor.Export(), json => _editor.Import(json),
             () => _editor.IsDirty ? _editor.Selected.Name : null);
-
-    private static Label Heading(string name, string text, float marginTop)
-    {
-        var heading = Ui.Label(name, text, 14, Ui.Mute);
-        heading.style.marginTop = marginTop;
-        heading.style.marginBottom = 4;
-        heading.style.marginLeft = heading.style.marginRight = 4;
-        return heading;
-    }
-
-    private static Button ActionButton(StockInputs inputs, string name, string text, Action onClick)
-    {
-        var button = inputs.Button(name, text, onClick, "menu-button", "menu-button--medium");
-        button.style.minWidth = 0;
-        button.style.flexGrow = 1;
-        button.style.flexBasis = 0;
-        return button;
-    }
 }

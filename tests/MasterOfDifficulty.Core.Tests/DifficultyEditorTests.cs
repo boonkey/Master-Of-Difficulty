@@ -609,6 +609,16 @@ public sealed class DifficultyEditorTests : IDisposable
     }
 
     [Fact]
+    public void IndexOfCustomIsThePlaceInTheList()
+    {
+        var e = Editor(null, ("a", "Alpha", Tweaked(1)), ("b", "Beta", Tweaked(2)));
+        Assert.Equal(1, e.IndexOfCustom("b"));
+        e.Move("b", 0);
+        Assert.Equal(0, e.IndexOfCustom("b"));
+        Assert.Equal(-1, e.IndexOfCustom(e.Presets[0].Id));
+    }
+
+    [Fact]
     public void MoveClampsIndex()
     {
         var e = Editor(null, ("a", "Alpha", Tweaked(1)), ("b", "Beta", Tweaked(2)), ("c", "Gamma", Tweaked(3)));
