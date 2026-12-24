@@ -493,13 +493,8 @@ internal sealed class SidePanel
     // Runs a drag handler; a failure ends the drag cleanly: pointer released, drop line and fade gone, rows current.
     private void DragSafe(string what, Action action)
     {
-        try
+        if (!ModLog.Guard(what, action))
         {
-            action();
-        }
-        catch (Exception e)
-        {
-            ModLog.Error(what + " failed: " + e);
             AbortDrag();
         }
     }

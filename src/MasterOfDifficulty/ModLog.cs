@@ -18,17 +18,12 @@ internal static class ModLog
 
     // Any exception that escapes a click, a scheduled item, a tooltip or a drawing callback stops the scene and shows
     // the crash screen, so everything the game calls into goes through here and a failure is only logged.
-    public static void Guard(string what, Action action, bool once = false)
+    // False when it failed, for a caller that has to clean up.
+    public static bool Guard(string what, Action action, bool once = false) => Guard(what, () =>
     {
-        try
-        {
-            action();
-        }
-        catch (Exception e)
-        {
-            Report(what, e, once);
-        }
-    }
+        action();
+        return true;
+    }, false, once);
 
     public static T Guard<T>(string what, Func<T> function, T fallback, bool once = false)
     {

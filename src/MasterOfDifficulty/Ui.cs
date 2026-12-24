@@ -97,6 +97,66 @@ internal static class Ui
 
     public static void Show(VisualElement e, bool visible) => e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
+    // Out of the layout, at these distances from the edges of its parent. An edge that is left out stays free.
+    public static void Pin(VisualElement e, float? left = null, float? right = null, float? top = null, float? bottom = null)
+    {
+        e.style.position = Position.Absolute;
+        e.style.left = OrUnset(left);
+        e.style.right = OrUnset(right);
+        e.style.top = OrUnset(top);
+        e.style.bottom = OrUnset(bottom);
+    }
+
+    private static StyleLength OrUnset(float? value) => value is { } set ? new StyleLength(set) : StyleKeyword.Null;
+
+    public static void Size(VisualElement e, float width, float height)
+    {
+        e.style.width = width;
+        e.style.height = height;
+    }
+
+    public static void Margin(VisualElement e, float vertical, float horizontal)
+    {
+        e.style.marginTop = e.style.marginBottom = vertical;
+        e.style.marginLeft = e.style.marginRight = horizontal;
+    }
+
+    // Takes the free space, and gives way when there is too little.
+    public static void Fill(VisualElement e)
+    {
+        e.style.flexGrow = 1;
+        e.style.flexShrink = 1;
+    }
+
+    // One line that ends in "..." when it does not fit.
+    public static void OneLine(Label label)
+    {
+        label.style.whiteSpace = WhiteSpace.NoWrap;
+        label.style.overflow = Overflow.Hidden;
+        label.style.textOverflow = TextOverflow.Ellipsis;
+    }
+
+    // An icon in the middle of a larger area that takes the mouse. The icon is drawn in the box's text colour.
+    public static VisualElement IconBox(string name, VisualElement icon, Color color, float width, float height)
+    {
+        var box = Box(name);
+        Size(box, width, height);
+        box.style.flexShrink = 0;
+        box.style.alignItems = Align.Center;
+        box.style.justifyContent = Justify.Center;
+        box.style.color = color;
+        icon.pickingMode = PickingMode.Ignore;
+        box.Add(icon);
+        return box;
+    }
+
+    // what names the element in the log.
+    public static void OnHover(VisualElement e, string what, Action enter, Action leave)
+    {
+        e.RegisterCallback(ModLog.On<PointerEnterEvent>(what + " hover", _ => enter()));
+        e.RegisterCallback(ModLog.On<PointerLeaveEvent>(what + " leave", _ => leave()));
+    }
+
     public static VisualElement Swatch(string name, float size, Color color)
     {
         var square = Box(name);

@@ -173,24 +173,21 @@ internal sealed class HeadPanel
     // A failure in the rename box must leave no box open without focus (IsRenaming would block Enter), so it closes it.
     private void Safe(string what, Action action)
     {
-        try
+        if (!ModLog.Guard(what, action))
         {
-            action();
+            ModLog.Guard("Closing the rename box", ForceClosed);
         }
-        catch (Exception e)
-        {
-            ModLog.Error(what + " failed: " + e);
-            ModLog.Guard("Closing the rename box", () =>
-            {
-                _open = false;
-                _renameError = null;
-                IsRenaming = false;
-                _renameInput.Blur();
-                _renameInput.ToggleDisplayStyle(false);
-                _title.ToggleDisplayStyle(true);
-                _pencil.ToggleDisplayStyle(_editor.CanRename);
-            });
-        }
+    }
+
+    private void ForceClosed()
+    {
+        _open = false;
+        _renameError = null;
+        IsRenaming = false;
+        _renameInput.Blur();
+        _renameInput.ToggleDisplayStyle(false);
+        _title.ToggleDisplayStyle(true);
+        _pencil.ToggleDisplayStyle(_editor.CanRename);
     }
 
     private void BeginRename()
