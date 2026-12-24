@@ -57,3 +57,28 @@ Results, 2026-12-19: all 19 checks below pass, with no errors from `[MasterOfDif
 | No. | What to do | What should happen | Result |
 |---|---|---|---|
 | 19 | Turn on the mods you usually play with. Open the screen and start a game. | Nothing is missing. Player.log has no error from `[MasterOfDifficulty]`. | pass |
+
+## Languages
+
+Checked on 2026-12-24 with Timberborn 1.1.2.9. The QA driver ran the `mod-language` scenario once in each language and took 17 screenshots, which were looked through for cut-off text, missing characters, raw keys, leftover English and errors from `[MasterOfDifficulty]` in Player.log. No native speaker has checked the wording.
+
+Not covered: tooltips, and messages the scenario does not bring up (for example a failed save or an unreadable file).
+
+| Language | Result |
+|---|---|
+| German (deDE) | pass |
+| French (frFR) | pass |
+| Spanish (esES) | pass |
+| Italian (itIT) | pass |
+| Brazilian Portuguese (ptBR) | pass |
+| Polish (plPL) | pass |
+| Russian (ruRU) | pass |
+| Ukrainian (ukUA) | pass |
+| Turkish (trTR) | pass |
+| Japanese (jaJP) | pass |
+| Korean (koKR) | pass |
+| Simplified Chinese (zhCN) | pass |
+| Traditional Chinese (zhTW) | pass |
+| Thai (thTH) | pass |
+
+English: `mod-look`, `mod-customs`, `mod-extreme` and `mod-fallback` passed with their expected texts unchanged.
