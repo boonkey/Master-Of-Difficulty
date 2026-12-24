@@ -78,7 +78,7 @@ MasterOfDifficulty.Format.ShortDays,{0} d,Days as short as possible: 5–9 d
 MasterOfDifficulty.Format.List,"{0}, {1}",Joins parts of a list
 MasterOfDifficulty.Format.Sentences,{0} {1},Joins two sentences. Drop the space if your language uses none
 MasterOfDifficulty.Unit.Blocks,block|blocks,[plural] Shown after a big number: 3 blocks (of water depth)
-MasterOfDifficulty.Unit.Days,days,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Unit.Days,day|days,[plural] Shown after a big number: 18.5 days
 MasterOfDifficulty.Ordinal.Drought,{0}st|{0}nd|{0}rd|{0}th,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
 MasterOfDifficulty.Ordinal.Badtide,{0}st|{0}nd|{0}rd|{0}th,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
 MasterOfDifficulty.Occurrence.Drought,{0} drought,{0} from Ordinal.Drought: 9th drought
@@ -93,10 +93,10 @@ MasterOfDifficulty.Tile.CycleOnward,Cycle {0} onward,Title of a tile. {0} cycle 
 MasterOfDifficulty.Tile.SafeDays,Minimum days until badtides,Title of a tile
 MasterOfDifficulty.Tile.Never,Never,Shown instead of a number under Tile.SafeDays
 MasterOfDifficulty.Tile.NoDry,No dry seasons at all.,
-MasterOfDifficulty.Tile.LongestDrought,Longest drought: {0} days.,[plural]
-MasterOfDifficulty.Tile.LongestDroughtBoth,Longest drought: {0} days (badtide {1}).,[plural] The count is {0}. {1} length of the longest badtide
-MasterOfDifficulty.Tile.LongestBadtide,Longest badtide: {0} days.,[plural]
-MasterOfDifficulty.Tile.LongestBadtideBoth,Longest badtide: {0} days (drought {1}).,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LongestDrought,Longest drought: {0} day.|Longest drought: {0} days.,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,Longest drought: {0} day (badtide {1}).|Longest drought: {0} days (badtide {1}).,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,Longest badtide: {0} day.|Longest badtide: {0} days.,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,Longest badtide: {0} day (drought {1}).|Longest badtide: {0} days (drought {1}).,[plural] The count is {0}. {1} length of the longest drought
 MasterOfDifficulty.Tile.LaterTip,"Full-length weather, long-run average.",Tooltip
 MasterOfDifficulty.Tile.LaterTipCycle,"Full-length weather, long-run average. 9 in 10 games are there by cycle {0}: droughts and badtides each count their own occurrences.",Tooltip. {0} cycle number
 MasterOfDifficulty.Tile.Wet,{0} wet,{0} number of days with water. Keep short
@@ -109,7 +109,7 @@ MasterOfDifficulty.Mix.Both,"{0} drought, {1} badtide",What a dry season is. {0}
 MasterOfDifficulty.Compare.Same,Same as {0},{0} name of a difficulty
 MasterOfDifficulty.Compare.Value,{0}: {1},{0} name of a difficulty. {1} from Tile.Blocks
 MasterOfDifficulty.Compare.Cycle,"{0}: {1} wet, {2} dry",{0} name of a difficulty. {1} and {2} numbers of days
-MasterOfDifficulty.Compare.SafeDays,{0}: {1} days,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.SafeDays,{0}: {1} day|{0}: {1} days,[plural] The count is {1}. {0} name of a difficulty
 MasterOfDifficulty.Compare.Never,{0}: never,{0} name of a difficulty. Badtides never happen in it
 MasterOfDifficulty.Timeline.Title,"Expected weather, first 300 days",
 MasterOfDifficulty.Timeline.Temperate,Temperate,Colour key: the season with water. Keep short
@@ -121,16 +121,16 @@ MasterOfDifficulty.Timeline.Next,50 days >,Button. Keep the > sign
 MasterOfDifficulty.Timeline.DayOne,Day 1,First label on the ruler. Keep very short
 MasterOfDifficulty.Timeline.Cycle,Cycle #{0},{0} cycle number. Drawn in a narrow block so keep very short
 MasterOfDifficulty.Timeline.Windows,"Possible start windows: dry season (orange), next temperate (green)",
-MasterOfDifficulty.Timeline.TemperateTip,Cycle {0} temperate: {1} days from about day {2},[plural] Tooltip. The count is {1}. {0} cycle number
-MasterOfDifficulty.Timeline.DryTip,Cycle {0} dry season: {1} days from about day {2},[plural] Tooltip. The count is {1}. {0} cycle number
-MasterOfDifficulty.Timeline.DryTipDrought,{0} drought {1} days ({2}),[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
-MasterOfDifficulty.Timeline.DryTipBadtide,{0} badtide {1} days ({2}),[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.TemperateTip,Cycle {0} temperate: {1} day from about day {2}|Cycle {0} temperate: {1} days from about day {2},[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,Cycle {0} dry season: {1} day from about day {2}|Cycle {0} dry season: {1} days from about day {2},[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,{0} drought {1} day ({2})|{0} drought {1} days ({2}),[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,{0} badtide {1} day ({2})|{0} badtide {1} days ({2}),[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
 MasterOfDifficulty.Chart.DroughtHeading,"Length of each drought: 1st, 2nd, 3rd…",
 MasterOfDifficulty.Chart.BadtideHeading,"Length of each badtide, by earliest game cycle",
 MasterOfDifficulty.Chart.AllBadtides,"Every dry season is a badtide, so there are no droughts.",
 MasterOfDifficulty.Chart.DroughtsOff,Droughts are switched off.,
 MasterOfDifficulty.Chart.BadtidesOff,Badtides are switched off.,
-MasterOfDifficulty.Chart.BarTip,"{0}: {1} days, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.Chart.BarTip,"{0}: {1} day, {2}|{0}: {1} days, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
 MasterOfDifficulty.When.Rarely,rarely within {0} cycles,Continues Chart.BarTip
 MasterOfDifficulty.When.Sometimes,"in some games, from about cycle {0}",Continues Chart.BarTip
 MasterOfDifficulty.When.At,at cycle {0},Continues Chart.BarTip

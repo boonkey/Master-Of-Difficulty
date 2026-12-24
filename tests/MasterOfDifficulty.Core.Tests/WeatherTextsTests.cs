@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -103,11 +104,14 @@ public class WeatherTextsTests
         Assert.Equal(tile.GetProperty("comparison").GetString(), Weather.SafeDaysCompared(stats, Base, Normal));
     }
 
+    // The mockup writes "1 days"; the mod says "1 day".
+    private static string OneDay(string golden) => Regex.Replace(golden, @"(?<![\d.])1 days", "1 day");
+
     [Theory, MemberData(nameof(Golden))]
     public void TimelineTips(int index)
     {
         var (_, stats) = Load(index);
-        var expected = Modes.Value[index].GetProperty("segmentTips").EnumerateArray().Select(e => e.GetString()!).ToList();
+        var expected = Modes.Value[index].GetProperty("segmentTips").EnumerateArray().Select(e => OneDay(e.GetString()!)).ToList();
         var actual = new List<string>();
         foreach (var c in stats.Timeline)
         {
@@ -130,7 +134,7 @@ public class WeatherTextsTests
         {
             var text = charts[(int)hazard - 1];
             var heading = Weather.ChartHeading(hazard);
-            var bars = mode.GetProperty(key).EnumerateArray().Select(e => e.GetString()!).ToList();
+            var bars = mode.GetProperty(key).EnumerateArray().Select(e => OneDay(e.GetString()!)).ToList();
             var off = Weather.ChartOff(hazard, values);
             if (off != null)
             {
