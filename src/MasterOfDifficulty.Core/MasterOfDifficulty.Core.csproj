@@ -5,6 +5,7 @@
     <AssemblyName>MasterOfDifficulty.Core</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MasterOfDifficulty.Core.Tests" />
     <Reference Include="$(Managed)\Newtonsoft.Json.dll" Private="false" />
   </ItemGroup>
 </Project>
