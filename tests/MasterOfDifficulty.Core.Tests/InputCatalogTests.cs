@@ -39,6 +39,11 @@ public class InputCatalogTests
         Assert.Equal(Expected, InputCatalog.All.Select(i => string.Join("|",
             i.Name, i.SettingKey, i.LabelKey, i.TipKey, i.Group, i.Column, i.Switch, i.IsPercent, i.Min, i.Max)));
 
+    // A setting that is missing from the list would not be saved, clamped or shown.
+    [Fact]
+    public void EveryValueHasASettingInTheOrderOfTheFile() =>
+        Assert.Equal(typeof(GameModeValues).GetProperties().Select(p => p.Name), GameModeSettings.All.Select(s => s.Name));
+
     // Setting one box changes that value and nothing else.
     [Fact]
     public void EveryInputReadsAndWritesItsOwnValue()

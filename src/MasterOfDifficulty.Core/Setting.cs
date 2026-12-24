@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+
+namespace MasterOfDifficulty.Core;
+
+public enum InputGroup { Weather, Population, Resources, Other }
+
+public enum HazardSwitch { None, Drought, Badtide }
+
+// Everything Core knows about one of the 19 settings. See GameModeSettings for the list.
+public abstract class Setting
+{
+    protected Setting(string name)
+    {
+        Name = name;
+        LabelKey = Texts.Prefix + "Setting." + name;
+    }
+
+    // The GameModeSpec property and the name in our JSON, e.g. "DroughtDuration".
+    public string Name { get; }
+    public InputGroup Group { get; init; }
+    // 0 or 1.
+    public int Column { get; init; }
+    public HazardSwitch Switch { get; init; }
+    // In display units: whole percents for a percent setting.
+    public Range<int> Limits { get; init; }
+    // Full key of the label: ours unless the game has its own word.
+    public string LabelKey { get; init; }
+    public bool HasTip { get; init; }
+    public string? TipKey => HasTip ? Texts.Prefix + "SettingTip." + Name : null;
+
+    // One number box, or a min and a max box for a range.
+    public abstract IEnumerable<InputDef> Inputs { get; }
+}
+
+internal sealed class Setting<T> : Setting
+{
+    private readonly IValueKind<T> _kind;
+    private readonly Func<GameModeValues, T> _get;
+    private readonly Func<GameModeValues, T, GameModeValues> _with;
+
+    public Setting(string name, IValueKind<T> kind, Func<GameModeValues, T> get, Func<GameModeValues, T, GameModeValues> with)
+        : base(name)
+    {
+        _kind = kind;
+        _get = get;
+        _with = with;
+    }
+
+    public override IEnumerable<InputDef> Inputs => _kind.Inputs(this, "", _get, _with);
+}
