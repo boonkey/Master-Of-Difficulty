@@ -13,9 +13,9 @@ public class WeatherEdgeTests
 
     private static readonly GameModeValues Normal = Presets.Normal;
 
-    public static IEnumerable<object[]> Edges()
+    private static IEnumerable<(string Name, GameModeValues Values)> Edges()
     {
-        object[] Case(string name, GameModeValues v) => new object[] { name, v };
+        (string, GameModeValues) Case(string name, GameModeValues v) => (name, v);
 
         foreach (var chance in new[] { 0f, 0.01f, 0.99f, 1f })
         {
@@ -67,17 +67,23 @@ public class WeatherEdgeTests
         yield return Case("stock rules, badtides off", DifficultyRules.Effective(new Difficulty(true, false, Normal)));
     }
 
-    [Theory, MemberData(nameof(Edges))]
-    public void EdgesFinishWithFiniteNumbers(string name, GameModeValues values)
+    [Fact]
+    public void EveryEdgeFinishesWithFiniteNumbers() =>
+        Golden.CheckEvery(Edges().ToArray(), (edge, _) => edge.Name, (edge, _, differences) => CheckEdge(edge.Values, differences));
+
+    private static void CheckEdge(GameModeValues values, Differences differences)
     {
         var timer = Stopwatch.StartNew();
         var stats = WeatherStats.For(values);
         var numbers = Numbers(stats).ToList();
         timer.Stop();
 
-        Assert.True(timer.ElapsedMilliseconds < 1000, $"{name}: took {timer.ElapsedMilliseconds} ms");
-        Assert.NotEmpty(stats.Timeline);
-        Assert.All(numbers, n => Assert.True(double.IsFinite(n.Value), $"{name}: {n.Path} is {n.Value}"));
+        if (timer.ElapsedMilliseconds >= 1000)
+        {
+            differences.Add($"took {timer.ElapsedMilliseconds} ms");
+        }
+        differences.Equal("has a timeline", true, stats.Timeline.Count > 0);
+        differences.AddRange(numbers.Where(n => !double.IsFinite(n.Value)).Select(n => $"{n.Path} is {n.Value}"));
     }
 
     [Fact]

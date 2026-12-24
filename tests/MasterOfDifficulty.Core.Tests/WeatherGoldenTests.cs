@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using MasterOfDifficulty.Core;
@@ -13,31 +11,18 @@ public class WeatherGoldenTests
 {
     private const double Tolerance = 1e-6;
 
-    private static readonly Lazy<JsonElement[]> Modes = new(() =>
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir != null && !File.Exists(Path.Combine(dir, "tests", "golden", "weather.json")))
-        {
-            dir = Path.GetDirectoryName(dir);
-        }
-        Assert.NotNull(dir);
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir!, "tests", "golden", "weather.json")));
-        return doc.RootElement.EnumerateArray().Select(e => e.Clone()).ToArray();
-    });
-
-    public static IEnumerable<object[]> Golden() =>
-        Modes.Value.Select((m, i) => new object[] { i, m.GetProperty("name").GetString()! });
+    private static readonly Lazy<JsonElement[]> Modes = new(() => Golden.Modes("weather.json"));
 
     [Fact]
     public void GoldenFileHasThePresetsAndTwoHundredRandomModes() => Assert.Equal(203, Modes.Value.Length);
 
-    [Theory, MemberData(nameof(Golden))]
-    public void MatchesMockup(int index, string name)
+    [Fact]
+    public void EveryModeMatchesTheMockup() =>
+        Golden.CheckEvery(Modes.Value, Golden.NameOf, (golden, _, errors) => Compare(golden, errors));
+
+    private static void Compare(JsonElement golden, Differences errors)
     {
-        var golden = Modes.Value[index];
-        var values = ReadValues(golden.GetProperty("values"));
-        var stats = WeatherStats.For(values);
-        var errors = new List<string>();
+        var stats = WeatherStats.For(Golden.ReadValues(golden.GetProperty("values")));
 
         void Near(string path, JsonElement expected, double? actual)
         {
@@ -125,7 +110,7 @@ public class WeatherGoldenTests
         StreakIs("droughtStreak", golden.GetProperty("droughtStreak"), stats.DroughtStreak);
         StreakIs("badtideStreak", golden.GetProperty("badtideStreak"), stats.BadtideStreak);
         Whole("horizon", golden.GetProperty("horizon"), stats.Model.Horizon);
-        Assert.Equal(stats.Model.Horizon, stats.Model.Cycles.Count);
+        errors.Equal("cycles.Count", stats.Model.Horizon, stats.Model.Cycles.Count);
 
         var timeline = golden.GetProperty("timeline").EnumerateArray().ToArray();
         if (timeline.Length != stats.Timeline.Count)
@@ -162,53 +147,11 @@ public class WeatherGoldenTests
                 Whole($"when.{key}[{k}].hi", w.GetProperty("hi"), when.Hi);
             }
         }
-
-        Assert.True(errors.Count == 0,
-            $"{name}: {errors.Count} differences from the mockup, first ones:\n" + string.Join("\n", errors.Take(12)));
-    }
-
-    [Fact]
-    public void EasyFirstBadtideChanceIs70Percent()
-    {
-        var stats = WeatherStats.For(Presets.Easy);
-        Assert.Equal(6, stats.FirstBadtideCycle);
-        Assert.InRange(stats.FirstBadtideChance, 0.695, 0.705);
-        Assert.InRange(stats.Model.Cycles[5].BadtideChance, 0.695, 0.705);
     }
 
     [Fact]
     public void StatsAreCachedByValue()
     {
         Assert.Same(WeatherStats.For(Presets.Normal), WeatherStats.For(Presets.Normal with { }));
-    }
-
-    private static GameModeValues ReadValues(JsonElement e)
-    {
-        int Int(string key) => e.GetProperty(key).GetInt32();
-        float Float(string key) => (float)e.GetProperty(key).GetDouble();
-        Range<int> Ints(string key) => new(e.GetProperty(key).GetProperty("Min").GetInt32(), e.GetProperty(key).GetProperty("Max").GetInt32());
-        Range<float> Floats(string key) => new((float)e.GetProperty(key).GetProperty("Min").GetDouble(), (float)e.GetProperty(key).GetProperty("Max").GetDouble());
-        return new GameModeValues
-        {
-            StartingAdults = Int("StartingAdults"),
-            AdultAgeProgress = Floats("AdultAgeProgress"),
-            StartingChildren = Int("StartingChildren"),
-            ChildAgeProgress = Floats("ChildAgeProgress"),
-            FoodConsumption = Float("FoodConsumption"),
-            WaterConsumption = Float("WaterConsumption"),
-            StartingFood = Int("StartingFood"),
-            StartingWater = Int("StartingWater"),
-            TemperateWeatherDuration = Ints("TemperateWeatherDuration"),
-            DroughtDuration = Ints("DroughtDuration"),
-            DroughtDurationHandicapMultiplier = Float("DroughtDurationHandicapMultiplier"),
-            DroughtDurationHandicapCycles = Int("DroughtDurationHandicapCycles"),
-            CyclesBeforeRandomizingBadtide = Int("CyclesBeforeRandomizingBadtide"),
-            ChanceForBadtide = Float("ChanceForBadtide"),
-            BadtideDuration = Ints("BadtideDuration"),
-            BadtideDurationHandicapMultiplier = Float("BadtideDurationHandicapMultiplier"),
-            BadtideDurationHandicapCycles = Int("BadtideDurationHandicapCycles"),
-            InjuryChance = Float("InjuryChance"),
-            DemolishableRecoveryRate = Float("DemolishableRecoveryRate"),
-        };
     }
 }

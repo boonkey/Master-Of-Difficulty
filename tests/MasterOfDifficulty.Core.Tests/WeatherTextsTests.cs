@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 using System.Text.Json;
 using MasterOfDifficulty.Core;
@@ -18,22 +17,9 @@ public class WeatherTextsTests
 
     private static readonly WeatherTexts Weather = new(TestTexts.English);
 
-    private static readonly Lazy<JsonElement[]> Modes = new(() =>
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir != null && !File.Exists(Path.Combine(dir, "tests", "golden", "texts.json")))
-        {
-            dir = Path.GetDirectoryName(dir);
-        }
-        Assert.NotNull(dir);
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir!, "tests", "golden", "texts.json")));
-        return doc.RootElement.EnumerateArray().Select(e => e.Clone()).ToArray();
-    });
+    private static readonly Lazy<JsonElement[]> Modes = new(() => Golden.Modes("texts.json"));
 
     private static readonly WeatherStats Base = WeatherStats.For(Presets.Normal);
-
-    public static IEnumerable<object[]> Golden() =>
-        Modes.Value.Select((_, i) => new object[] { i });
 
     private static string? Str(JsonElement e) => e.ValueKind == JsonValueKind.Null ? null : e.GetString();
 
@@ -43,77 +29,83 @@ public class WeatherTextsTests
     [Fact]
     public void GoldenFileHasThePresetsAndTwentyRandomModes() => Assert.Equal(23, Modes.Value.Length);
 
-    [Theory, MemberData(nameof(Golden))]
-    public void DepthTile(int index)
-    {
-        var (_, stats) = Load(index);
-        var tile = Tile(Modes.Value[index], "depth");
-        Assert.Equal(tile.GetProperty("value").GetString(), Weather.Blocks(stats.Depth));
-        Assert.Equal(tile.GetProperty("detail").GetString(), Weather.LongestDry(stats));
-        Assert.Equal(tile.GetProperty("comparison").GetString(), Weather.DepthCompared(stats, Base, Normal));
-    }
+    // One test per topic, over every mode of the mockup.
+    private static void EveryMode(Action<JsonElement, GameModeValues, WeatherStats, Differences> check) =>
+        Golden.CheckEvery(Modes.Value, Golden.NameOf, (mode, index, differences) =>
+        {
+            var (values, stats) = Load(index);
+            check(mode, values, stats, differences);
+        });
 
-    [Theory, MemberData(nameof(Golden))]
-    public void CycleTiles(int index)
+    [Fact]
+    public void EveryDepthTileMatches() => EveryMode((mode, _, stats, d) =>
     {
-        var (_, stats) = Load(index);
-        var mode = Modes.Value[index];
-        var first = Tile(mode, "firstCycle");
+        var tile = Tile(mode, "depth");
+        d.Equal("value", tile.GetProperty("value").GetString(), Weather.Blocks(stats.Depth));
+        d.Equal("detail", tile.GetProperty("detail").GetString(), Weather.LongestDry(stats));
+        d.Equal("comparison", tile.GetProperty("comparison").GetString(), Weather.DepthCompared(stats, Base, Normal));
+    });
+
+    [Fact]
+    public void EveryCycleTileMatches() => EveryMode((mode, _, stats, d) =>
+    {
+        CheckFirstCycleTile(Tile(mode, "firstCycle"), stats, d);
+        CheckLaterCyclesTile(Tile(mode, "laterCycles"), stats, d);
+    });
+
+    private static void CheckFirstCycleTile(JsonElement tile, WeatherStats stats, Differences d)
+    {
         var c1 = stats.FirstCycle;
         var b1 = Base.FirstCycle;
-        Assert.Equal(English(first.GetProperty("value").GetString()!),
-            WeatherTexts.Number(c1.TemperateAvg + c1.HazardAvg) + " " + Weather.DaysUnit(c1.TemperateAvg + c1.HazardAvg));
-        Assert.Equal(first.GetProperty("comparison").GetString(),
+        var days = c1.TemperateAvg + c1.HazardAvg;
+        d.Equal("first.value", English(tile.GetProperty("value").GetString()!), WeatherTexts.Number(days) + " " + Weather.DaysUnit(days));
+        d.Equal("first.comparison", tile.GetProperty("comparison").GetString(),
             Weather.CycleCompared(c1.TemperateAvg, c1.HazardAvg, b1.TemperateAvg, b1.HazardAvg, Normal));
-        Assert.Equal(first.GetProperty("detail").GetString(), Weather.CycleSplit(c1.TemperateAvg, c1.HazardAvg));
-        AssertMixTitle(first, c1.HazardAvg, c1.BadtideChance);
+        d.Equal("first.detail", tile.GetProperty("detail").GetString(), Weather.CycleSplit(c1.TemperateAvg, c1.HazardAvg));
+        CheckMixTitle("first.detailTitles", tile, c1.HazardAvg, c1.BadtideChance, d);
+    }
 
-        var later = Tile(mode, "laterCycles");
-        Assert.Equal(later.GetProperty("label").GetString(), Weather.SettledTitle(stats));
-        Assert.Equal(later.GetProperty("title").GetString(), Weather.SettledTip(stats));
-        var settled = stats.SettledTemperateAvg + stats.SettledHazardAvg;
-        Assert.Equal(English(later.GetProperty("value").GetString()!), WeatherTexts.Number(settled) + " " + Weather.DaysUnit(settled));
-        Assert.Equal(later.GetProperty("comparison").GetString(),
+    private static void CheckLaterCyclesTile(JsonElement tile, WeatherStats stats, Differences d)
+    {
+        d.Equal("later.label", tile.GetProperty("label").GetString(), Weather.SettledTitle(stats));
+        d.Equal("later.title", tile.GetProperty("title").GetString(), Weather.SettledTip(stats));
+        var days = stats.SettledTemperateAvg + stats.SettledHazardAvg;
+        d.Equal("later.value", English(tile.GetProperty("value").GetString()!), WeatherTexts.Number(days) + " " + Weather.DaysUnit(days));
+        d.Equal("later.comparison", tile.GetProperty("comparison").GetString(),
             Weather.CycleCompared(stats.SettledTemperateAvg, stats.SettledHazardAvg,
                 Base.SettledTemperateAvg, Base.SettledHazardAvg, Normal));
-        Assert.Equal(later.GetProperty("detail").GetString(),
+        d.Equal("later.detail", tile.GetProperty("detail").GetString(),
             Weather.CycleSplit(stats.SettledTemperateAvg, stats.SettledHazardAvg));
-        AssertMixTitle(later, stats.SettledHazardAvg, stats.LongRunShare);
+        CheckMixTitle("later.detailTitles", tile, stats.SettledHazardAvg, stats.LongRunShare, d);
     }
 
-    private static void AssertMixTitle(JsonElement tile, double hazardAvg, double share)
+    private static void CheckMixTitle(string field, JsonElement tile, double hazardAvg, double share, Differences d)
     {
         var titles = tile.GetProperty("detailTitles").EnumerateArray().Select(Str).ToArray();
-        if (hazardAvg > 0)
-        {
-            Assert.Equal(new[] { null, Weather.DryTip(share) }, titles);
-        }
-        else
-        {
-            Assert.Equal(new string?[] { null }, titles);
-        }
+        var expected = hazardAvg > 0 ? new[] { null, Weather.DryTip(share) } : new string?[] { null };
+        d.SameItems(field, expected, titles);
     }
 
-    [Theory, MemberData(nameof(Golden))]
-    public void BadtideTile(int index)
+    [Fact]
+    public void EveryBadtideTileMatches() => EveryMode((mode, _, stats, d) =>
     {
-        var (_, stats) = Load(index);
-        var tile = Tile(Modes.Value[index], "badtides");
+        var tile = Tile(mode, "badtides");
         var (number, unit) = Weather.SafeDaysValue(stats);
-        Assert.Equal(tile.GetProperty("value").GetString(), unit.Length == 0 ? number : number + " " + unit);
-        Assert.Equal(English(Str(tile.GetProperty("detail")) ?? ""), Weather.SafeDaysDetail(stats));
-        Assert.Equal(tile.GetProperty("comparison").GetString(), Weather.SafeDaysCompared(stats, Base, Normal));
-    }
+        d.Equal("value", tile.GetProperty("value").GetString(), unit.Length == 0 ? number : number + " " + unit);
+        d.Equal("detail", English(Str(tile.GetProperty("detail")) ?? ""), Weather.SafeDaysDetail(stats));
+        d.Equal("comparison", tile.GetProperty("comparison").GetString(), Weather.SafeDaysCompared(stats, Base, Normal));
+    });
 
     // Where the mockup's English is wrong: it writes "1 days", and "0–1 day" for a range.
     private static string English(string golden) =>
         Regex.Replace(golden, @"(?<![\d.–])1 days", "1 day").Replace("0–1 day.", "0–1 days.");
 
-    [Theory, MemberData(nameof(Golden))]
-    public void TimelineTips(int index)
+    private static string[] Strings(JsonElement array) => array.EnumerateArray().Select(e => e.GetString()!).ToArray();
+
+    [Fact]
+    public void EveryTimelineTipMatches() => EveryMode((mode, _, stats, d) =>
     {
-        var (_, stats) = Load(index);
-        var expected = Modes.Value[index].GetProperty("segmentTips").EnumerateArray().Select(e => English(e.GetString()!)).ToList();
+        var expected = Strings(mode.GetProperty("segmentTips")).Select(English).ToArray();
         var actual = new List<string>();
         foreach (var c in stats.Timeline)
         {
@@ -123,60 +115,55 @@ public class WeatherTextsTests
                 actual.Add(Weather.HazardTip(c));
             }
         }
-        Assert.Equal(expected, actual);
-    }
+        d.SameItems("segmentTips", expected, actual);
+    });
 
-    [Theory, MemberData(nameof(Golden))]
-    public void LengthChartTexts(int index)
+    [Fact]
+    public void EveryLengthChartTextMatches() => EveryMode((mode, values, stats, d) =>
     {
-        var (values, stats) = Load(index);
-        var mode = Modes.Value[index];
-        var charts = mode.GetProperty("chartText").EnumerateArray().Select(e => e.GetString()!).ToArray();
-        foreach (var (hazard, key) in new[] { (Hazard.Drought, "droughtBarTips"), (Hazard.Badtide, "badtideBarTips") })
+        var charts = Strings(mode.GetProperty("chartText"));
+        CheckChart(Hazard.Drought, charts[0], mode.GetProperty("droughtBarTips"), values, stats, d);
+        CheckChart(Hazard.Badtide, charts[1], mode.GetProperty("badtideBarTips"), values, stats, d);
+    });
+
+    private static void CheckChart(Hazard hazard, string text, JsonElement barTips, GameModeValues values,
+        WeatherStats stats, Differences d)
+    {
+        var heading = Weather.ChartHeading(hazard);
+        var bars = Strings(barTips).Select(English).ToArray();
+        var off = Weather.ChartOff(hazard, values);
+        if (off != null)
         {
-            var text = charts[(int)hazard - 1];
-            var heading = Weather.ChartHeading(hazard);
-            var bars = mode.GetProperty(key).EnumerateArray().Select(e => English(e.GetString()!)).ToList();
-            var off = Weather.ChartOff(hazard, values);
-            if (off != null)
-            {
-                Assert.Equal(heading + off, text);
-                Assert.Empty(bars);
-            }
-            else
-            {
-                Assert.StartsWith(heading + " ", text);
-                Assert.NotEmpty(bars);
-                Assert.Equal(bars, Enumerable.Range(1, bars.Count).Select(k => Weather.LengthTip(hazard, k, stats)).ToList());
-            }
+            d.Equal($"{hazard} chartText", text, heading + off);
+            d.Equal($"{hazard} bar count", bars.Length, 0);
+            return;
         }
+        d.Equal($"{hazard} chartText starts with the heading", true, text.StartsWith(heading + " ", StringComparison.Ordinal));
+        d.Equal($"{hazard} has bars", true, bars.Length > 0);
+        d.SameItems($"{hazard}BarTips", bars, Enumerable.Range(1, bars.Length).Select(k => Weather.LengthTip(hazard, k, stats)).ToArray());
     }
 
-    [Theory, MemberData(nameof(Golden))]
-    public void HelpTable(int index)
+    [Fact]
+    public void EveryHelpTableMatches() => EveryMode((mode, _, stats, d) =>
     {
-        var (_, stats) = Load(index);
-        var expected = Modes.Value[index].GetProperty("helpRows").EnumerateArray()
-            .Select(r => r.EnumerateArray().Select(e => e.GetString()!).ToArray()).ToList();
+        var expected = mode.GetProperty("helpRows").EnumerateArray().Select(Strings).ToArray();
         var actual = Weather.HelpRows(stats).Select(r => r.DryDays == "" && r.Hazards.Count == 0
             ? new[] { r.Cycle, r.From, r.Days, r.DryFrom }
-            : new[] { r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, string.Join(" ", r.Hazards.Select(h => h.Text)) }).ToList();
-        Assert.Equal(expected.Count, actual.Count);
-        for (int i = 0; i < expected.Count; i++)
+            : new[] { r.Cycle, r.From, r.Days, r.DryFrom, r.DryDays, string.Join(" ", r.Hazards.Select(h => h.Text)) }).ToArray();
+        d.Equal("helpRows.Count", expected.Length, actual.Length);
+        for (var i = 0; i < Math.Min(expected.Length, actual.Length); i++)
         {
-            Assert.Equal(expected[i], actual[i]);
+            d.SameItems($"helpRows[{i}]", expected[i], actual[i]);
         }
-    }
+    });
 
-    [Theory, MemberData(nameof(Golden))]
-    public void TipDialog(int index)
+    [Fact]
+    public void EveryTipDialogMatches() => EveryMode((mode, values, stats, d) =>
     {
-        var (values, stats) = Load(index);
-        var tip = Modes.Value[index].GetProperty("tip").EnumerateArray().Select(e => e.GetString()!).ToList();
         // The first paragraph is fixed text owned by the view; the rest is generated.
-        var actual = Weather.StreakTips(values, stats).Append(Weather.EarlyLengthsTip(values, stats)).ToList();
-        Assert.Equal(tip.Skip(1).ToList(), actual);
-    }
+        var expected = Strings(mode.GetProperty("tip")).Skip(1).ToArray();
+        d.SameItems("tip", expected, Weather.StreakTips(values, stats).Append(Weather.EarlyLengthsTip(values, stats)).ToArray());
+    });
 
     [Fact]
     public void HelpRowListsTheDroughtBeforeTheBadtide()
@@ -393,38 +380,8 @@ public class WeatherTextsTests
 
     private static (GameModeValues Values, WeatherStats Stats) Load(int index)
     {
-        var values = ReadValues(Modes.Value[index].GetProperty("values"));
+        var values = Golden.ReadValues(Modes.Value[index].GetProperty("values"));
         return (values, WeatherStats.For(values));
-    }
-
-    private static GameModeValues ReadValues(JsonElement e)
-    {
-        int Int(string key) => e.GetProperty(key).GetInt32();
-        float Float(string key) => (float)e.GetProperty(key).GetDouble();
-        Range<int> Ints(string key) => new(e.GetProperty(key).GetProperty("Min").GetInt32(), e.GetProperty(key).GetProperty("Max").GetInt32());
-        Range<float> Floats(string key) => new((float)e.GetProperty(key).GetProperty("Min").GetDouble(), (float)e.GetProperty(key).GetProperty("Max").GetDouble());
-        return new GameModeValues
-        {
-            StartingAdults = Int("StartingAdults"),
-            AdultAgeProgress = Floats("AdultAgeProgress"),
-            StartingChildren = Int("StartingChildren"),
-            ChildAgeProgress = Floats("ChildAgeProgress"),
-            FoodConsumption = Float("FoodConsumption"),
-            WaterConsumption = Float("WaterConsumption"),
-            StartingFood = Int("StartingFood"),
-            StartingWater = Int("StartingWater"),
-            TemperateWeatherDuration = Ints("TemperateWeatherDuration"),
-            DroughtDuration = Ints("DroughtDuration"),
-            DroughtDurationHandicapMultiplier = Float("DroughtDurationHandicapMultiplier"),
-            DroughtDurationHandicapCycles = Int("DroughtDurationHandicapCycles"),
-            CyclesBeforeRandomizingBadtide = Int("CyclesBeforeRandomizingBadtide"),
-            ChanceForBadtide = Float("ChanceForBadtide"),
-            BadtideDuration = Ints("BadtideDuration"),
-            BadtideDurationHandicapMultiplier = Float("BadtideDurationHandicapMultiplier"),
-            BadtideDurationHandicapCycles = Int("BadtideDurationHandicapCycles"),
-            InjuryChance = Float("InjuryChance"),
-            DemolishableRecoveryRate = Float("DemolishableRecoveryRate"),
-        };
     }
 
     [Fact]
