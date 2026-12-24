@@ -1,6 +1,8 @@
 using System;
+using MasterOfDifficulty.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UiLength = UnityEngine.UIElements.Length;
 
 namespace MasterOfDifficulty;
 
@@ -62,7 +64,7 @@ internal static class Ui
 
     public static double ClampPercent(double value) => double.IsNaN(value) ? 0 : Math.Min(100, Math.Max(0, value));
 
-    public static StyleLength PercentLength(double value) => new(Length.Percent((float)ClampPercent(value)));
+    public static StyleLength PercentLength(double value) => new(UiLength.Percent((float)ClampPercent(value)));
 
     public static Color Alpha(Color color, float alpha) => new(color.r, color.g, color.b, alpha);
 
@@ -166,6 +168,8 @@ internal static class Ui
         square.style.backgroundColor = color;
         return square;
     }
+
+    public static Color HazardColor(Hazard hazard) => hazard == Hazard.Drought ? Drought : Badtide;
 
     // The colour of a dry season: orange for droughts only, red for badtides only, 8x8 stripes of both for a mix.
     public static void PaintDry(VisualElement e, bool drought, bool badtide)
