@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,Wybierz poziom trudności,Title of the screen
+MasterOfDifficulty.Header.Crumb,Frakcja  {0}  ·  Mapa  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,Zmień nazwę,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,Cofnij,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,Zapisz jako…,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,Zapisz jako,Dialog title
+MasterOfDifficulty.Head.Original,Oryginalny poziom,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,"Zmieniony oryginał: użyj „Zapisz jako”, by go zachować",State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,Zapisano,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,Niezapisane zmiany,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,Oryginalne,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,Własne,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,Jeszcze brak. Wybierz poziom i naciśnij „Nowa kopia”.,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,"Przeciągnij, by zmienić kolejność, lub Alt + strzałki.",
+MasterOfDifficulty.Side.Unreadable,Nieodczytane pliki: {0}. Zobacz Player.log.,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,stały,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,"Wybierany przy otwarciu tego ekranu. Kliknij, by usunąć.",Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,Wybieraj ten przy otwarciu ekranu,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,Nowa kopia,Button. Keep short
+MasterOfDifficulty.Side.Delete,Usuń,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,Import / eksport,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,Zamknij,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,Odrzuć,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,Odrzucić zmiany w „{0}”?,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,Nazwa,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,Nowy poziom trudności,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,Usuwanie poziomu trudności,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,Usunąć „{0}”? Jego plik zostanie usunięty i nie da się tego cofnąć.,{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,"Ten poziom jako JSON. Wklej tu inny, aby go zaimportować.",JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,Kopiuj,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,Skopiowano.,
+MasterOfDifficulty.Dialog.ImportPasted,Importuj,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,To nie jest wyeksportowany poziom trudności.,Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,Nie udało się zapisać zaimportowanego poziomu.,Error under the import box
+MasterOfDifficulty.Name.Empty,Podaj nazwę.,Error under the name box
+MasterOfDifficulty.Name.Taken,Ta nazwa jest zajęta.,Error under the name box
+MasterOfDifficulty.Name.CopyOf,Kopia: {0},Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0} (własny),Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,Zaimportowany,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,Zapisano.,Short message
+MasterOfDifficulty.Toast.SavedAs,Zapisano jako „{0}”. {1} bez zmian.,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,Utworzono „{0}”.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,Zmieniono nazwę na „{0}”.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,Usunięto „{0}”.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,Zaimportowano „{0}”.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,„{0}” będzie wybrany przy otwarciu tego ekranu.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,Brak ulubionego: ekran otworzy się na {0}.,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,Nie udało się zapisać. Twoje zmiany nadal tu są.,
+MasterOfDifficulty.Toast.ChangeFailed,Nie udało się zapisać zmiany.,
+MasterOfDifficulty.Group.Weather,Pogoda,Heading above a group of settings
+MasterOfDifficulty.Group.Population,Populacja,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,Zasoby,Heading above a group of settings
+MasterOfDifficulty.Group.Other,Inne,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,Pogoda umiarkowana (dni),Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,Długość suszy (dni),Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,Długość 1. suszy,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,Susze przed pełną długością,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,Cykle przed pierwszą złofalą,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,Szansa na złofalę,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,Długość złofali (dni),Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,Długość 1. złofali,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,Złofale przed pełną długością,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,Zaawansowanie wieku dorosłych,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,Zaawansowanie wieku dzieci,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,Zwrot przy wyburzaniu,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,Długość 1. suszy w grze jako część pełnej długości.,Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,"Liczą się susze, nie cykle: przy 5 susze rosną stopniowo, a 6. susza ma pełną długość. Złofale się nie liczą.",Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,"Początkowa szansa dla każdej pory suchej. Gra podnosi ją lub obniża, by przerywać długie serie tej samej pogody (zobacz „Porada” przy osi czasu).",Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,"Długość 1. złofali w grze jako część pełnej długości, niezależnie jak późno nadejdzie.",Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,"Liczą się złofale, nie cykle: przy 5 złofale rosną stopniowo, a 6. złofala ma pełną długość. Susze się nie liczą.",Tooltip
+MasterOfDifficulty.Error.MinAboveMax,{0}: minimum przekracza maksimum,{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,Pogoda umiarkowana,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,Długość suszy,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,Długość złofali,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,{0}%,A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0} d,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,"{0}, {1}",Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0} {1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,blok|bloki|bloków|bloku,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,dzień|dni|dni|dnia,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,{0}.,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,{0}.,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0} susza,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}–{1} susza,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0} złofala,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}–{1} złofala,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,"Głębokość wody, by zbiornik 3×3 przetrwał suche pory",Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0} blok|{0} bloki|{0} bloków|{0} bloku,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,Pierwszy cykl,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,Późniejsze cykle,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,Od cyklu {0},Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,Minimum dni do złofal,Title of a tile
+MasterOfDifficulty.Tile.Never,Nigdy,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,Żadnych pór suchych.,
+MasterOfDifficulty.Tile.LongestDrought,Najdłuższa susza: {0} dzień.|Najdłuższa susza: {0} dni.|Najdłuższa susza: {0} dni.|Najdłuższa susza: {0} dnia.,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,Najdłuższa susza: {0} dzień (złofala {1}).|Najdłuższa susza: {0} dni (złofala {1}).|Najdłuższa susza: {0} dni (złofala {1}).|Najdłuższa susza: {0} dnia (złofala {1}).,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,Najdłuższa złofala: {0} dzień.|Najdłuższa złofala: {0} dni.|Najdłuższa złofala: {0} dni.|Najdłuższa złofala: {0} dnia.,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,Najdłuższa złofala: {0} dzień (susza {1}).|Najdłuższa złofala: {0} dni (susza {1}).|Najdłuższa złofala: {0} dni (susza {1}).|Najdłuższa złofala: {0} dnia (susza {1}).,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,"Pogoda o pełnej długości, średnia z długiego okresu.",Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,"Pogoda o pełnej długości, średnia z długiego okresu. W 9 na 10 gier od cyklu {0}: susze i złofale liczą własne wystąpienia.",Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,{0} z wodą,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,{0} sucho,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,Pora sucha: {0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,Pierwsza trwa {0} dzień. Szansa {1} w cyklu {2}.|Pierwsza trwa {0} dni. Szansa {1} w cyklu {2}.|Pierwsza trwa {0} dni. Szansa {1} w cyklu {2}.|Pierwsza trwa {0} dnia. Szansa {1} w cyklu {2}.,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,susza,What a dry season is
+MasterOfDifficulty.Mix.Badtide,złofala,What a dry season is
+MasterOfDifficulty.Mix.Both,"susza {0}, złofala {1}",What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,Tak jak {0},{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0}: {1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,"{0}: {1} z wodą, {2} sucho",{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0}: {1} dzień|{0}: {1} dni|{0}: {1} dni|{0}: {1} dnia,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0}: nigdy,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,"Spodziewana pogoda, pierwsze 300 dni",
+MasterOfDifficulty.Timeline.Temperate,Umiarkowana,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,Porada,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,Jak gra przerywa serie pogody,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,Jak czytać oś czasu,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50 dni,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50 dni >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,Dzień 1,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,Cykl {0},{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,"Możliwe początki: pora sucha (pomarańczowy), następna umiarkowana (zielony)",
+MasterOfDifficulty.Timeline.TemperateTip,"Cykl {0}, umiarkowana: {1} dzień od ok. dnia {2}|Cykl {0}, umiarkowana: {1} dni od ok. dnia {2}|Cykl {0}, umiarkowana: {1} dni od ok. dnia {2}|Cykl {0}, umiarkowana: {1} dnia od ok. dnia {2}",[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,"Cykl {0}, pora sucha: {1} dzień od ok. dnia {2}|Cykl {0}, pora sucha: {1} dni od ok. dnia {2}|Cykl {0}, pora sucha: {1} dni od ok. dnia {2}|Cykl {0}, pora sucha: {1} dnia od ok. dnia {2}",[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,"{0} susza, {1} dzień ({2})|{0} susza, {1} dni ({2})|{0} susza, {1} dni ({2})|{0} susza, {1} dnia ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,"{0} złofala, {1} dzień ({2})|{0} złofala, {1} dni ({2})|{0} złofala, {1} dni ({2})|{0} złofala, {1} dnia ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,"Długość każdej suszy: 1., 2., 3.…",
+MasterOfDifficulty.Chart.BadtideHeading,Długość każdej złofali wg najwcześniejszego cyklu,
+MasterOfDifficulty.Chart.AllBadtides,"Każda pora sucha to złofala, więc susz nie ma.",
+MasterOfDifficulty.Chart.DroughtsOff,Susze są wyłączone.,
+MasterOfDifficulty.Chart.BadtidesOff,Złofale są wyłączone.,
+MasterOfDifficulty.Chart.BarTip,"{0}: {1} dzień, {2}|{0}: {1} dni, {2}|{0}: {1} dni, {2}|{0}: {1} dnia, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,rzadko w ciągu {0} cykli,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,"w części gier, od ok. cyklu {0}",Continues Chart.BarTip
+MasterOfDifficulty.When.At,w cyklu {0},Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,"zwykle cykl {0}, w większości gier {1}–{2}",Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,"Złofale są wyłączone, więc każda pora sucha to susza i ta zasada nigdy nie działa.",
+MasterOfDifficulty.Streak.Certain,Szansa wynosi 100%: każda pora sucha to złofala.,
+MasterOfDifficulty.Streak.CertainFrom,Szansa wynosi 100%: od cyklu {0} każda pora sucha to złofala.,{0} cycle number
+MasterOfDifficulty.Streak.Gate,"Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszy z rzędu: {2} szansy na złofalę.|Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszach z rzędu: {2} szansy na złofalę.|Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszach z rzędu: {2} szansy na złofalę.|Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszy z rzędu: {2} szansy na złofalę.",[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,"Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszy z rzędu: {2} szansy na złofalę, nie {3}.|Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszach z rzędu: {2} szansy na złofalę, nie {3}.|Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszach z rzędu: {2} szansy na złofalę, nie {3}.|Cykl {0}, pierwszy z możliwą złofalą, następuje po {1} suszy z rzędu: {2} szansy na złofalę, nie {3}.",[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,Po {0} suszy z rzędu szansa na kolejną spada o połowę.|Po {0} suszach z rzędu szansa na kolejną spada o połowę.|Po {0} suszach z rzędu szansa na kolejną spada o połowę.|Po {0} suszy z rzędu szansa na kolejną spada o połowę.,[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,Po {0} złofali z rzędu szansa na kolejną spada o połowę.|Po {0} złofalach z rzędu szansa na kolejną spada o połowę.|Po {0} złofalach z rzędu szansa na kolejną spada o połowę.|Po {0} złofali z rzędu szansa na kolejną spada o połowę.,[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,Po suszy zawsze przychodzi złofala.,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,Po złofali zawsze przychodzi susza.,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,Po serii {0} z rzędu następna to zawsze złofala.,[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,Po serii {0} z rzędu następna to zawsze susza.,[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,W dłuższej perspektywie złofale to około {0} pór suchych.,{0} percentage
+MasterOfDifficulty.Streak.Setting,"Ustawienie „Cykle przed pierwszą złofalą” na {0} lub więcej sprawia, że ten pierwszy możliwy cykl to na pewno złofala.",Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,"„Długość 1. suszy” dotyczy 1. suszy w grze, a każda kolejna wydłuża się do pełnej długości.",Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,"„Długość 1. suszy” dotyczy 1. suszy w grze (tutaj {0}), a każda kolejna wydłuża się do pełnej długości.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,"Złofale są liczone osobno, więc 1. jest krótka, jakkolwiek późno nadejdzie.",
+MasterOfDifficulty.EarlyLengths.BadtideHere,"Złofale są liczone osobno, więc 1. jest krótka (tutaj {0}), jakkolwiek późno nadejdzie.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,Seria złofal nie przybliża susz do pełnej długości.,
+MasterOfDifficulty.Tip.Title,Porada: gra przerywa długie serie,Dialog title
+MasterOfDifficulty.Tip.Intro,"„Szansa na złofalę” to tylko punkt wyjścia. Przed każdą porą suchą gra sprawdza, ile razy z rzędu przyszło to samo zagrożenie. Jeśli kolejne czyniłoby taką serię mniej niż 5% prawdopodobną, gra zmniejsza jego szansę o połowę. Poniżej 2,5% całkiem je wyklucza. Susze sprzed pierwszych możliwych złofal wliczają się do serii.",Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,Na tym poziomie,Heading
+MasterOfDifficulty.Tip.EarlyLengths,Początkowe długości liczą każde zagrożenie osobno,Heading
+MasterOfDifficulty.Help.Title,Jak czytać oś czasu,Dialog title
+MasterOfDifficulty.Help.Cycle,"Każdy cykl to okres [temperate] umiarkowanej pogody, a po nim pora sucha. Bloki mają średnią długość, więc ich krawędzie to spodziewane dni zmiany.",[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,"Pora sucha jest [drought] pomarańczowa, gdy może być tylko suszą, [badtide] czerwona, gdy tylko złofalą, a [mix] w paski, gdy może być jednym lub drugim. Najedź na nią, by zobaczyć szanse. To prawdziwa szansa dla tego cyklu, po zasadzie serii (zobacz „Porada”).",The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,"Pierwsze susze i złofale są krótsze. Każde zagrożenie ma własny licznik: „3. susza” to trzecia susza w grze, niezależnie od tego, ile złofal było pomiędzy. Gdy zaczną się złofale, susze osiągają pełną długość później, niż wskazuje numer cyklu.",
+MasterOfDifficulty.Help.Lines,"Cienkie linie pod paskiem biegną od najwcześniejszego do najpóźniejszego dnia, w którym pora może się zacząć. Rozszerzają się, bo losowe długości się sumują.",
+MasterOfDifficulty.Help.Hover,"Najedź na blok, by zobaczyć liczby, albo przejrzyj wszystkie cykle poniżej. Dni to dni gry, od dnia 1. Długości i numer suszy to to, co widać w większości gier w danym cyklu.",
+MasterOfDifficulty.Table.Cycle,Cykl,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,Umiarkowana od,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,Dni,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,Pora sucha od (zakres),Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,Śr. dni,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,Susza / złofala,Column heading
+MasterOfDifficulty.Table.NoDry,Brak pory suchej w tym cyklu,
+MasterOfDifficulty.Table.Hazard,{0} · {1} ({2}),{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
