@@ -1,0 +1,173 @@
+ID,Text,Comment
+MasterOfDifficulty.Header.Title,Выберите сложность,Title of the screen
+MasterOfDifficulty.Header.Crumb,Фракция  {0}  ·  Карта  {1},{0} faction name. {1} map name. The double spaces are intended
+MasterOfDifficulty.Head.Rename,Переименовать,Tooltip of the pencil button
+MasterOfDifficulty.Head.Revert,Откатить,Button: undo unsaved changes. Keep short
+MasterOfDifficulty.Head.SaveAs,Сохранить как…,Button. Keep short
+MasterOfDifficulty.Head.SaveAsTitle,Сохранить как,Dialog title
+MasterOfDifficulty.Head.Original,Оригинальная сложность,State line: one of the game's own difficulties
+MasterOfDifficulty.Head.OriginalEdited,Оригинал изменён: сохраните через «Сохранить как»,State line. Use the same words as Head.SaveAsTitle
+MasterOfDifficulty.Head.Saved,Сохранено,State line: nothing to save
+MasterOfDifficulty.Head.Unsaved,Несохранённые изменения,State line and tooltip and dialog title
+MasterOfDifficulty.Side.Original,Оригинальные,List heading: the game's own difficulties
+MasterOfDifficulty.Side.Custom,Свои,List heading: the player's own difficulties
+MasterOfDifficulty.Side.Empty,Пока нет. Выберите сложность и нажмите «Новая копия».,Shown under Side.Custom when the list is empty. Use the same words as Side.NewCopy
+MasterOfDifficulty.Side.Hint,Перетаскивайте или нажимайте Alt + стрелки.,
+MasterOfDifficulty.Side.Unreadable,Не удалось прочитать файлы: {0}. См. Player.log.,[plural] Player.log is a file name
+MasterOfDifficulty.Side.Locked,защищена,Small tag on the game's own difficulties. Keep short
+MasterOfDifficulty.Side.StarOn,"Выбирается при открытии этого экрана. Нажмите, чтобы убрать.",Tooltip of a filled star
+MasterOfDifficulty.Side.StarOff,Выбирать при открытии экрана,Tooltip of an empty star
+MasterOfDifficulty.Side.NewCopy,Новая копия,Button. Keep short
+MasterOfDifficulty.Side.Delete,Удалить,Button. Keep short
+MasterOfDifficulty.Side.ImportExport,Импорт / экспорт,Button and dialog title. Keep short
+MasterOfDifficulty.Dialog.Close,Закрыть,Button. Keep short
+MasterOfDifficulty.Dialog.Discard,Сбросить,Button: throw away unsaved changes. Keep short
+MasterOfDifficulty.Dialog.DiscardQuestion,Сбросить изменения в «{0}»?,{0} name of a difficulty
+MasterOfDifficulty.Dialog.Name,Название,Label of the box for a difficulty's name
+MasterOfDifficulty.Dialog.NewTitle,Новая сложность,Dialog title
+MasterOfDifficulty.Dialog.DeleteTitle,Удаление сложности,Dialog title
+MasterOfDifficulty.Dialog.DeleteQuestion,"Удалить «{0}»? Файл будет удалён, это нельзя отменить.",{0} name of a difficulty
+MasterOfDifficulty.Dialog.ImportInfo,"Эта сложность в виде JSON. Вставьте сюда другую, чтобы импортировать её.",JSON is a text format; keep the word
+MasterOfDifficulty.Dialog.Copy,Копировать,Button: copy the text to the clipboard. Keep short
+MasterOfDifficulty.Dialog.Copied,Скопировано.,
+MasterOfDifficulty.Dialog.ImportPasted,Импортировать,Button: import the pasted text. Keep short
+MasterOfDifficulty.Dialog.NotAnExport,Это не экспортированная сложность.,Error under the import box
+MasterOfDifficulty.Dialog.ImportNotSaved,Не удалось сохранить импортированную сложность.,Error under the import box
+MasterOfDifficulty.Name.Empty,Введите название.,Error under the name box
+MasterOfDifficulty.Name.Taken,Это название занято.,Error under the name box
+MasterOfDifficulty.Name.CopyOf,Копия: {0},Suggested name. {0} name of a difficulty. At most 40 characters in total so keep short
+MasterOfDifficulty.Name.CustomOf,{0} (своя),Suggested name. {0} name of a difficulty. Keep short
+MasterOfDifficulty.Name.Imported,Импортированная,Name given to an imported difficulty that has none
+MasterOfDifficulty.Toast.Saved,Сохранено.,Short message
+MasterOfDifficulty.Toast.SavedAs,Сохранено как «{0}». {1} не изменена.,{0} the new difficulty. {1} the one it was made from
+MasterOfDifficulty.Toast.Created,Создана «{0}».,{0} name of a difficulty
+MasterOfDifficulty.Toast.Renamed,Переименовано в «{0}».,{0} name of a difficulty
+MasterOfDifficulty.Toast.Deleted,Удалена «{0}».,{0} name of a difficulty
+MasterOfDifficulty.Toast.Imported,Импортирована «{0}».,{0} name of a difficulty
+MasterOfDifficulty.Toast.Starred,«{0}» будет выбрана при открытии этого экрана.,{0} name of a difficulty
+MasterOfDifficulty.Toast.Unstarred,Избранной нет: экран откроется на «{0}».,{0} name of a difficulty
+MasterOfDifficulty.Toast.SaveFailed,Не удалось сохранить. Ваши изменения на месте.,
+MasterOfDifficulty.Toast.ChangeFailed,Не удалось сохранить изменение.,
+MasterOfDifficulty.Group.Weather,Погода,Heading above a group of settings
+MasterOfDifficulty.Group.Population,Население,Heading above a group of settings
+MasterOfDifficulty.Group.Resources,Ресурсы,Heading above a group of settings
+MasterOfDifficulty.Group.Other,Прочее,Heading above a group of settings
+MasterOfDifficulty.Setting.TemperateWeatherDuration,Хорошая погода (дни),Label of a setting
+MasterOfDifficulty.Setting.DroughtDuration,Длительность засухи (дни),Label of a setting
+MasterOfDifficulty.Setting.DroughtDurationHandicapMultiplier,Длина 1-й засухи,Label of a setting. Quoted in EarlyLengths.Drought
+MasterOfDifficulty.Setting.DroughtDurationHandicapCycles,Засух до полной длины,Label of a setting
+MasterOfDifficulty.Setting.CyclesBeforeRandomizingBadtide,Циклы до плохих приливов,Label of a setting. Quoted in Streak.Setting
+MasterOfDifficulty.Setting.ChanceForBadtide,Шанс плохого прилива,Label of a setting. Quoted in Tip.Intro
+MasterOfDifficulty.Setting.BadtideDuration,Длительность прилива (дни),Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapMultiplier,Длина 1-го прилива,Label of a setting
+MasterOfDifficulty.Setting.BadtideDurationHandicapCycles,Приливов до полной длины,Label of a setting
+MasterOfDifficulty.Setting.AdultAgeProgress,Прожитая часть взрослости,Label of a setting: how far through adult life the first beavers are
+MasterOfDifficulty.Setting.ChildAgeProgress,Прожитая часть детства,Label of a setting: how far through childhood the first children are
+MasterOfDifficulty.Setting.DemolishableRecoveryRate,Возврат при сносе,Label of a setting: share of the materials returned
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapMultiplier,Длина 1-й засухи в игре как доля полной длины.,Tooltip
+MasterOfDifficulty.SettingTip.DroughtDurationHandicapCycles,"Считаются засухи, а не циклы: при 5 засухи растут шаг за шагом, и 6-я засуха полной длины. Плохие приливы не считаются.",Tooltip
+MasterOfDifficulty.SettingTip.ChanceForBadtide,"Начальный шанс для каждого сухого сезона. Игра повышает или понижает его, чтобы прерывать долгие серии одинаковой погоды (см. «Совет» у шкалы времени).",Tooltip. Tip is the button Timeline.Tip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapMultiplier,"Длина 1-го плохого прилива в игре как доля полной длины, как бы поздно он ни пришёл.",Tooltip
+MasterOfDifficulty.SettingTip.BadtideDurationHandicapCycles,"Считаются приливы, а не циклы: при 5 приливы растут шаг за шагом, и 6-й прилив полной длины. Засухи не считаются.",Tooltip
+MasterOfDifficulty.Error.MinAboveMax,{0}: минимум больше максимума,{0} name of a setting
+MasterOfDifficulty.Error.TemperateSeason,Хорошая погода,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.DroughtLength,Длительность засухи,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Error.BadtideLength,Длительность прилива,Used as {0} in Error.MinAboveMax
+MasterOfDifficulty.Format.Percent,{0}%,A percentage: 40%
+MasterOfDifficulty.Format.ShortDays,{0} д.,Days as short as possible: 5–9 d
+MasterOfDifficulty.Format.List,"{0}, {1}",Joins parts of a list
+MasterOfDifficulty.Format.Sentences,{0} {1},Joins two sentences. Drop the space if your language uses none
+MasterOfDifficulty.Unit.Blocks,блок|блока|блоков|блока,[plural] Shown after a big number: 3 blocks (of water depth)
+MasterOfDifficulty.Unit.Days,день|дня|дней|дня,[plural] Shown after a big number: 18.5 days
+MasterOfDifficulty.Ordinal.Drought,{0}-я,[ordinal] Counts droughts. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Ordinal.Badtide,{0}-й,[ordinal] Counts badtides. 1 form for every number or 2 forms: first|all others
+MasterOfDifficulty.Occurrence.Drought,{0} засуха,{0} from Ordinal.Drought: 9th drought
+MasterOfDifficulty.Occurrence.DroughtRange,{0}–{1} засуха,{0} and {1} from Ordinal.Drought: 9th–12th drought
+MasterOfDifficulty.Occurrence.Badtide,{0} плохой прилив,{0} from Ordinal.Badtide: 9th badtide
+MasterOfDifficulty.Occurrence.BadtideRange,{0}–{1} плохой прилив,{0} and {1} from Ordinal.Badtide: 9th–12th badtide
+MasterOfDifficulty.Tile.Depth,"Глубина воды, чтобы бассейн 3×3 пережил сушь",Title of a tile
+MasterOfDifficulty.Tile.Blocks,{0} блок|{0} блока|{0} блоков|{0} блока,[plural] Water depth
+MasterOfDifficulty.Tile.FirstCycle,Первый цикл,Title of a tile
+MasterOfDifficulty.Tile.LaterCycles,Поздние циклы,Title of a tile
+MasterOfDifficulty.Tile.CycleOnward,С цикла {0},Title of a tile. {0} cycle number
+MasterOfDifficulty.Tile.SafeDays,Минимум дней до прилива,Title of a tile
+MasterOfDifficulty.Tile.Never,Никогда,Shown instead of a number under Tile.SafeDays
+MasterOfDifficulty.Tile.NoDry,Сухих сезонов нет.,
+MasterOfDifficulty.Tile.LongestDrought,Самая долгая засуха: {0} день.|Самая долгая засуха: {0} дня.|Самая долгая засуха: {0} дней.|Самая долгая засуха: {0} дня.,[plural]
+MasterOfDifficulty.Tile.LongestDroughtBoth,Самая долгая засуха: {0} день (прилив {1}).|Самая долгая засуха: {0} дня (прилив {1}).|Самая долгая засуха: {0} дней (прилив {1}).|Самая долгая засуха: {0} дня (прилив {1}).,[plural] The count is {0}. {1} length of the longest badtide
+MasterOfDifficulty.Tile.LongestBadtide,Самый долгий прилив: {0} день.|Самый долгий прилив: {0} дня.|Самый долгий прилив: {0} дней.|Самый долгий прилив: {0} дня.,[plural]
+MasterOfDifficulty.Tile.LongestBadtideBoth,Самый долгий прилив: {0} день (засуха {1}).|Самый долгий прилив: {0} дня (засуха {1}).|Самый долгий прилив: {0} дней (засуха {1}).|Самый долгий прилив: {0} дня (засуха {1}).,[plural] The count is {0}. {1} length of the longest drought
+MasterOfDifficulty.Tile.LaterTip,"Погода полной длины, среднее за долгий срок.",Tooltip
+MasterOfDifficulty.Tile.LaterTipCycle,"Погода полной длины, среднее за долгий срок. В 9 играх из 10 она наступает к циклу {0}: засухи и приливы считаются по отдельности.",Tooltip. {0} cycle number
+MasterOfDifficulty.Tile.Wet,{0} с водой,{0} number of days with water. Keep short
+MasterOfDifficulty.Tile.Dry,{0} без воды,{0} number of days without water. Keep short
+MasterOfDifficulty.Tile.DryTip,Сухой сезон: {0},Tooltip. {0} from Mix.*
+MasterOfDifficulty.Tile.FirstBadtide,Первый длится {0} день. Шанс {1} в цикле {2}.|Первый длится {0} дня. Шанс {1} в цикле {2}.|Первый длится {0} дней. Шанс {1} в цикле {2}.|Первый длится {0} дня. Шанс {1} в цикле {2}.,[plural] About badtides. {0} length: 4–8. {1} percentage. {2} cycle number
+MasterOfDifficulty.Mix.Drought,засуха,What a dry season is
+MasterOfDifficulty.Mix.Badtide,плохой прилив,What a dry season is
+MasterOfDifficulty.Mix.Both,"засуха {0}, прилив {1}",What a dry season is. {0} and {1} percentages
+MasterOfDifficulty.Compare.Same,Как «{0}»,{0} name of a difficulty
+MasterOfDifficulty.Compare.Value,{0}: {1},{0} name of a difficulty. {1} from Tile.Blocks
+MasterOfDifficulty.Compare.Cycle,"{0}: {1} с водой, {2} без воды",{0} name of a difficulty. {1} and {2} numbers of days
+MasterOfDifficulty.Compare.SafeDays,{0}: {1} день|{0}: {1} дня|{0}: {1} дней|{0}: {1} дня,[plural] The count is {1}. {0} name of a difficulty
+MasterOfDifficulty.Compare.Never,{0}: никогда,{0} name of a difficulty. Badtides never happen in it
+MasterOfDifficulty.Timeline.Title,"Ожидаемая погода, первые 300 дней",
+MasterOfDifficulty.Timeline.Temperate,Хорошая,Colour key: the season with water. Keep short
+MasterOfDifficulty.Timeline.Tip,Совет,Button. Keep very short
+MasterOfDifficulty.Timeline.TipTooltip,Как игра прерывает серии погоды,Tooltip
+MasterOfDifficulty.Timeline.HelpTooltip,Как читать шкалу времени,Tooltip
+MasterOfDifficulty.Timeline.Previous,< 50 дней,Button. Keep the < sign
+MasterOfDifficulty.Timeline.Next,50 дней >,Button. Keep the > sign
+MasterOfDifficulty.Timeline.DayOne,День 1,First label on the ruler. Keep very short
+MasterOfDifficulty.Timeline.Cycle,Цикл {0},{0} cycle number. Drawn in a narrow block so keep very short
+MasterOfDifficulty.Timeline.Windows,"Возможное начало: сухой сезон (оранжевый), следующая хорошая погода (зелёный)",
+MasterOfDifficulty.Timeline.TemperateTip,"Цикл {0}, хорошая погода: {1} день примерно с дня {2}|Цикл {0}, хорошая погода: {1} дня примерно с дня {2}|Цикл {0}, хорошая погода: {1} дней примерно с дня {2}|Цикл {0}, хорошая погода: {1} дня примерно с дня {2}",[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTip,"Цикл {0}, сухой сезон: {1} день примерно с дня {2}|Цикл {0}, сухой сезон: {1} дня примерно с дня {2}|Цикл {0}, сухой сезон: {1} дней примерно с дня {2}|Цикл {0}, сухой сезон: {1} дня примерно с дня {2}",[plural] Tooltip. The count is {1}. {0} cycle number
+MasterOfDifficulty.Timeline.DryTipDrought,"{0} засуха, {1} день ({2})|{0} засуха, {1} дня ({2})|{0} засуха, {1} дней ({2})|{0} засуха, {1} дня ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Timeline.DryTipBadtide,"{0} прилив, {1} день ({2})|{0} прилив, {1} дня ({2})|{0} прилив, {1} дней ({2})|{0} прилив, {1} дня ({2})",[plural] Continues Timeline.DryTip. {0} percentage. {1} length: 4–8. {2} from Occurrence.*
+MasterOfDifficulty.Chart.DroughtHeading,"Длина каждой засухи: 1-я, 2-я, 3-я…",
+MasterOfDifficulty.Chart.BadtideHeading,Длина каждого прилива по самому раннему циклу,
+MasterOfDifficulty.Chart.AllBadtides,"Каждый сухой сезон — плохой прилив, поэтому засух нет.",
+MasterOfDifficulty.Chart.DroughtsOff,Засухи отключены.,
+MasterOfDifficulty.Chart.BadtidesOff,Плохие приливы отключены.,
+MasterOfDifficulty.Chart.BarTip,"{0}: {1} день, {2}|{0}: {1} дня, {2}|{0}: {1} дней, {2}|{0}: {1} дня, {2}",[plural] Tooltip. {0} from Occurrence.*. {1} length: 1–3. {2} from When.*
+MasterOfDifficulty.When.Rarely,редко за {0} циклов,Continues Chart.BarTip
+MasterOfDifficulty.When.Sometimes,"в части игр, примерно с цикла {0}",Continues Chart.BarTip
+MasterOfDifficulty.When.At,в цикле {0},Continues Chart.BarTip
+MasterOfDifficulty.When.Usually,"обычно цикл {0}, в большинстве игр {1}–{2}",Continues Chart.BarTip. All are cycle numbers
+MasterOfDifficulty.Streak.BadtidesOff,"Плохие приливы отключены, поэтому каждый сухой сезон — засуха и это правило не действует.",
+MasterOfDifficulty.Streak.Certain,Шанс 100%: каждый сухой сезон — плохой прилив.,
+MasterOfDifficulty.Streak.CertainFrom,Шанс 100%: с цикла {0} каждый сухой сезон — плохой прилив.,{0} cycle number
+MasterOfDifficulty.Streak.Gate,"Перед циклом {0}, первым с возможным плохим приливом, идёт {1} засуха подряд: шанс прилива {2}.|Перед циклом {0}, первым с возможным плохим приливом, идут {1} засухи подряд: шанс прилива {2}.|Перед циклом {0}, первым с возможным плохим приливом, идёт {1} засух подряд: шанс прилива {2}.|Перед циклом {0}, первым с возможным плохим приливом, идёт {1} засухи подряд: шанс прилива {2}.",[plural] The count is {1}. {0} cycle number. {2} percentage
+MasterOfDifficulty.Streak.GateNot,"Перед циклом {0}, первым с возможным плохим приливом, идёт {1} засуха подряд: шанс прилива {2}, а не {3}.|Перед циклом {0}, первым с возможным плохим приливом, идут {1} засухи подряд: шанс прилива {2}, а не {3}.|Перед циклом {0}, первым с возможным плохим приливом, идёт {1} засух подряд: шанс прилива {2}, а не {3}.|Перед циклом {0}, первым с возможным плохим приливом, идёт {1} засухи подряд: шанс прилива {2}, а не {3}.",[plural] The count is {1}. {0} cycle number. {2} and {3} percentages
+MasterOfDifficulty.Streak.HalvedDrought,После {0} засухи подряд шанс ещё одной уменьшается вдвое.|После {0} засух подряд шанс ещё одной уменьшается вдвое.|После {0} засух подряд шанс ещё одной уменьшается вдвое.|После {0} засухи подряд шанс ещё одной уменьшается вдвое.,[plural]
+MasterOfDifficulty.Streak.HalvedBadtide,После {0} прилива подряд шанс ещё одного уменьшается вдвое.|После {0} приливов подряд шанс ещё одного уменьшается вдвое.|После {0} приливов подряд шанс ещё одного уменьшается вдвое.|После {0} прилива подряд шанс ещё одного уменьшается вдвое.,[plural]
+MasterOfDifficulty.Streak.AlwaysAfterDrought,После засухи всегда идёт плохой прилив.,
+MasterOfDifficulty.Streak.AlwaysAfterBadtide,После плохого прилива всегда идёт засуха.,
+MasterOfDifficulty.Streak.AlwaysAfterDroughts,После серии из {0} подряд следующим всегда будет плохой прилив.,[plural] {0} droughts in a row
+MasterOfDifficulty.Streak.AlwaysAfterBadtides,После серии из {0} подряд следующей всегда будет засуха.,[plural] {0} badtides in a row
+MasterOfDifficulty.Streak.LongRun,В долгой игре около {0} сухих сезонов — плохие приливы.,{0} percentage
+MasterOfDifficulty.Streak.Setting,"Если «Циклы до плохих приливов» равно {0} или больше, этот первый возможный цикл — точно плохой прилив.",Quotes Setting.CyclesBeforeRandomizingBadtide
+MasterOfDifficulty.EarlyLengths.Drought,"«Длина 1-й засухи» — это 1-я засуха в игре, и каждая следующая растёт до полной длины.",Quotes Setting.DroughtDurationHandicapMultiplier
+MasterOfDifficulty.EarlyLengths.DroughtHere,"«Длина 1-й засухи» — это 1-я засуха в игре (здесь {0}), и каждая следующая растёт до полной длины.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Badtide,"Приливы считаются отдельно, поэтому 1-й будет коротким, как бы поздно ни пришёл.",
+MasterOfDifficulty.EarlyLengths.BadtideHere,"Приливы считаются отдельно, поэтому 1-й будет коротким (здесь {0}), как бы поздно ни пришёл.",Same with {0} from Format.ShortDays
+MasterOfDifficulty.EarlyLengths.Runs,Серия приливов не приближает засухи к полной длине.,
+MasterOfDifficulty.Tip.Title,Совет: игра прерывает долгие серии,Dialog title
+MasterOfDifficulty.Tip.Intro,"«Шанс плохого прилива» — лишь отправная точка. Перед каждым сухим сезоном игра смотрит, сколько раз подряд приходила одна и та же угроза. Если ещё один такой раз сделал бы серию вероятной менее чем на 5%, его шанс уменьшается вдвое. Ниже 2,5% он исключается. Засухи, прошедшие до возможных приливов, входят в серию.",Quotes Setting.ChanceForBadtide
+MasterOfDifficulty.Tip.WithThis,На этой сложности,Heading
+MasterOfDifficulty.Tip.EarlyLengths,Начальные длины считают каждую угрозу отдельно,Heading
+MasterOfDifficulty.Help.Title,Как читать шкалу времени,Dialog title
+MasterOfDifficulty.Help.Cycle,"Каждый цикл — это период [temperate] хорошей погоды, а за ним сухой сезон. Блоки нарисованы средней длины, поэтому их края — ожидаемые дни смены.",[temperate] is a green square drawn before the next word
+MasterOfDifficulty.Help.Colours,"Сухой сезон [drought] оранжевый, если это может быть только засуха, [badtide] красный, если только плохой прилив, и [mix] полосатый, если возможно и то и другое. Наведите курсор, чтобы увидеть шансы. Это настоящий шанс для этого цикла, с учётом правила серий (см. «Совет»).",The words in brackets are coloured squares drawn before the next word. Tip is the button Timeline.Tip
+MasterOfDifficulty.Help.Early,"Ранние засухи и приливы короче. У каждой угрозы свой счёт: «3-я засуха» — это третья засуха в игре, сколько бы приливов ни было между ними. Когда начинаются приливы, засухи достигают полной длины позже, чем кажется по номеру цикла.",
+MasterOfDifficulty.Help.Lines,"Тонкие линии под полосой идут от самого раннего до самого позднего дня, когда может начаться сезон. Они расширяются, потому что случайные длины складываются.",
+MasterOfDifficulty.Help.Hover,"Наведите курсор на блок, чтобы увидеть числа, или смотрите все циклы ниже. Дни — это игровые дни, начиная с 1-го. Длины и номер засухи — то, что видно в большинстве игр в этом цикле.",
+MasterOfDifficulty.Table.Cycle,Цикл,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.TemperateFrom,Хорошая с,Column heading: day the season with water starts
+MasterOfDifficulty.Table.Days,Дни,Column heading. Narrow so keep very short
+MasterOfDifficulty.Table.DryFrom,Сухой сезон с (диапазон),Column heading: day it starts
+MasterOfDifficulty.Table.AvgDays,Ср. дни,Column heading: average number of days. Narrow so keep short
+MasterOfDifficulty.Table.Hazards,Засуха / прилив,Column heading
+MasterOfDifficulty.Table.NoDry,В этом цикле нет сухого сезона,
+MasterOfDifficulty.Table.Hazard,{0} · {1} ({2}),{0} percentage. {1} from Format.ShortDays. {2} from Occurrence.*
