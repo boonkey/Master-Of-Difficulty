@@ -68,20 +68,16 @@ public static class DifficultyJson
     public static bool TryReadFile(string id, string json, out CustomDifficulty c, out string problem)
     {
         c = null!;
-        if (ParseObject(json) is not { } root)
-        {
-            problem = "not a JSON object";
-            return false;
-        }
-        problem = FileRules.FirstOrDefault(rule => rule.IsBroken(root)).Problem ?? "";
-        var values = problem.Length == 0 ? ReadValues(root, null, out problem) : null;
+        var root = ParseObject(json);
+        problem = root == null ? "not a JSON object" : FileRules.FirstOrDefault(rule => rule.IsBroken(root)).Problem ?? "";
         if (problem.Length > 0)
         {
             return false;
         }
-        c = new CustomDifficulty(id, NameIn(root),
-            new Difficulty(Flag(root, "droughtEnabled")!.Value, Flag(root, "badtideEnabled")!.Value, values!));
-        return true;
+        var values = ReadValues(root!, null, out problem);
+        c = new CustomDifficulty(id, NameIn(root!),
+            new Difficulty(Flag(root!, "droughtEnabled")!.Value, Flag(root!, "badtideEnabled")!.Value, values));
+        return problem.Length == 0;
     }
 
     // Null when the text is not exactly one JSON object.
