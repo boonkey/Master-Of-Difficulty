@@ -33,9 +33,11 @@ internal sealed class ElementPool<T> : IElementPool
         {
             _items.Add(_create(_used));
         }
-        var item = _items[_used++];
-        Ui.Show(_elementOf(item), true);
-        return item;
+        else
+        {
+            Ui.Show(_elementOf(_items[_used]), true);
+        }
+        return _items[_used++];
     }
 
     public void HideRest()
