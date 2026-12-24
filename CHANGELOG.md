@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Translated into the 14 other languages the game supports. The translations were made by AI and native speakers haven't checked them.
+
 ## 1.1.2.9
 
 First release. Built for Timberborn 1.1.2.9.
