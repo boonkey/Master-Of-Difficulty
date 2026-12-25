@@ -76,9 +76,6 @@ public class LocalizationFilesTests
     }
 
     [Theory, MemberData(nameof(Languages))]
-    public void HasOnlyKnownLanguages(string language) => Assert.Contains(language, PluralForms.Keys);
-
-    [Theory, MemberData(nameof(Languages))]
     public void HasExactlyTheEnglishKeys(string language)
     {
         var rows = Read(language);

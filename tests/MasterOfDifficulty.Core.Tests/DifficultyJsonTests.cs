@@ -38,7 +38,7 @@ public class DifficultyJsonTests
         var json = DifficultyJson.ToFile(c);
         Assert.True(DifficultyJson.TryReadFile("id1", json, out var back, out var problem), problem);
         Assert.Equal(c, back);
-        Assert.Equal(new IntRange(5, 9), back.Difficulty.Values.DroughtDuration);
+        Assert.Equal(new Range<int>(5, 9), back.Difficulty.Values.DroughtDuration);
     }
 
     [Theory]
@@ -97,7 +97,7 @@ public class DifficultyJsonTests
         Assert.True(d.DroughtsOn);
         Assert.True(d.BadtidesOn);
         Assert.Equal(7, d.Values.StartingAdults);
-        Assert.Equal(new IntRange(10, 17), d.Values.TemperateWeatherDuration);
+        Assert.Equal(new Range<int>(10, 17), d.Values.TemperateWeatherDuration);
         Assert.Equal(Presets.Normal.StartingFood, d.Values.StartingFood);
     }
 
@@ -122,7 +122,7 @@ public class DifficultyJsonTests
     [Fact]
     public void ImportKeepsMinAboveMaxAsAnError()
     {
-        var v = Presets.Normal with { DroughtDuration = new IntRange(9, 5) };
+        var v = Presets.Normal with { DroughtDuration = new Range<int>(9, 5) };
         var json = DifficultyJson.Export("X", new Difficulty(true, true, v));
         Assert.True(DifficultyJson.TryImport(json, Presets.Normal, TestTexts.English.T("Name.Imported"), out _, out var d));
         Assert.NotEmpty(DifficultyRules.Errors(d, TestTexts.English));
@@ -134,6 +134,10 @@ public class DifficultyJsonTests
         var json = DifficultyJson.Export("X", Normal);
         Assert.Contains("\"DroughtDurationHandicapMultiplier\": 0.38,", json);
         Assert.Contains("\"InjuryChance\": 1,", json);
+
+        // Some floats need all nine digits to read back as the same value.
+        var nineDigits = Presets.Normal with { InjuryChance = 1000.00006f };
+        Assert.Contains("\"InjuryChance\": 1000.00006,", DifficultyJson.Export("X", new Difficulty(true, true, nineDigits)));
     }
 
     [Fact]
@@ -154,19 +158,64 @@ public class DifficultyJsonTests
     }
 
     [Theory]
-    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 9.5")]
-    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": \"9\"")]
-    [InlineData("\"StartingAdults\": 9,", "")]
-    [InlineData("\"schema\": 1", "\"schema\": 2")]
-    [InlineData("\"schema\": 1", "\"schema\": 1.0")]
-    [InlineData("\"droughtEnabled\": true", "\"droughtEnabled\": 1")]
-    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": NaN")]
-    public void FileProblemsAreReported(string from, string to)
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 9.5", "StartingAdults is not a whole number")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 1e999", "StartingAdults is not a whole number")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 2147483648", "StartingAdults is too large")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": 99999999999999999999", "StartingAdults is too large")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": \"9\"", "StartingAdults is not a number")]
+    [InlineData("\"StartingAdults\": 9", "\"StartingAdults\": null", "StartingAdults is not a number")]
+    [InlineData("\"StartingAdults\": 9,", "", "StartingAdults is missing")]
+    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": NaN", "InjuryChance is not a finite number")]
+    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": 1e300", "InjuryChance is not a finite number")]
+    [InlineData("\"InjuryChance\": 1", "\"InjuryChance\": \"1\"", "InjuryChance is not a number")]
+    [InlineData("\"InjuryChance\": 1,", "", "InjuryChance is missing")]
+    [InlineData("\"Min\": 13,", "", "TemperateWeatherDuration.Min is missing")]
+    [InlineData("\"Max\": 17", "\"Max\": 17.5", "TemperateWeatherDuration.Max is not a whole number")]
+    [InlineData("\"Max\": 0.7", "\"Max\": true", "AdultAgeProgress.Max is not a number")]
+    [InlineData("\"DroughtDuration\": {", "\"DroughtDuration\": 5, \"Other\": {", "DroughtDuration is not an object")]
+    [InlineData("\"DroughtDuration\": {", "\"Other\": {", "DroughtDuration is missing")]
+    [InlineData("\"schema\": 1", "\"schema\": 2", "unknown or missing schema")]
+    [InlineData("\"schema\": 1", "\"schema\": 1.0", "unknown or missing schema")]
+    [InlineData("\"name\": \"b\"", "\"name\": \" \"", "missing name")]
+    [InlineData("\"name\": \"b\"", "\"name\": 5", "missing name")]
+    [InlineData("\"droughtEnabled\": true", "\"droughtEnabled\": 1", "droughtEnabled or badtideEnabled is missing or not true/false")]
+    [InlineData("\"badtideEnabled\": true,", "", "droughtEnabled or badtideEnabled is missing or not true/false")]
+    [InlineData("\"GameModeSpec\"", "\"Other\"", "missing GameModeSpec")]
+    [InlineData("{\n  \"schema\"", "[{\n  \"schema\"", "not a JSON object")]
+    public void FileProblemsAreReported(string from, string to, string expected)
     {
-        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal));
+        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal)).ReplaceLineEndings("\n");
         Assert.Contains(from, json);
         Assert.False(DifficultyJson.TryReadFile("a", json.Replace(from, to), out _, out var problem));
-        Assert.NotEmpty(problem);
+        Assert.Equal(expected, problem);
+    }
+
+    [Theory]
+    [InlineData("{}", "unknown or missing schema")]
+    [InlineData("{\"schema\":1}", "missing name")]
+    [InlineData("{\"schema\":1,\"name\":\"b\"}", "droughtEnabled or badtideEnabled is missing or not true/false")]
+    [InlineData("{\"schema\":1,\"name\":\"b\",\"droughtEnabled\":true,\"badtideEnabled\":true}", "missing GameModeSpec")]
+    [InlineData("{\"schema\":1,\"name\":\"b\",\"droughtEnabled\":true,\"badtideEnabled\":true,\"GameModeSpec\":{\"InjuryChance\":\"x\"}}", "StartingAdults is missing")]
+    public void OnlyTheFirstProblemIsReported(string json, string expected)
+    {
+        Assert.False(DifficultyJson.TryReadFile("a", json, out _, out var problem));
+        Assert.Equal(expected, problem);
+    }
+
+    [Fact]
+    public void AWholeNumberTooBigForALongIsStillClampedInADecimalSetting()
+    {
+        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal))
+            .Replace("\"InjuryChance\": 1", "\"InjuryChance\": 99999999999999999999");
+        Assert.True(DifficultyJson.TryReadFile("a", json, out var c, out var problem), problem);
+        Assert.Equal(10f, c.Difficulty.Values.InjuryChance);
+    }
+
+    [Fact]
+    public void ACommentAfterTheDocumentIsAllowed()
+    {
+        var json = DifficultyJson.ToFile(new CustomDifficulty("a", "b", Normal)) + " /* note */";
+        Assert.True(DifficultyJson.TryReadFile("a", json, out _, out var problem), problem);
     }
 
     [Fact]

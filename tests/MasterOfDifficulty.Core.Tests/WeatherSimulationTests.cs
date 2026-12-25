@@ -13,14 +13,14 @@ public class WeatherSimulationTests
     private const int Games = 200_000;
     private const int CyclesPlayed = 30;
 
-    public static IEnumerable<object[]> Presets3() => new[]
+    public static IEnumerable<object[]> StockPresets() => new[]
     {
         new object[] { "Easy", 101UL },
         new object[] { "Normal", 202UL },
         new object[] { "Hard", 303UL },
     };
 
-    [Theory, MemberData(nameof(Presets3))]
+    [Theory, MemberData(nameof(StockPresets))]
     public void AgreesWithIndependentSimulation(string preset, ulong seed)
     {
         var values = preset switch
@@ -154,7 +154,7 @@ public class WeatherSimulationTests
         }
 
         // The ordinal counts hazards of this kind only (1 = the first drought of the game).
-        private int Duration(IntRange range, float handicapMultiplier, int handicapCycles, int ordinal)
+        private int Duration(Range<int> range, float handicapMultiplier, int handicapCycles, int ordinal)
         {
             float multiplier = 1f;
             if (handicapCycles > 0f)

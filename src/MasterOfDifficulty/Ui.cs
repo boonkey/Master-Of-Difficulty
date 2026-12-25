@@ -1,6 +1,8 @@
 using System;
+using MasterOfDifficulty.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UiLength = UnityEngine.UIElements.Length;
 
 namespace MasterOfDifficulty;
 
@@ -58,11 +60,19 @@ internal static class Ui
         return row;
     }
 
+    // A row whose children sit on one middle line.
+    public static VisualElement CenteredRow(string name)
+    {
+        var row = Row(name);
+        row.style.alignItems = Align.Center;
+        return row;
+    }
+
     public static Color Hex(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f, 1f);
 
     public static double ClampPercent(double value) => double.IsNaN(value) ? 0 : Math.Min(100, Math.Max(0, value));
 
-    public static StyleLength PercentLength(double value) => new(Length.Percent((float)ClampPercent(value)));
+    public static StyleLength PercentLength(double value) => new(UiLength.Percent((float)ClampPercent(value)));
 
     public static Color Alpha(Color color, float alpha) => new(color.r, color.g, color.b, alpha);
 
@@ -97,6 +107,66 @@ internal static class Ui
 
     public static void Show(VisualElement e, bool visible) => e.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
+    // Out of the layout, at these distances from the edges of its parent. An edge that is left out stays free.
+    public static void Pin(VisualElement e, float? left = null, float? right = null, float? top = null, float? bottom = null)
+    {
+        e.style.position = Position.Absolute;
+        e.style.left = OrUnset(left);
+        e.style.right = OrUnset(right);
+        e.style.top = OrUnset(top);
+        e.style.bottom = OrUnset(bottom);
+    }
+
+    private static StyleLength OrUnset(float? value) => value is { } set ? new StyleLength(set) : StyleKeyword.Null;
+
+    public static void Size(VisualElement e, float width, float height)
+    {
+        e.style.width = width;
+        e.style.height = height;
+    }
+
+    public static void Margin(VisualElement e, float vertical, float horizontal)
+    {
+        e.style.marginTop = e.style.marginBottom = vertical;
+        e.style.marginLeft = e.style.marginRight = horizontal;
+    }
+
+    // Takes the free space, and gives way when there is too little.
+    public static void Fill(VisualElement e)
+    {
+        e.style.flexGrow = 1;
+        e.style.flexShrink = 1;
+    }
+
+    // One line that ends in "..." when it does not fit.
+    public static void OneLine(Label label)
+    {
+        label.style.whiteSpace = WhiteSpace.NoWrap;
+        label.style.overflow = Overflow.Hidden;
+        label.style.textOverflow = TextOverflow.Ellipsis;
+    }
+
+    // An icon in the middle of a larger area that takes the mouse. The icon is drawn in the box's text colour.
+    public static VisualElement IconBox(string name, VisualElement icon, Color color, float width, float height)
+    {
+        var box = Box(name);
+        Size(box, width, height);
+        box.style.flexShrink = 0;
+        box.style.alignItems = Align.Center;
+        box.style.justifyContent = Justify.Center;
+        box.style.color = color;
+        icon.pickingMode = PickingMode.Ignore;
+        box.Add(icon);
+        return box;
+    }
+
+    // what names the element in the log.
+    public static void OnHover(VisualElement e, string what, Action enter, Action leave)
+    {
+        e.RegisterCallback(ModLog.On<PointerEnterEvent>(what + " hover", _ => enter()));
+        e.RegisterCallback(ModLog.On<PointerLeaveEvent>(what + " leave", _ => leave()));
+    }
+
     public static VisualElement Swatch(string name, float size, Color color)
     {
         var square = Box(name);
@@ -106,6 +176,8 @@ internal static class Ui
         square.style.backgroundColor = color;
         return square;
     }
+
+    public static Color HazardColor(Hazard hazard) => hazard == Hazard.Drought ? Drought : Badtide;
 
     // The colour of a dry season: orange for droughts only, red for badtides only, 8x8 stripes of both for a mix.
     public static void PaintDry(VisualElement e, bool drought, bool badtide)
@@ -122,9 +194,12 @@ internal static class Ui
         e.style.backgroundColor = badtide ? Badtide : Drought;
     }
 
-    // Same, from the share of badtides among the dry seasons (the thresholds HazardMix uses).
-    public static void PaintDry(VisualElement e, double badtideShare) =>
-        PaintDry(e, badtideShare < 1 - 1e-9, badtideShare > 1e-9);
+    // Same, from the share of badtides among the dry seasons .
+    public static void PaintDry(VisualElement e, double badtideShare)
+    {
+        var (drought, badtide) = WeatherTexts.MixOf(badtideShare);
+        PaintDry(e, drought, badtide);
+    }
 
     private static Texture2D CreateMixTexture()
     {

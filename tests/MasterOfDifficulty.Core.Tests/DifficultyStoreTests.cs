@@ -181,6 +181,26 @@ public sealed class DifficultyStoreTests : IDisposable
         Assert.Equal(new[] { "b", "a" }, again.Customs.Select(c => c.Id).ToArray());
     }
 
+    [Theory]
+    [InlineData("{\"schema\":1,\"order\":[\"a\",5],\"starred\":null}")]
+    [InlineData("{\"schema\":1,\"order\":\"a\",\"starred\":null}")]
+    [InlineData("{\"schema\":1,\"starred\":null}")]
+    [InlineData("{\"schema\":1,\"order\":[\"a\",\"b\"]}")]
+    [InlineData("{\"schema\":1,\"order\":[\"a\",\"b\"],\"starred\":5}")]
+    public void IndexWithAWrongPartIsNotUsedAtAll(string index)
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "Zed"));
+        s.Save(Custom("b", "Abe"));
+        File.WriteAllText(Path.Combine(Folder, "_index.json"), index);
+
+        var r = NewStore();
+        r.Load();
+        Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Null(r.StarredId);
+        Assert.Equal(new[] { "_index.json is not in the expected format; using name order." }, _log);
+    }
+
     [Fact]
     public void DeletingStarredClearsStar()
     {
@@ -227,7 +247,7 @@ public sealed class DifficultyStoreTests : IDisposable
         var s = NewStore();
         s.Save(Custom("a", "A"));
         File.SetAttributes(FileOf("a"), FileAttributes.ReadOnly);
-        Assert.ThrowsAny<Exception>(() => s.Delete("a"));
+        AssertFileError(() => s.Delete("a"));
         Assert.Single(s.Customs);
         Assert.True(File.Exists(FileOf("a")));
     }
@@ -242,7 +262,7 @@ public sealed class DifficultyStoreTests : IDisposable
         s.Delete("a");
         Assert.False(File.Exists(FileOf("a")));
         Assert.Single(s.Customs);
-        Assert.NotEmpty(_log);
+        Assert.StartsWith("Could not update the index after deleting a: ", Assert.Single(_log));
         var r = NewStore();
         r.Load();
         Assert.Equal(new[] { "b" }, r.Customs.Select(c => c.Id).ToArray());
@@ -370,28 +390,34 @@ public sealed class DifficultyStoreTests : IDisposable
         s.Save(Custom("b", "B"));
         Assert.True(File.Exists(FileOf("b")));
         Assert.Equal(2, s.Customs.Count);
-        Assert.NotEmpty(_log);
+        Assert.StartsWith("Could not update the order after saving a new difficulty: ", Assert.Single(_log));
         var r = NewStore();
         r.Load();
         Assert.Equal(new[] { "a", "b" }, r.Customs.Select(c => c.Id).ToArray());
     }
 
-    [Fact]
-    public void IndexThatCannotBeReadIsNeverWrittenUntilTheNextLoadReadsIt()
+    // Two customs with a chosen order and star, then a store whose Load finds the index locked.
+    private DifficultyStore StoreThatCouldNotReadTheIndex()
     {
         var s = NewStore();
         s.Save(Custom("a", "Zed"));
         s.Save(Custom("b", "Abe"));
         s.Move("a", 0);
         s.SetStar("b");
-        var index = Path.Combine(Folder, "_index.json");
-        var bytes = File.ReadAllBytes(index);
-
         var r = NewStore();
-        using (var hold = new FileStream(index, FileMode.Open, FileAccess.Read, FileShare.None))
+        using (new FileStream(Path.Combine(Folder, "_index.json"), FileMode.Open, FileAccess.Read, FileShare.None))
         {
             r.Load();
         }
+        return r;
+    }
+
+    [Fact]
+    public void IndexThatCouldNotBeReadIsNeverWritten()
+    {
+        var r = StoreThatCouldNotReadTheIndex();
+        var index = Path.Combine(Folder, "_index.json");
+        var bytes = File.ReadAllBytes(index);
         // The lock is gone, but this store never read the index, so it must not write one.
         Assert.Equal(new[] { "b", "a" }, r.Customs.Select(c => c.Id).ToArray());
         r.Save(Custom("c", "Mid"));
@@ -406,13 +432,51 @@ public sealed class DifficultyStoreTests : IDisposable
         Assert.Equal(bytes, File.ReadAllBytes(index));
         Assert.False(File.Exists(Path.Combine(Folder, "_index.damaged.json")));
         Assert.Contains(_log, l => l.Contains("_index.json"));
+    }
 
+    [Fact]
+    public void TheNextLoadThatReadsTheIndexMayWriteItAgain()
+    {
+        var r = StoreThatCouldNotReadTheIndex();
+        r.Load();
+        Assert.Equal(new[] { "a", "b" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.Equal("b", r.StarredId);
+        r.SetStar("a");
         var again = NewStore();
         again.Load();
-        Assert.Equal(new[] { "a", "b", "c" }, again.Customs.Select(c => c.Id).ToArray());
-        Assert.Equal("b", again.StarredId);
-        // A store that read the index may write it again.
-        again.SetStar("a");
         Assert.Equal("a", again.StarredId);
+    }
+
+    [Fact]
+    public void ADifficultyFileThatCannotBeOpenedIsSkippedAndCounted()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        s.Save(Custom("b", "B"));
+        var r = NewStore();
+        using (new FileStream(FileOf("a"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            r.Load();
+        }
+        Assert.Equal(1, r.UnreadableFiles);
+        Assert.Equal(new[] { "b" }, r.Customs.Select(c => c.Id).ToArray());
+        Assert.StartsWith("Skipped a.json: ", Assert.Single(_log));
+    }
+
+    [Fact]
+    public void ASecondDamagedIndexDoesNotOverwriteTheFirst()
+    {
+        var s = NewStore();
+        s.Save(Custom("a", "A"));
+        var index = Path.Combine(Folder, "_index.json");
+        foreach (var damage in new[] { "first", "second" })
+        {
+            File.WriteAllText(index, damage);
+            var r = NewStore();
+            r.Load();
+            r.SetStar("a");
+        }
+        Assert.Equal("first", File.ReadAllText(Path.Combine(Folder, "_index.damaged.json")));
+        Assert.Equal("second", File.ReadAllText(Path.Combine(Folder, "_index.damaged2.json")));
     }
 }

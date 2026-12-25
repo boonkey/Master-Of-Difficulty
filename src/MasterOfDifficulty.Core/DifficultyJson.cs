@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Numerics;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -35,104 +35,108 @@ public static class DifficultyJson
     {
         name = "";
         d = null!;
-        if (!TryParseObject(json, out var root))
+        if (ParseObject(json) is not { } root || !LooksLikeAnExport(root["GameModeSpec"]))
         {
             return false;
         }
-        if (!(root["GameModeSpec"] is JObject spec) || !IsNumber(spec["StartingAdults"])
-            || !(spec["TemperateWeatherDuration"] is JObject))
+        var values = ReadValues(root, fallback, out var problem);
+        if (problem.Length > 0)
         {
             return false;
         }
-        var reader = new SpecReader(fallback);
-        var values = reader.Read(spec);
-        if (reader.Problem != null)
-        {
-            return false;
-        }
-        var imported = root["name"] is JValue { Type: JTokenType.String } n ? Names.Clean((string?)n.Value) : "";
+        var imported = NameIn(root);
         name = imported.Length == 0 ? unnamed : imported;
-        d = new Difficulty(
-            !(root["droughtEnabled"] is JValue { Type: JTokenType.Boolean } dv) || (bool)dv.Value!,
-            !(root["badtideEnabled"] is JValue { Type: JTokenType.Boolean } bv) || (bool)bv.Value!,
-            DifficultyRules.Clamp(values));
+        d = DifficultyIn(root, values);
         return true;
     }
+
+    // A switch that is missing counts as on. Only an export can lack one: FileRules refuses such a file.
+    private static Difficulty DifficultyIn(JObject root, GameModeValues values) =>
+        new(Flag(root, "droughtEnabled") ?? true, Flag(root, "badtideEnabled") ?? true, values);
+
+    private static bool LooksLikeAnExport(JToken? spec) =>
+        spec is JObject
+        && spec["StartingAdults"] is JValue { Type: JTokenType.Integer or JTokenType.Float }
+        && spec["TemperateWeatherDuration"] is JObject;
+
+    // What is wrong with a file before its settings are read. The first rule that is broken is the one reported.
+    private static readonly (string Problem, Func<JObject, bool> IsBroken)[] FileRules =
+    {
+        ("unknown or missing schema", root => !IsCurrentSchema(root["schema"])),
+        ("missing name", root => NameIn(root).Length == 0),
+        ("droughtEnabled or badtideEnabled is missing or not true/false",
+            root => Flag(root, "droughtEnabled") is null || Flag(root, "badtideEnabled") is null),
+        ("missing GameModeSpec", root => root["GameModeSpec"] is not JObject),
+    };
 
     public static bool TryReadFile(string id, string json, out CustomDifficulty c, out string problem)
     {
         c = null!;
-        problem = "";
-        if (!TryParseObject(json, out var root))
+        var root = ParseObject(json);
+        problem = root == null ? "not a JSON object" : FileRules.FirstOrDefault(rule => rule.IsBroken(root)).Problem ?? "";
+        if (problem.Length > 0)
         {
-            problem = "not a JSON object";
             return false;
         }
-        if (!IsCurrentSchema(root["schema"]))
-        {
-            problem = "unknown or missing schema";
-            return false;
-        }
-        if (!(root["name"] is JValue { Type: JTokenType.String } n) || Names.Clean((string?)n.Value).Length == 0)
-        {
-            problem = "missing name";
-            return false;
-        }
-        if (!(root["droughtEnabled"] is JValue { Type: JTokenType.Boolean } dv)
-            || !(root["badtideEnabled"] is JValue { Type: JTokenType.Boolean } bv))
-        {
-            problem = "droughtEnabled or badtideEnabled is missing or not true/false";
-            return false;
-        }
-        if (!(root["GameModeSpec"] is JObject spec))
-        {
-            problem = "missing GameModeSpec";
-            return false;
-        }
-        var reader = new SpecReader(null);
-        var values = reader.Read(spec);
-        if (reader.Problem != null)
-        {
-            problem = reader.Problem;
-            return false;
-        }
-        c = new CustomDifficulty(id, Names.Clean((string?)n.Value),
-            new Difficulty((bool)dv.Value!, (bool)bv.Value!, DifficultyRules.Clamp(values)));
-        return true;
+        var values = ReadValues(root!, null, out problem);
+        c = new CustomDifficulty(id, NameIn(root!), DifficultyIn(root!, values));
+        return problem.Length == 0;
     }
 
-    private static bool TryParseObject(string json, out JObject root)
+    // Null when the text is not exactly one JSON object.
+    private static JObject? ParseObject(string json)
     {
-        root = null!;
         try
         {
             using var text = new StringReader(json);
             using var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
             var token = JToken.ReadFrom(reader);
-            // Anything after the first value (other than white space) makes it not one JSON document.
-            while (reader.Read())
-            {
-                if (reader.TokenType != JsonToken.Comment)
-                {
-                    return false;
-                }
-            }
-            if (token is JObject obj)
-            {
-                root = obj;
-                return true;
-            }
-            return false;
+            return OnlyCommentsFollow(reader) ? token as JObject : null;
         }
         catch (JsonException)
         {
-            return false;
+            return null;
         }
     }
 
-    private static bool IsNumber(JToken? t) => t is JValue { Type: JTokenType.Integer or JTokenType.Float };
+    private static bool OnlyCommentsFollow(JsonReader reader)
+    {
+        while (reader.Read())
+        {
+            if (reader.TokenType != JsonToken.Comment)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
-    private static string Write(string name, bool droughts, bool badtides, GameModeValues v)
+    // As it would be stored; "" when there is none.
+    private static string NameIn(JObject root) =>
+        root["name"] is JValue { Type: JTokenType.String, Value: string name } ? Names.Clean(name) : "";
+
+    private static bool? Flag(JObject root, string key) =>
+        root[key] is JValue { Type: JTokenType.Boolean, Value: bool value } ? value : null;
+
+    private static string Write(string name, bool droughts, bool badtides, GameModeValues values) => Document(w =>
+    {
+        w.WritePropertyName("name");
+        w.WriteValue(name);
+        w.WritePropertyName("droughtEnabled");
+        w.WriteValue(droughts);
+        w.WritePropertyName("badtideEnabled");
+        w.WriteValue(badtides);
+        w.WritePropertyName("GameModeSpec");
+        w.WriteStartObject();
+        foreach (var setting in GameModeSettings.All)
+        {
+            setting.Write(w, values);
+        }
+        w.WriteEndObject();
+    });
+
+    // The text of one JSON object that starts with our schema.
+    internal static string Document(Action<JsonWriter> writeProperties)
     {
         var text = new StringWriter(CultureInfo.InvariantCulture);
         using (var w = new JsonTextWriter(text) { Formatting = Formatting.Indented, Culture = CultureInfo.InvariantCulture })
@@ -140,224 +144,20 @@ public static class DifficultyJson
             w.WriteStartObject();
             w.WritePropertyName("schema");
             w.WriteValue(Schema);
-            w.WritePropertyName("name");
-            w.WriteValue(name);
-            w.WritePropertyName("droughtEnabled");
-            w.WriteValue(droughts);
-            w.WritePropertyName("badtideEnabled");
-            w.WriteValue(badtides);
-            w.WritePropertyName("GameModeSpec");
-            w.WriteStartObject();
-            Int(w, "StartingAdults", v.StartingAdults);
-            Range(w, "AdultAgeProgress", v.AdultAgeProgress);
-            Int(w, "StartingChildren", v.StartingChildren);
-            Range(w, "ChildAgeProgress", v.ChildAgeProgress);
-            Float(w, "FoodConsumption", v.FoodConsumption);
-            Float(w, "WaterConsumption", v.WaterConsumption);
-            Int(w, "StartingFood", v.StartingFood);
-            Int(w, "StartingWater", v.StartingWater);
-            Range(w, "TemperateWeatherDuration", v.TemperateWeatherDuration);
-            Range(w, "DroughtDuration", v.DroughtDuration);
-            Float(w, "DroughtDurationHandicapMultiplier", v.DroughtDurationHandicapMultiplier);
-            Int(w, "DroughtDurationHandicapCycles", v.DroughtDurationHandicapCycles);
-            Int(w, "CyclesBeforeRandomizingBadtide", v.CyclesBeforeRandomizingBadtide);
-            Float(w, "ChanceForBadtide", v.ChanceForBadtide);
-            Range(w, "BadtideDuration", v.BadtideDuration);
-            Float(w, "BadtideDurationHandicapMultiplier", v.BadtideDurationHandicapMultiplier);
-            Int(w, "BadtideDurationHandicapCycles", v.BadtideDurationHandicapCycles);
-            Float(w, "InjuryChance", v.InjuryChance);
-            Float(w, "DemolishableRecoveryRate", v.DemolishableRecoveryRate);
-            w.WriteEndObject();
+            writeProperties(w);
             w.WriteEndObject();
         }
         return text.ToString();
     }
 
-    private static void Int(JsonWriter w, string key, int value)
+    // The settings in GameModeSpec, pulled into their limits, and the first problem or "". A missing setting comes
+    // from fallback; without one it is a problem.
+    private static GameModeValues ReadValues(JObject root, GameModeValues? fallback, out string problem)
     {
-        w.WritePropertyName(key);
-        w.WriteValue(value);
-    }
-
-    private static void Float(JsonWriter w, string key, float value)
-    {
-        w.WritePropertyName(key);
-        w.WriteRawValue(ShortestText(value));
-    }
-
-    private static void Range(JsonWriter w, string key, IntRange r)
-    {
-        w.WritePropertyName(key);
-        w.WriteStartObject();
-        Int(w, "Min", r.Min);
-        Int(w, "Max", r.Max);
-        w.WriteEndObject();
-    }
-
-    private static void Range(JsonWriter w, string key, FloatRange r)
-    {
-        w.WritePropertyName(key);
-        w.WriteStartObject();
-        Float(w, "Min", r.Min);
-        Float(w, "Max", r.Max);
-        w.WriteEndObject();
-    }
-
-    // The shortest text that reads back as the same float: 0.38, not 0.379999995.
-    private static string ShortestText(float value)
-    {
-        if (float.IsNaN(value) || float.IsInfinity(value))
-        {
-            throw new ArgumentException("A difficulty with a non-finite number cannot be written.");
-        }
-        for (var digits = 1; digits < 9; digits++)
-        {
-            var text = value.ToString("G" + digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            if (float.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture) == value)
-            {
-                return text;
-            }
-        }
-        return value.ToString("G9", CultureInfo.InvariantCulture);
-    }
-
-    // Reads the 19 settings. With a fallback, a missing setting takes the fallback's value;
-    // without one it is a problem. A present setting of the wrong type is always a problem.
-    // Only the first problem is kept.
-    private sealed class SpecReader
-    {
-        private readonly GameModeValues? _fallback;
-
-        public SpecReader(GameModeValues? fallback) => _fallback = fallback;
-
-        public string? Problem { get; private set; }
-
-        public GameModeValues Read(JObject s)
-        {
-            var f = _fallback ?? new GameModeValues();
-            return new GameModeValues
-            {
-                StartingAdults = Int(s, "StartingAdults", f.StartingAdults),
-                AdultAgeProgress = FloatPair(s, "AdultAgeProgress", f.AdultAgeProgress),
-                StartingChildren = Int(s, "StartingChildren", f.StartingChildren),
-                ChildAgeProgress = FloatPair(s, "ChildAgeProgress", f.ChildAgeProgress),
-                FoodConsumption = Float(s, "FoodConsumption", f.FoodConsumption),
-                WaterConsumption = Float(s, "WaterConsumption", f.WaterConsumption),
-                StartingFood = Int(s, "StartingFood", f.StartingFood),
-                StartingWater = Int(s, "StartingWater", f.StartingWater),
-                TemperateWeatherDuration = IntPair(s, "TemperateWeatherDuration", f.TemperateWeatherDuration),
-                DroughtDuration = IntPair(s, "DroughtDuration", f.DroughtDuration),
-                DroughtDurationHandicapMultiplier = Float(s, "DroughtDurationHandicapMultiplier", f.DroughtDurationHandicapMultiplier),
-                DroughtDurationHandicapCycles = Int(s, "DroughtDurationHandicapCycles", f.DroughtDurationHandicapCycles),
-                CyclesBeforeRandomizingBadtide = Int(s, "CyclesBeforeRandomizingBadtide", f.CyclesBeforeRandomizingBadtide),
-                ChanceForBadtide = Float(s, "ChanceForBadtide", f.ChanceForBadtide),
-                BadtideDuration = IntPair(s, "BadtideDuration", f.BadtideDuration),
-                BadtideDurationHandicapMultiplier = Float(s, "BadtideDurationHandicapMultiplier", f.BadtideDurationHandicapMultiplier),
-                BadtideDurationHandicapCycles = Int(s, "BadtideDurationHandicapCycles", f.BadtideDurationHandicapCycles),
-                InjuryChance = Float(s, "InjuryChance", f.InjuryChance),
-                DemolishableRecoveryRate = Float(s, "DemolishableRecoveryRate", f.DemolishableRecoveryRate),
-            };
-        }
-
-        private IntRange IntPair(JObject parent, string key, IntRange fallback)
-        {
-            var o = Object(parent, key);
-            return o == null ? fallback : new IntRange(Int(o, "Min", fallback.Min, key), Int(o, "Max", fallback.Max, key));
-        }
-
-        private FloatRange FloatPair(JObject parent, string key, FloatRange fallback)
-        {
-            var o = Object(parent, key);
-            return o == null ? fallback : new FloatRange(Float(o, "Min", fallback.Min, key), Float(o, "Max", fallback.Max, key));
-        }
-
-        // Null when absent (a problem too, if there is no fallback) or not an object.
-        private JObject? Object(JObject parent, string key)
-        {
-            var t = parent[key];
-            if (t == null)
-            {
-                Missing(key);
-                return null;
-            }
-            if (t is JObject o)
-            {
-                return o;
-            }
-            Fail($"{key} is not an object");
-            return null;
-        }
-
-        private int Int(JObject parent, string key, int fallback, string? owner = null)
-        {
-            var label = owner == null ? key : owner + "." + key;
-            var t = parent[key];
-            if (t == null)
-            {
-                Missing(label);
-                return fallback;
-            }
-            if (t is JValue { Type: JTokenType.Integer } i)
-            {
-                if (i.Value is long l && l >= int.MinValue && l <= int.MaxValue)
-                {
-                    return (int)l;
-                }
-                Fail($"{label} is too large");
-                return fallback;
-            }
-            if (t is JValue { Type: JTokenType.Float } f && f.Value is double d)
-            {
-                if (!double.IsNaN(d) && !double.IsInfinity(d) && Math.Floor(d) == d && d >= int.MinValue && d <= int.MaxValue)
-                {
-                    return (int)d;
-                }
-                Fail($"{label} is not a whole number");
-                return fallback;
-            }
-            Fail($"{label} is not a number");
-            return fallback;
-        }
-
-        private float Float(JObject parent, string key, float fallback, string? owner = null)
-        {
-            var label = owner == null ? key : owner + "." + key;
-            var t = parent[key];
-            if (t == null)
-            {
-                Missing(label);
-                return fallback;
-            }
-            if (t is JValue { Type: JTokenType.Integer or JTokenType.Float } v)
-            {
-                double d;
-                switch (v.Value)
-                {
-                    case long l: d = l; break;
-                    case double x: d = x; break;
-                    case BigInteger b: d = (double)b; break;
-                    default: Fail($"{label} is not a number"); return fallback;
-                }
-                var result = (float)d;
-                if (float.IsNaN(result) || float.IsInfinity(result))
-                {
-                    Fail($"{label} is not a finite number");
-                    return fallback;
-                }
-                return result;
-            }
-            Fail($"{label} is not a number");
-            return fallback;
-        }
-
-        private void Missing(string label)
-        {
-            if (_fallback == null)
-            {
-                Fail($"{label} is missing");
-            }
-        }
-
-        private void Fail(string text) => Problem ??= text;
+        var spec = (JObject)root["GameModeSpec"]!;
+        var reader = new SpecReader(mayBeMissing: fallback != null);
+        var values = GameModeSettings.All.Aggregate(fallback ?? new GameModeValues(), (v, setting) => setting.Read(reader, spec, v));
+        problem = reader.Problem ?? "";
+        return DifficultyRules.Clamp(values);
     }
 }

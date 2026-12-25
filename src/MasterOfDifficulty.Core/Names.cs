@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace MasterOfDifficulty.Core;
 
@@ -16,14 +17,7 @@ public static class Names
         {
             return texts.T("Name.Empty");
         }
-        foreach (var other in others)
-        {
-            if (string.Equals(other, clean, StringComparison.OrdinalIgnoreCase))
-            {
-                return texts.T("Name.Taken");
-            }
-        }
-        return null;
+        return others.Contains(clean, StringComparer.OrdinalIgnoreCase) ? texts.T("Name.Taken") : null;
     }
 
     // The wanted name, or the wanted name plus " 2", " 3", ... that is not taken (ignoring case).
@@ -50,18 +44,8 @@ public static class Names
     // Control characters (line breaks and tabs too) become spaces, then trimmed and cut to MaxLength characters.
     public static string Clean(string? name) => Cut(NoControls(name ?? "").Trim(), MaxLength).TrimEnd();
 
-    private static string NoControls(string text)
-    {
-        var chars = text.ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-        {
-            if (char.IsControl(chars[i]))
-            {
-                chars[i] = ' ';
-            }
-        }
-        return new string(chars);
-    }
+    private static string NoControls(string text) =>
+        string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c));
 
     // Cuts to at most max UTF-16 units, never between the two halves of a surrogate pair.
     private static string Cut(string text, int max)

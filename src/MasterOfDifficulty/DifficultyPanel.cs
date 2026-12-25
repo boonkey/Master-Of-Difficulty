@@ -16,9 +16,7 @@ using Timberborn.PlatformUtilities;
 using Timberborn.SingletonSystem;
 using Timberborn.TooltipSystem;
 using Timberborn.TutorialSettingsSystem;
-using UnityEngine;
 using UnityEngine.UIElements;
-using UiLength = UnityEngine.UIElements.Length;
 
 namespace MasterOfDifficulty;
 
@@ -27,7 +25,6 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 {
     private const string DataDirArgument = "modDataDir";
     private const string DataFolderName = "MasterOfDifficulty";
-    private const long ToastMilliseconds = 3200;
     private const float TitleFooterHeight = 56;
 
     // The Harmony patch is static, so it finds the current main menu's panel here. Null means: use the stock screen.
@@ -54,9 +51,7 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     private Button _start = null!;
     private VisualElement _tutorialWrapper = null!;
     private Toggle _tutorialToggle = null!;
-    private Label _toast = null!;
-    private VisualElement _toastHolder = null!;
-    private IVisualElementScheduledItem? _toastHide;
+    private Toast _toast = null!;
 
     private SidePanel _side = null!;
     private HeadPanel _head = null!;
@@ -68,8 +63,8 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private FactionSpec _faction = null!;
     private MapItem _map = null!;
-    private GameModeValues? _effective;
-    private WeatherStats? _stats;
+    // What the draft amounts to in the game. Null when it could not be worked out.
+    private (GameModeValues Effective, WeatherStats Stats)? _weatherNow;
 
     internal DifficultyEditor Editor = null!;
 
@@ -96,18 +91,9 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         Instance = null;
         try
         {
-            // Only the one-argument T: the game's versions with values cache by type and allow at most three.
-            // A language change reloads the main menu, so nothing on the screen has to update live.
-            _texts = new Texts(key => _loc.T(key), _localizationService.CurrentLanguage, ModLog.Error);
-            _weather = new WeatherTexts(_texts);
-            GameModeMapper.VerifyFields();
-            var presets = CreatePresets(out var defaultId);
-            var store = new DifficultyStore(ResolveDataFolder(), ModLog.Info);
-            store.Load();
-            Editor = new DifficultyEditor(presets, defaultId, store, _texts);
-            Build(store.UnreadableFiles);
+            Build();
             Instance = this;
-            ModLog.Info($"Screen built: {presets.Count} presets, {Editor.Customs.Count} customs.");
+            ModLog.Info($"Screen built: {Editor.Presets.Count} presets, {Editor.Customs.Count} customs.");
         }
         catch (Exception e)
         {
@@ -180,28 +166,41 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     // -modDataDir <path> on the command line wins; otherwise the folder next to the game's own user data.
     private string ResolveDataFolder()
     {
+        var folder = "";
         try
         {
-            if (_arguments.Has(DataDirArgument))
-            {
-                var folder = _arguments.GetString(DataDirArgument);
-                if (!string.IsNullOrWhiteSpace(folder))
-                {
-                    return folder;
-                }
-            }
+            folder = _arguments.Has(DataDirArgument) ? _arguments.GetString(DataDirArgument) : "";
         }
         catch (Exception e)
         {
             ModLog.Error("Ignoring -" + DataDirArgument + ": " + e.Message);
         }
-        return Path.Combine(UserDataFolder.Folder, DataFolderName);
+        return string.IsNullOrWhiteSpace(folder) ? Path.Combine(UserDataFolder.Folder, DataFolderName) : folder;
     }
 
-    private void Build(int unreadableFiles)
+    private void Build()
     {
+        // Only the one-argument T: the game's versions with values cache by type and allow at most three.
+        // A language change reloads the main menu, so nothing on the screen has to update live.
+        _texts = new Texts(key => _loc.T(key), _localizationService.CurrentLanguage, ModLog.Error);
+        _weather = new WeatherTexts(_texts);
+        GameModeMapper.VerifyFields();
+        var presets = CreatePresets(out var defaultId);
+        var store = new DifficultyStore(ResolveDataFolder(), ModLog.Info);
+        store.Load();
+        Editor = new DifficultyEditor(presets, defaultId, store, _texts);
+
         var inputs = new StockInputs(_loader, _scrollBars);
-        var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, ShowToast, _texts);
+        BuildParts(inputs, store.UnreadableFiles);
+        BuildRoot(inputs);
+        Editor.Changed += () => Refresh(strict: false);
+        Editor.Notified += _toast.Show;
+    }
+
+    private void BuildParts(StockInputs inputs, int unreadableFiles)
+    {
+        _toast = new Toast(TitleFooterHeight + 84);
+        var dialogs = new Dialogs(_panelStack, _loader, inputs, _input, _toast.Show, _texts);
         dialogs.Verify();
         _help = new HelpDialogs(dialogs, inputs, _texts, _weather);
         _side = new SidePanel(Editor, inputs, dialogs, _tooltips, _texts, unreadableFiles);
@@ -210,7 +209,10 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         _timeline = new TimelineView(inputs, _tooltips, _texts, _weather, ShowTip, ShowHelp);
         _form = new SettingsForm(Editor, inputs, _tooltips, _texts);
         _charts = new LengthCharts(_form.DroughtChartSlot, _form.BadtideChartSlot, _tooltips, _weather);
+    }
 
+    private void BuildRoot(StockInputs inputs)
+    {
         _root = Ui.Box("MasterOfDifficultyRoot");
         _root.style.flexGrow = 1;
         _root.style.alignSelf = Align.Stretch;
@@ -220,19 +222,22 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
         _root.Add(BuildHeader());
         _root.Add(BuildBody(inputs));
         _root.Add(BuildFooter(inputs));
-        _root.Add(BuildToast());
+        _root.Add(_toast.Root);
+    }
 
-        Editor.Changed += () => Refresh(strict: false);
-        Editor.Notified += ShowToast;
+    // The header and the footer: a full-width bar.
+    private static VisualElement Bar(string name)
+    {
+        var bar = Ui.CenteredRow(name);
+        bar.style.flexShrink = 0;
+        Ui.Padding(bar, 12, 20);
+        bar.style.backgroundColor = Ui.Panel;
+        return bar;
     }
 
     private VisualElement BuildHeader()
     {
-        var header = Ui.Row("Header");
-        header.style.flexShrink = 0;
-        header.style.alignItems = Align.Center;
-        Ui.Padding(header, 12, 20);
-        header.style.backgroundColor = Ui.Panel;
+        var header = Bar("Header");
         header.style.borderBottomWidth = 4;
         header.style.borderBottomColor = Ui.Plaque;
 
@@ -252,92 +257,67 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     {
         var body = Ui.Row("Body");
         // The game lays its menus out on 1920x1080 units; like the mockup, the content stops at 1400 and is centred.
-        body.style.width = new StyleLength(UiLength.Percent(100));
+        body.style.width = Ui.PercentLength(100);
         body.style.maxWidth = 1400;
         body.style.alignSelf = Align.Center;
-        body.style.flexGrow = 1;
-        body.style.flexShrink = 1;
+        Ui.Fill(body);
         body.style.minHeight = 0;
         Ui.Padding(body, 16, 16);
+        body.Add(BuildSideColumn());
+        body.Add(BuildMain(inputs));
+        return body;
+    }
 
-        var sideColumn = Ui.Box("SideColumn");
-        sideColumn.style.width = 280;
-        sideColumn.style.flexShrink = 0;
-        sideColumn.style.marginRight = 16;
-        sideColumn.Add(_side.Root);
-        body.Add(sideColumn);
+    private VisualElement BuildSideColumn()
+    {
+        var column = Ui.Box("SideColumn");
+        column.style.width = 280;
+        column.style.flexShrink = 0;
+        column.style.marginRight = 16;
+        column.Add(_side.Root);
+        return column;
+    }
 
+    private VisualElement BuildMain(StockInputs inputs)
+    {
         var scroll = inputs.Scroll("MainScroll");
-        scroll.style.flexGrow = 1;
-        scroll.style.flexShrink = 1;
+        Ui.Fill(scroll);
         foreach (var part in new[] { _head.Root, _tiles.Root, _timeline.Root, _form.Root })
         {
             part.style.marginBottom = 16;
             scroll.Add(part);
         }
-        body.Add(scroll);
-        return body;
+        return scroll;
     }
 
     private VisualElement BuildFooter(StockInputs inputs)
     {
-        var footer = Ui.Row("Footer");
-        footer.style.flexShrink = 0;
-        footer.style.alignItems = Align.Center;
-        Ui.Padding(footer, 12, 20);
-        footer.style.backgroundColor = Ui.Panel;
+        var footer = Bar("Footer");
         footer.style.borderTopWidth = 4;
         footer.style.borderTopColor = Ui.Plaque;
-
         footer.Add(inputs.Button("BackButton", _loc.T(CommonLocKeys.NavigationBackKey), OnUICancelled,
             "menu-button", "menu-button--medium"));
 
         var spacer = Ui.Box("FooterSpacer");
         spacer.style.flexGrow = 1;
         footer.Add(spacer);
-
-        _tutorialWrapper = Ui.Row("TutorialWrapper");
-        _tutorialWrapper.style.alignItems = Align.Center;
-        _tutorialWrapper.style.marginRight = 16;
-        _tutorialToggle = inputs.Toggle("TutorialToggle");
-        _tutorialToggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Tutorial switch",
-            e => _tutorialSettings.DisableTutorial = !e.newValue));
-        _tutorialWrapper.Add(_tutorialToggle);
-        _tutorialWrapper.Add(Ui.Label("TutorialLabel", _texts.Full(GameKeys.Tutorial), 14));
-        footer.Add(_tutorialWrapper);
+        footer.Add(BuildTutorialSwitch(inputs));
 
         _start = inputs.Button("StartButton", _texts.Full(GameKeys.Start), StartNewGame, "menu-button", "menu-button--large-text");
         footer.Add(_start);
         return footer;
     }
 
-    private VisualElement BuildToast()
+    private VisualElement BuildTutorialSwitch(StockInputs inputs)
     {
-        _toastHolder = Ui.Box("ToastHolder");
-        _toastHolder.pickingMode = PickingMode.Ignore;
-        _toastHolder.style.position = Position.Absolute;
-        _toastHolder.style.left = 0;
-        _toastHolder.style.right = 0;
-        _toastHolder.style.bottom = TitleFooterHeight + 84;
-        _toastHolder.style.alignItems = Align.Center;
-        _toastHolder.ToggleDisplayStyle(false);
-
-        _toast = Ui.PlainText("Toast", "", 14);
-        _toast.pickingMode = PickingMode.Ignore;
-        _toast.style.backgroundColor = Ui.Hex(0x36, 0x21, 0x21);
-        _toast.style.maxWidth = new StyleLength(UiLength.Percent(92));
-        Ui.Padding(_toast, 10, 16);
-        Ui.Border(_toast, Ui.Frame, 2);
-        _toastHolder.Add(_toast);
-        return _toastHolder;
-    }
-
-    private void ShowToast(string message)
-    {
-        _toast.text = message;
-        _toastHolder.ToggleDisplayStyle(true);
-        _toastHide?.Pause();
-        _toastHide = _toastHolder.schedule.Execute(() => ModLog.Guard("Hide toast", () => _toastHolder.ToggleDisplayStyle(false))).StartingIn(ToastMilliseconds);
+        _tutorialWrapper = Ui.CenteredRow("TutorialWrapper");
+        _tutorialWrapper.style.marginRight = 16;
+        _tutorialToggle = inputs.Toggle("TutorialToggle");
+        _tutorialToggle.RegisterValueChangedCallback(ModLog.On<ChangeEvent<bool>>("Tutorial switch",
+            e => _tutorialSettings.DisableTutorial = !e.newValue));
+        _tutorialWrapper.Add(_tutorialToggle);
+        _tutorialWrapper.Add(Ui.Label("TutorialLabel", _texts.Full(GameKeys.Tutorial), 14));
+        return _tutorialWrapper;
     }
 
     // Runs on every editor change (lenient: one part failing must not stop the others) and when the screen opens
@@ -345,49 +325,42 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
     private void Refresh(bool strict)
     {
         _start.SetEnabled(Editor.CanStart);
-        Part(strict, "side panel", () => _side.Refresh());
-        Part(strict, "head", () => _head.Refresh());
-        Part(strict, "form", () => _form.Refresh());
+        Part(strict, "side panel", _side.Refresh);
+        Part(strict, "head", _head.Refresh);
+        Part(strict, "form", _form.Refresh);
+        UpdateWeather(strict);
+        if (_weatherNow is var (effective, stats))
+        {
+            Part(strict, "weather figures", () => _tiles.Refresh(stats, BaselineStats(), Editor.Baseline.Name));
+            Part(strict, "timeline", () => _timeline.Refresh(stats));
+            Part(strict, "length charts", () => _charts.Refresh(effective, stats));
+        }
+    }
 
+    // Leaves no weather when it cannot be worked out.
+    private void UpdateWeather(bool strict)
+    {
+        _weatherNow = null;
         try
         {
-            _effective = DifficultyRules.Effective(Editor.Draft);
-            _stats = WeatherStats.For(_effective);
+            var effective = DifficultyRules.Effective(Editor.Draft);
+            _weatherNow = (effective, WeatherStats.For(effective));
         }
-        catch (Exception e)
+        catch (Exception e) when (!strict)
         {
-            _effective = null;
-            _stats = null;
-            if (strict)
-            {
-                throw;
-            }
             ModLog.Error("Could not work out the weather: " + e);
-            return;
         }
-        var effective = _effective;
-        var stats = _stats;
-        Part(strict, "weather figures", () =>
-        {
-            var baseline = WeatherStats.For(DifficultyRules.Effective(Editor.Baseline.Saved));
-            _tiles.Refresh(stats, baseline, Editor.Baseline.Name);
-        });
-        Part(strict, "timeline", () => _timeline.Refresh(stats));
-        Part(strict, "length charts", () => _charts.Refresh(effective, stats));
     }
+
+    private WeatherStats BaselineStats() => WeatherStats.For(DifficultyRules.Effective(Editor.Baseline.Saved));
 
     private static void Part(bool strict, string part, Action refresh)
     {
-        if (strict)
-        {
-            refresh();
-            return;
-        }
         try
         {
             refresh();
         }
-        catch (Exception e)
+        catch (Exception e) when (!strict)
         {
             ModLog.Error("Could not refresh the " + part + ": " + e);
         }
@@ -395,17 +368,17 @@ public sealed class DifficultyPanel : IPanelController, ILoadableSingleton, IUnl
 
     private void ShowHelp()
     {
-        if (_stats != null)
+        if (_weatherNow is { } now)
         {
-            _help.ShowHelp(_stats);
+            _help.ShowHelp(now.Stats);
         }
     }
 
     private void ShowTip()
     {
-        if (_effective != null && _stats != null)
+        if (_weatherNow is { } now)
         {
-            _help.ShowTip(_effective, _stats);
+            _help.ShowTip(now.Effective, now.Stats);
         }
     }
 

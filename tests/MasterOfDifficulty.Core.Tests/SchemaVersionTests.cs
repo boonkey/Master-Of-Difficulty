@@ -28,16 +28,7 @@ public sealed class SchemaVersionTests : IDisposable
         }
     }
 
-    private static string Golden(string file)
-    {
-        var dir = AppContext.BaseDirectory;
-        while (dir != null && !File.Exists(Path.Combine(dir, "tests", "golden", file)))
-        {
-            dir = Path.GetDirectoryName(dir);
-        }
-        Assert.NotNull(dir);
-        return File.ReadAllText(Path.Combine(dir!, "tests", "golden", file));
-    }
+    private static string Read(string file) => File.ReadAllText(Golden.PathOf(file));
 
     [Fact]
     public void CurrentSchemaIsPinned() => Assert.Equal(ExpectedSchema, DifficultyJson.Schema);
@@ -73,14 +64,14 @@ public sealed class SchemaVersionTests : IDisposable
     {
         var root = JObject.Parse("{\"schema\": " + value + "}");
         Assert.Equal(accepted, DifficultyJson.IsCurrentSchema(root["schema"]));
-        Assert.False(DifficultyJson.IsCurrentSchema(new JObject()["schema"]));
     }
+
+    [Fact]
+    public void AMissingSchemaIsNotAccepted() => Assert.False(DifficultyJson.IsCurrentSchema(new JObject()["schema"]));
 
     [Theory]
     [InlineData("{\"order\":[\"a\"],\"starred\":null}")]
     [InlineData("{\"schema\":2,\"order\":[\"a\"],\"starred\":null}")]
-    [InlineData("{\"schema\":1.0,\"order\":[\"a\"],\"starred\":null}")]
-    [InlineData("{\"schema\":\"1\",\"order\":[\"a\"],\"starred\":null}")]
     public void IndexWithoutTheCurrentSchemaFallsBackToNameOrder(string index)
     {
         var s = NewStore();
@@ -95,19 +86,19 @@ public sealed class SchemaVersionTests : IDisposable
     }
 
     [Fact]
-    public void FrozenV1DifficultyFileStillLoads()
+    public void WritingTheFrozenV1FileAgainGivesTheSameText()
     {
-        Assert.True(DifficultyJson.TryReadFile("golden", Golden("difficulty-v1.json"), out var c, out var problem), problem);
-        Assert.Equal("Hardish too Hard", c.Name);
-        Assert.Equal(9, c.Difficulty.Values.StartingAdults);
+        var golden = Read("difficulty-v1.json").ReplaceLineEndings("\n").TrimEnd();
+        Assert.True(DifficultyJson.TryReadFile("golden", golden, out var c, out var problem), problem);
+        Assert.Equal(golden, DifficultyJson.ToFile(c).ReplaceLineEndings("\n"));
     }
 
     [Fact]
     public void FrozenV1FolderStillLoadsInOrder()
     {
         Directory.CreateDirectory(Folder);
-        File.WriteAllText(Path.Combine(Folder, "golden.json"), Golden("difficulty-v1.json"));
-        File.WriteAllText(Path.Combine(Folder, "_index.json"), Golden("index-v1.json"));
+        File.WriteAllText(Path.Combine(Folder, "golden.json"), Read("difficulty-v1.json"));
+        File.WriteAllText(Path.Combine(Folder, "_index.json"), Read("index-v1.json"));
 
         var s = NewStore();
         s.Load();

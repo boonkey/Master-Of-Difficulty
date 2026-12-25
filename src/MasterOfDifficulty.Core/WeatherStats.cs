@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MasterOfDifficulty.Core;
 
@@ -33,71 +34,46 @@ public sealed class WeatherStats
     private static readonly Dictionary<GameModeValues, WeatherStats> Cache = new();
     private static readonly Queue<GameModeValues> CacheOrder = new();
 
-    private WeatherStats(GameModeValues s)
+    private readonly GameModeValues _values;
+
+    private WeatherStats(GameModeValues values)
     {
-        var d = s.DroughtDuration;
-        var b = s.BadtideDuration;
-        int gate = s.CyclesBeforeRandomizingBadtide;
-        double p = s.ChanceForBadtide;
-        var model = new WeatherModel(s);
-        var droughtFull = WeatherMath.LenAt(d.Min, d.Max, 1);
-        var badtideFull = WeatherMath.LenAt(b.Min, b.Max, 1);
-
-        // Longest possible dry spell (the early multiplier is never above 100%, so it is the full maximum).
-        bool droughtCan = p < 1 || gate > 0;
-        bool badtideCan = p > 0;
-        LongestDrought = droughtCan ? droughtFull.Max : 0;
-        LongestBadtide = badtideCan ? badtideFull.Max : 0;
-        LongestDry = Math.Max(LongestDrought, LongestBadtide);
-        WaterNeeded = WaterFor(LongestDry);
-        Depth = Math.Ceiling(WaterNeeded - 1e-9);
-
-        // "Settled": both hazards at full length in 9 of 10 games (a hazard whose 1st one is already full needs nothing).
-        // With a 100% chance droughts stop at the gate, so they never need to reach full length.
-        Occurrence? fullDrought = p < 1 && d.Max > 0 && Ramps(s.DroughtDurationHandicapMultiplier, s.DroughtDurationHandicapCycles)
-            ? model.When(Hazard.Drought, (long)s.DroughtDurationHandicapCycles + 1) : null;
-        Occurrence? fullBadtide = badtideCan && b.Max > 0 && Ramps(s.BadtideDurationHandicapMultiplier, s.BadtideDurationHandicapCycles)
-            ? model.When(Hazard.Badtide, (long)s.BadtideDurationHandicapCycles + 1) : null;
-        SettledCycle = SettledCycleOf(badtideCan ? gate + 1L : 1, fullDrought, fullBadtide);
-
-        LongRunShare = WeatherMath.LongRunShare(s);
-        SettledTemperateAvg = ((double)s.TemperateWeatherDuration.Min + s.TemperateWeatherDuration.Max) / 2;
-        SettledHazardAvg = (1 - LongRunShare) * droughtFull.Avg + LongRunShare * badtideFull.Avg;
-        FirstCycle = model.Cycles[0];
-        Timeline = BuildTimeline(s, model);
-        Model = model;
-
-        long? firstBadtide = badtideCan ? gate + 1L : null;
-        FirstBadtideCycle = firstBadtide;
-        FirstBadtideChance = firstBadtide.HasValue
-            ? WeatherMath.BadtideChance(s, firstBadtide.Value, gate > 0 ? Hazard.Drought : null, gate)
-            : 0;
-        FirstBadtideLength = model.LengthOf(Hazard.Badtide, 1);
-        SafeMin = SafeDays(s, firstBadtide);
-        (DroughtStreak, BadtideStreak) = WeatherMath.StreakLimits(s);
+        _values = values;
+        Model = new WeatherModel(values);
+        Timeline = BuildTimeline(values.TemperateWeatherDuration, Model);
+        LongestDrought = values.DroughtsHappen ? values.Of(Hazard.Drought).FullLength.Max : 0;
+        LongestBadtide = values.BadtidesHappen ? values.Of(Hazard.Badtide).FullLength.Max : 0;
+        SettledCycle = FindSettledCycle();
+        LongRunShare = WeatherMath.LongRunShare(values);
+        SettledHazardAvg = (1 - LongRunShare) * values.Of(Hazard.Drought).FullLength.Avg
+            + LongRunShare * values.Of(Hazard.Badtide).FullLength.Avg;
+        FirstBadtideChance = FindFirstBadtideChance();
+        SafeMin = FirstBadtideCycle is { } cycle ? SafeDays(values, cycle) : null;
+        (DroughtStreak, BadtideStreak) = WeatherMath.StreakLimits(values);
     }
 
     public WeatherModel Model { get; }
     public IReadOnlyList<TimelineCycle> Timeline { get; }
     // Longest possible dry spell in days, and the two hazards it is picked from.
-    public double LongestDry { get; }
+    // The early multiplier is never above 100%, so it is the full maximum.
+    public double LongestDry => Math.Max(LongestDrought, LongestBadtide);
     public double LongestDrought { get; }
     public double LongestBadtide { get; }
     // Water depth (in blocks, exact) a 3x3 pool needs to outlast LongestDry, and that depth rounded up.
-    public double WaterNeeded { get; }
-    public double Depth { get; }
-    public Cycle FirstCycle { get; }
+    public double WaterNeeded => WaterFor(LongestDry);
+    public double Depth => Math.Ceiling(WaterNeeded - 1e-9);
+    public Cycle FirstCycle => Model.Cycles[0];
     // Long-run average temperate and dry season, in days.
-    public double SettledTemperateAvg { get; }
+    public double SettledTemperateAvg => WeatherMath.Middle(_values.TemperateWeatherDuration);
     public double SettledHazardAvg { get; }
     // Cycle by which 9 in 10 games have all hazards at full length. Null when that is never so within the model's reach.
     public long? SettledCycle { get; }
     // Long-run share of dry seasons that are badtides.
     public double LongRunShare { get; }
     // First cycle that can have a badtide (the gate plus one, as a long, so it never wraps), its chance, and the length of the 1st badtide.
-    public long? FirstBadtideCycle { get; }
+    public long? FirstBadtideCycle => _values.BadtidesHappen ? _values.CyclesBeforeRandomizingBadtide + 1L : null;
     public double FirstBadtideChance { get; }
-    public Length FirstBadtideLength { get; }
+    public Length FirstBadtideLength => Model.LengthOf(Hazard.Badtide, 1);
     // Days before the dry season of the first cycle that can have a badtide (the minimum). Null when badtides never happen.
     public double? SafeMin { get; }
     public StreakLimit DroughtStreak { get; }
@@ -116,16 +92,22 @@ public sealed class WeatherStats
         var stats = new WeatherStats(effective);
         lock (CacheLock)
         {
-            if (!Cache.ContainsKey(effective))
-            {
-                while (Cache.Count >= CacheSize)
-                {
-                    Cache.Remove(CacheOrder.Dequeue());
-                }
-                Cache[effective] = stats;
-                CacheOrder.Enqueue(effective);
-            }
+            Remember(effective, stats);
             return Cache[effective];
+        }
+    }
+
+    // Does nothing when another caller was first.
+    private static void Remember(GameModeValues effective, WeatherStats stats)
+    {
+        if (!Cache.TryAdd(effective, stats))
+        {
+            return;
+        }
+        CacheOrder.Enqueue(effective);
+        if (Cache.Count > CacheSize)
+        {
+            Cache.Remove(CacheOrder.Dequeue());
         }
     }
 
@@ -138,100 +120,95 @@ public sealed class WeatherStats
         return d * FastRate <= FastBelow ? d * FastRate : FastBelow + (d - FastBelow / FastRate) * SlowRate;
     }
 
-    private static bool Ramps(float multiplier, int cycles) => cycles > 0 && multiplier < 1;
-
-    private static long? SettledCycleOf(long gateCycle, Occurrence? drought, Occurrence? badtide)
+    // "Settled": both hazards at full length in 9 of 10 games (a hazard whose 1st one is already full needs nothing).
+    // With a 100% chance droughts stop at the gate, so they never need to reach full length.
+    private long? FindSettledCycle()
     {
-        long result = gateCycle;
-        foreach (var o in new[] { drought, badtide })
+        var full = new List<Occurrence>();
+        if (_values.ChanceForBadtide < 1)
         {
-            if (o is null) continue;
-            if (o.Value.Hi is null) return null;
-            result = Math.Max(result, o.Value.Hi.Value);
+            AddFirstFull(full, Hazard.Drought);
         }
-        return result;
+        if (_values.BadtidesHappen)
+        {
+            AddFirstFull(full, Hazard.Badtide);
+        }
+        return full.All(o => o.Hi.HasValue)
+            ? full.Select(o => (long)o.Hi!.Value).Append(FirstBadtideCycle ?? 1).Max()
+            : null;
     }
 
-    private static List<TimelineCycle> BuildTimeline(GameModeValues s, WeatherModel model)
+    private void AddFirstFull(List<Occurrence> full, Hazard hazard)
+    {
+        var values = _values.Of(hazard);
+        if (values.StartsShorter && values.Duration.Max > 0)
+        {
+            full.Add(Model.When(hazard, values.EarlyCycles + 1L));
+        }
+    }
+
+    private double FindFirstBadtideChance()
+    {
+        int gate = _values.CyclesBeforeRandomizingBadtide;
+        return FirstBadtideCycle is { } cycle
+            ? WeatherMath.BadtideChance(_values, cycle, gate > 0 ? Hazard.Drought : null, gate)
+            : 0;
+    }
+
+    private static List<TimelineCycle> BuildTimeline(Range<int> temperate, WeatherModel model)
     {
         var timeline = new List<TimelineCycle>();
-        var t = s.TemperateWeatherDuration;
-        double a = 0, lo = 0, hi = 0;
-        foreach (var cycle in model.Cycles)
+        double start = 0, startLo = 0, startHi = 0;
+        foreach (var cycle in model.Cycles.TakeWhile(_ => start < Days))
         {
-            if (a >= Days)
-            {
-                break;
-            }
-            double hazardMin = Math.Min(
-                cycle.Drought.Mass > 0 ? cycle.Drought.Min : double.PositiveInfinity,
-                cycle.Badtide.Mass > 0 ? cycle.Badtide.Min : double.PositiveInfinity);
-            double hazardMax = Math.Max(
-                cycle.Drought.Mass > 0 ? cycle.Drought.Max : 0,
-                cycle.Badtide.Mass > 0 ? cycle.Badtide.Max : 0);
-            double hazardStartLo = lo + t.Min;
-            double hazardStartHi = hi + t.Max;
-            double end = a + cycle.TemperateAvg + cycle.HazardAvg;
-            var entry = new TimelineCycle(cycle, a, a + cycle.TemperateAvg, end, hazardStartLo, hazardStartHi,
-                hazardStartLo + hazardMin, hazardStartHi + hazardMax);
+            var (hazardMin, hazardMax) = HazardLimits(cycle);
+            double hazardStart = start + cycle.TemperateAvg;
+            double hazardStartLo = startLo + temperate.Min;
+            double hazardStartHi = startHi + temperate.Max;
+            var entry = new TimelineCycle(cycle, start, hazardStart, hazardStart + cycle.HazardAvg,
+                hazardStartLo, hazardStartHi, hazardStartLo + hazardMin, hazardStartHi + hazardMax);
             timeline.Add(entry);
-            a = entry.End;
-            lo = entry.EndLo;
-            hi = entry.EndHi;
+            (start, startLo, startHi) = (entry.End, entry.EndLo, entry.EndHi);
         }
         return timeline;
     }
 
+    // Shortest and longest dry season of a cycle, over the hazards that can happen in it.
+    private static (double Min, double Max) HazardLimits(Cycle cycle)
+    {
+        var possible = cycle.Possible().Select(hazard => hazard.Share).ToList();
+        return (possible.Select(share => share.Min).DefaultIfEmpty(double.PositiveInfinity).Min(),
+            possible.Select(share => share.Max).DefaultIfEmpty(0).Max());
+    }
+
     // Days that pass before the dry season of the first cycle that may roll a badtide (every dry
     // season before it is a drought, so the n-th cycle has the n-th drought).
-    // That is the sum over up to int.MaxValue cycles. Only the first DroughtDurationHandicapCycles droughts differ
+    // That is the sum over up to int.MaxValue cycles. Only the first EarlyCycles droughts differ
     // in length (the early-length ramp); every later one has the same full length and is added as count * length.
+    private static double SafeDays(GameModeValues values, long firstBadtideCycle)
+    {
+        var drought = values.Of(Hazard.Drought);
+        long droughts = firstBadtideCycle - 1;
+        long ramp = Math.Min(droughts, Math.Max(0, drought.EarlyCycles));
+        double days = firstBadtideCycle * (double)values.TemperateWeatherDuration.Min;
+        foreach (var (count, middle) in RampBlocks(ramp))
+        {
+            days += count * drought.LengthOf(middle).Min;
+        }
+        return days + (droughts - ramp) * drought.LengthOf(ramp + 1).Min;
+    }
+
     // The ramp part is summed term by term, exactly as the mockup does, for up to 1,000,000 droughts.
     // A longer ramp is summed in 1,000,000 equal blocks of cycles, each valued at its middle cycle,
     // which is an approximation (the lengths change by well under one part in a million per block).
-    private static double? SafeDays(GameModeValues s, long? firstBadtideCycle)
+    private static IEnumerable<(long Count, long Middle)> RampBlocks(long ramp)
     {
-        if (firstBadtideCycle is null)
+        long blocks = Math.Min(ramp, RampSumLimit);
+        for (long block = 0; block < blocks; block++)
         {
-            return null;
+            long first = 1 + ramp * block / blocks;
+            long count = 1 + ramp * (block + 1) / blocks - first;
+            yield return (count, first + count / 2);
         }
-        long fc = firstBadtideCycle.Value;
-        var t = s.TemperateWeatherDuration;
-        var d = s.DroughtDuration;
-        double lo = fc * (double)t.Min;
-        long droughts = fc - 1;
-        long ramp = s.DroughtDurationHandicapCycles > 0 ? Math.Min(droughts, s.DroughtDurationHandicapCycles) : 0;
-
-        Length LengthAt(long cycle) => WeatherMath.LenAt(d.Min, d.Max,
-            WeatherMath.HandicapMultiplier(cycle, s.DroughtDurationHandicapMultiplier, s.DroughtDurationHandicapCycles));
-
-        if (ramp <= RampSumLimit)
-        {
-            for (long c = 1; c <= ramp; c++)
-            {
-                var length = LengthAt(c);
-                lo += length.Min;
-            }
-        }
-        else
-        {
-            for (long block = 0; block < RampSumLimit; block++)
-            {
-                long first = 1 + ramp * block / RampSumLimit;
-                long next = 1 + ramp * (block + 1) / RampSumLimit;
-                long count = next - first;
-                if (count == 0) continue;
-                var length = LengthAt(first + count / 2);
-                lo += count * length.Min;
-            }
-        }
-
-        long tail = droughts - ramp;
-        if (tail > 0)
-        {
-            var full = LengthAt(ramp + 1);
-            lo += tail * full.Min;
-        }
-        return lo;
     }
 }

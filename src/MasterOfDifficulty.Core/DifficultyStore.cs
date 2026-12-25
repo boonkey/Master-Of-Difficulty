@@ -18,10 +18,9 @@ public sealed class DifficultyStore
     private readonly string _folder;
     private readonly Action<string> _log;
     private List<CustomDifficulty> _customs = new();
-    private bool _indexDamaged;
-    // Set when Load could not read the index or list the folder. The index is then never written,
+    // Unreadable when Load could not read the index or list the folder. The index is then never written,
     // so an index we did not read cannot be replaced; the next Load clears it if it succeeds.
-    private bool _indexUnreadable;
+    private IndexStatus _indexStatus;
 
     public DifficultyStore(string folder, Action<string> log)
     {
@@ -38,63 +37,40 @@ public sealed class DifficultyStore
 
     public void Load()
     {
-        var found = new List<CustomDifficulty>();
-        var unreadable = 0;
-        _indexDamaged = false;
-        _indexUnreadable = false;
-        var order = new List<string>();
-        string? starred = null;
+        var paths = ListFiles();
+        var read = (paths ?? new List<string>()).Select(ReadFile).ToList();
+        var index = paths == null ? StoredIndex.Without(IndexStatus.Unreadable) : ReadIndex();
 
-        var files = new List<string>();
-        var exists = Directory.Exists(_folder);
-        if (exists && !TryList(out files))
+        _indexStatus = index.Status;
+        _customs = Arrange(read.OfType<CustomDifficulty>().ToList(), index.Order);
+        StarredId = index.Starred;
+        UnreadableFiles = read.Count(c => c is null);
+    }
+
+    // Null, and a line in the log, when the file is not a difficulty or cannot be read.
+    private CustomDifficulty? ReadFile(string path)
+    {
+        string problem;
+        try
         {
-            _indexUnreadable = true;
-            exists = false;
-        }
-        if (exists)
-        {
-            foreach (var path in files)
+            var json = File.ReadAllText(path, Encoding.UTF8);
+            if (DifficultyJson.TryReadFile(Path.GetFileNameWithoutExtension(path), json, out var custom, out problem))
             {
-                var id = Path.GetFileNameWithoutExtension(path);
-                try
-                {
-                    var json = File.ReadAllText(path, Encoding.UTF8);
-                    if (DifficultyJson.TryReadFile(id, json, out var custom, out var problem))
-                    {
-                        found.Add(custom);
-                    }
-                    else
-                    {
-                        unreadable++;
-                        _log($"Skipped {Path.GetFileName(path)}: {problem}");
-                    }
-                }
-                catch (Exception e) when (FileErrors.IsFileError(e))
-                {
-                    unreadable++;
-                    _log($"Skipped {Path.GetFileName(path)}: {e.Message}");
-                }
+                return custom;
             }
-            var status = ReadIndex(order, out starred);
-            _indexDamaged = status == IndexStatus.Damaged;
-            _indexUnreadable = status == IndexStatus.Unreadable;
         }
-
-        _customs = Arrange(found, order);
-        StarredId = starred;
-        UnreadableFiles = unreadable;
+        catch (Exception e) when (FileErrors.IsFileError(e))
+        {
+            problem = e.Message;
+        }
+        _log($"Skipped {Path.GetFileName(path)}: {problem}");
+        return null;
     }
 
     public void Save(CustomDifficulty c)
     {
         CheckId(c.Id);
-        var name = Names.Clean(c.Name);
-        if (name.Length == 0)
-        {
-            throw new ArgumentException("A difficulty needs a name.", nameof(c));
-        }
-        c = c with { Name = name };
+        c = c with { Name = CleanName(c) };
         var text = DifficultyJson.ToFile(c);
         var index = _customs.FindIndex(x => x.Id == c.Id);
         var path = PathOf(c.Id);
@@ -105,19 +81,21 @@ public sealed class DifficultyStore
 
         Directory.CreateDirectory(_folder);
         ReplaceFile(path, text);
-
-        var next = new List<CustomDifficulty>(_customs);
         if (index >= 0)
         {
-            next[index] = c;
-            _customs = next;
+            _customs = _customs.Select((old, i) => i == index ? c : old).ToList();
             return;
         }
-        next.Add(c);
-        _customs = next;
+        _customs = _customs.Append(c).ToList();
         // The file is safe on disk. If only the order cannot be written, it is listed
         // after the others next time; that is not worth failing the save for.
         TryWriteIndex(_customs, StarredId, "order after saving a new difficulty");
+    }
+
+    private static string CleanName(CustomDifficulty c)
+    {
+        var name = Names.Clean(c.Name);
+        return name.Length > 0 ? name : throw new ArgumentException("A difficulty needs a name.", nameof(c));
     }
 
     public void Delete(string id)
@@ -135,10 +113,7 @@ public sealed class DifficultyStore
         }
 
         _customs = _customs.Where(c => c.Id != id).ToList();
-        if (StarredId == id)
-        {
-            StarredId = null;
-        }
+        StarredId = StarredId == id ? null : StarredId;
         // The difficulty is gone either way; a stale index entry is ignored on load.
         TryWriteIndex(_customs, StarredId, "index after deleting " + id);
     }
@@ -180,120 +155,98 @@ public sealed class DifficultyStore
         }
     }
 
+    private string IndexPath => Path.Combine(_folder, IndexFile);
+
     private string PathOf(string id) => Path.Combine(_folder, id + ".json");
 
-    // The listing is lazy, so it is fully read here, where a failure can be caught.
-    private bool TryList(out List<string> files)
+    // Null when the folder cannot be listed. The listing is lazy, so it is fully read here, where a failure can be caught.
+    private List<string>? ListFiles()
     {
+        if (!Directory.Exists(_folder))
+        {
+            return new List<string>();
+        }
         try
         {
-            files = Directory.EnumerateFiles(_folder)
-                .Where(p => string.Equals(Path.GetExtension(p), ".json", StringComparison.OrdinalIgnoreCase)
-                    && !Path.GetFileName(p).StartsWith("_", StringComparison.Ordinal))
-                .OrderBy(p => p, StringComparer.Ordinal)
-                .ToList();
-            return true;
+            return Directory.EnumerateFiles(_folder).Where(IsDifficultyFile).OrderBy(p => p, StringComparer.Ordinal).ToList();
         }
         catch (Exception e) when (FileErrors.IsFileError(e))
         {
             _log($"Could not list {_folder}: {e.Message}");
-            files = new List<string>();
-            return false;
+            return null;
         }
     }
 
+    private static bool IsDifficultyFile(string path) =>
+        string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase)
+        && !Path.GetFileName(path).StartsWith("_", StringComparison.Ordinal);
+
     // Listed ones first in index order, then the rest by name. Names that repeat get a number.
-    private static List<CustomDifficulty> Arrange(List<CustomDifficulty> found, List<string> order)
+    private static List<CustomDifficulty> Arrange(List<CustomDifficulty> found, IReadOnlyList<string> order)
     {
         var byId = found.ToDictionary(c => c.Id, StringComparer.Ordinal);
-        var result = new List<CustomDifficulty>();
-        var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var id in order)
-        {
-            if (byId.TryGetValue(id, out var c) && used.Add(id))
-            {
-                result.Add(c);
-            }
-        }
-        result.AddRange(found
-            .Where(c => !used.Contains(c.Id))
+        var listed = order.Distinct(StringComparer.Ordinal).Where(byId.ContainsKey).ToList();
+        var rest = found
+            .Where(c => !listed.Contains(c.Id))
             .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(c => c.Id, StringComparer.Ordinal));
+            .ThenBy(c => c.Id, StringComparer.Ordinal);
+        return WithUniqueNames(listed.Select(id => byId[id]).Concat(rest));
+    }
 
-        var names = new List<string>();
-        for (var i = 0; i < result.Count; i++)
+    private static List<CustomDifficulty> WithUniqueNames(IEnumerable<CustomDifficulty> customs)
+    {
+        var result = new List<CustomDifficulty>();
+        foreach (var c in customs)
         {
-            var name = Names.Unique(result[i].Name, names);
-            names.Add(name);
-            if (name != result[i].Name)
-            {
-                result[i] = result[i] with { Name = name };
-            }
+            result.Add(c with { Name = Names.Unique(c.Name, result.Select(r => r.Name)) });
         }
         return result;
     }
 
     private enum IndexStatus { Missing, Good, Damaged, Unreadable }
 
-    private IndexStatus ReadIndex(List<string> order, out string? starred)
+    private sealed record StoredIndex(IndexStatus Status, IReadOnlyList<string> Order, string? Starred)
     {
-        starred = null;
-        var path = Path.Combine(_folder, IndexFile);
-        if (!File.Exists(path))
+        public static StoredIndex Without(IndexStatus status) => new(status, Array.Empty<string>(), null);
+    }
+
+    private StoredIndex ReadIndex()
+    {
+        if (!File.Exists(IndexPath))
         {
-            return IndexStatus.Missing;
+            return StoredIndex.Without(IndexStatus.Missing);
         }
         try
         {
-            var root = JObject.Parse(File.ReadAllText(path, Encoding.UTF8));
-            var parsedOrder = new List<string>();
-            string? parsedStar = null;
-            var good = DifficultyJson.IsCurrentSchema(root["schema"]);
-            if (good && root["order"] is JArray arr)
-            {
-                foreach (var item in arr)
-                {
-                    if (item is JValue { Type: JTokenType.String } v)
-                    {
-                        parsedOrder.Add((string)v.Value!);
-                    }
-                    else
-                    {
-                        good = false;
-                    }
-                }
-            }
-            else
-            {
-                good = false;
-            }
-            var star = root["starred"];
-            if (star is JValue { Type: JTokenType.String } sv)
-            {
-                parsedStar = (string)sv.Value!;
-            }
-            else if (!(star is JValue { Type: JTokenType.Null }))
-            {
-                good = false;
-            }
-            if (good)
-            {
-                order.AddRange(parsedOrder);
-                starred = parsedStar;
-                return IndexStatus.Good;
-            }
-            _log($"{IndexFile} is not in the expected format; using name order.");
+            return ParseIndex(File.ReadAllText(IndexPath, Encoding.UTF8))
+                ?? NoIndex(IndexStatus.Damaged, "is not in the expected format; using name order.");
         }
         catch (JsonException e)
         {
-            _log($"{IndexFile} could not be parsed ({e.Message}); using name order.");
+            return NoIndex(IndexStatus.Damaged, $"could not be parsed ({e.Message}); using name order.");
         }
         catch (Exception e) when (FileErrors.IsFileError(e))
         {
-            _log($"{IndexFile} could not be opened ({e.Message}); leaving it alone.");
-            return IndexStatus.Unreadable;
+            return NoIndex(IndexStatus.Unreadable, $"could not be opened ({e.Message}); leaving it alone.");
         }
-        return IndexStatus.Damaged;
+    }
+
+    private StoredIndex NoIndex(IndexStatus status, string reason)
+    {
+        _log($"{IndexFile} {reason}");
+        return StoredIndex.Without(status);
+    }
+
+    // Null when any part is not as WriteIndex writes it: nothing of a damaged index is used.
+    private static StoredIndex? ParseIndex(string text)
+    {
+        var root = JObject.Parse(text);
+        return DifficultyJson.IsCurrentSchema(root["schema"])
+            && root["order"] is JArray order
+            && order.All(id => id.Type == JTokenType.String)
+            && root["starred"] is { Type: JTokenType.String or JTokenType.Null } starred
+            ? new StoredIndex(IndexStatus.Good, order.Select(id => (string)id!).ToList(), (string?)starred)
+            : null;
     }
 
     private void TryWriteIndex(IReadOnlyList<CustomDifficulty> customs, string? starred, string what)
@@ -310,16 +263,12 @@ public sealed class DifficultyStore
 
     private void WriteIndex(IReadOnlyList<CustomDifficulty> customs, string? starred)
     {
-        if (_indexUnreadable)
+        if (_indexStatus == IndexStatus.Unreadable)
         {
             throw new IOException($"{IndexFile} was not read when the folder was loaded, so the order was not saved.");
         }
-        var text = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
-        using (var w = new JsonTextWriter(text) { Formatting = Formatting.Indented })
+        var text = DifficultyJson.Document(w =>
         {
-            w.WriteStartObject();
-            w.WritePropertyName("schema");
-            w.WriteValue(DifficultyJson.Schema);
             w.WritePropertyName("order");
             w.WriteStartArray();
             foreach (var c in customs)
@@ -329,31 +278,29 @@ public sealed class DifficultyStore
             w.WriteEndArray();
             w.WritePropertyName("starred");
             w.WriteValue(starred);
-            w.WriteEndObject();
-        }
+        });
 
         Directory.CreateDirectory(_folder);
-        if (_indexDamaged)
+        if (_indexStatus == IndexStatus.Damaged)
         {
             KeepDamagedIndexAside();
         }
-        ReplaceFile(Path.Combine(_folder, IndexFile), text.ToString());
+        ReplaceFile(IndexPath, text);
     }
 
     private void KeepDamagedIndexAside()
     {
-        var path = Path.Combine(_folder, IndexFile);
-        if (File.Exists(path))
+        if (File.Exists(IndexPath))
         {
             var target = Path.Combine(_folder, DamagedIndexFile);
             for (var n = 2; File.Exists(target); n++)
             {
                 target = Path.Combine(_folder, $"_index.damaged{n}.json");
             }
-            File.Move(path, target);
+            File.Move(IndexPath, target);
             _log($"Kept the unreadable index as {Path.GetFileName(target)}.");
         }
-        _indexDamaged = false;
+        _indexStatus = IndexStatus.Missing;
     }
 
     // Writes beside the target, then swaps it in, so the old file is intact until the new one is complete.
@@ -362,32 +309,45 @@ public sealed class DifficultyStore
         var temp = Path.Combine(_folder, "_tmp-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                var bytes = new UTF8Encoding(false).GetBytes(text);
-                stream.Write(bytes, 0, bytes.Length);
-                stream.Flush(true);
-            }
-            if (File.Exists(target))
-            {
-                File.Replace(temp, target, null);
-            }
-            else
-            {
-                File.Move(temp, target);
-            }
+            WriteToDisk(temp, text);
+            SwapIn(temp, target);
         }
         catch
         {
-            try
-            {
-                File.Delete(temp);
-            }
-            catch (Exception e) when (FileErrors.IsFileError(e))
-            {
-                _log($"Could not remove the temporary file {Path.GetFileName(temp)}.");
-            }
+            TryRemove(temp);
             throw;
+        }
+    }
+
+    private static void WriteToDisk(string path, string text)
+    {
+        var bytes = new UTF8Encoding(false).GetBytes(text);
+        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        stream.Write(bytes, 0, bytes.Length);
+        stream.Flush(true);
+    }
+
+    private static void SwapIn(string temp, string target)
+    {
+        if (File.Exists(target))
+        {
+            File.Replace(temp, target, null);
+        }
+        else
+        {
+            File.Move(temp, target);
+        }
+    }
+
+    private void TryRemove(string temp)
+    {
+        try
+        {
+            File.Delete(temp);
+        }
+        catch (Exception e) when (FileErrors.IsFileError(e))
+        {
+            _log($"Could not remove the temporary file {Path.GetFileName(temp)}.");
         }
     }
 }
