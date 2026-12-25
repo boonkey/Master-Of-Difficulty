@@ -14,6 +14,8 @@ The QA driver played these checks in the real game on 2026-12-24, after the tran
 
 Results, 2026-12-24: all 19 checks below pass, with no errors from `[MasterOfDifficulty]` in Player.log.
 
+On 2026-12-25 the checks ran again on the refactored build (merge of pull request 1, `00c404a`): the scripted scenarios, both negative runs (which failed as they should), all 14 languages and a list scenario that drags, renames, stars and imports. All passed. The screenshots of the scenarios and the top screen of each language were looked through.
+
 ## 1. Opening the screen and starting a game
 
 | No. | What to do | What should happen | Result |
