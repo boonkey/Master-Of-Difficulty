@@ -2,7 +2,7 @@
   "ItemId": "3862530356",
   "Name": "Master Of Difficulty",
   "Visibility": "Public",
-  "UpdateDescription": true,
+  "UpdateDescription": false,
   "UpdateVisibility": true,
   "UpdatePreview": true,
   "UpdateTags": true,
